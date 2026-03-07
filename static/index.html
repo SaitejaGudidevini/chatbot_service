@@ -1065,24 +1065,35 @@ let treeNodeId = 0;
 let treeQACache = {};
 
 function buildTreeTabData(topics) {
-  // Flat structure: Site → Topics → QA pairs (no intermediate URL path nodes)
+  // URL-path hierarchy: Site → path segments → Topics → QA pairs
   const root = { name: 'Site', children: [], _isRoot: true };
   for (const t of topics) {
-    const topicNode = {
-      name: t.topic_name,
-      children: [],
-      _topicId: t.id,
-      _qaCount: t.qa_count
-    };
+    const path = t.semantic_path || t.topic_name;
+    let cleaned = path.replace(/^https?:\/\/[^/]+\/?/, '');
+    const parts = cleaned.split(/\/\/|\//).filter(Boolean);
+    let current = root;
+    for (const part of parts) {
+      let child = current.children.find(c => c.name === part && !c._isQA);
+      if (!child) {
+        child = { name: part, children: [], _isPath: true };
+        current.children.push(child);
+      }
+      current = child;
+    }
+    // Mark the leaf as a topic node
+    current.name = t.topic_name;
+    current._topicId = t.id;
+    current._qaCount = t.qa_count;
+    current._isPath = false;
+    // Add QA pair children
     for (let i = 0; i < t.qa_count; i++) {
-      topicNode.children.push({
+      current.children.push({
         name: 'QA pair ' + (i + 1),
         _isQA: true,
         _topicId: t.id,
         _qaIndex: i
       });
     }
-    root.children.push(topicNode);
   }
   return root;
 }
@@ -1115,11 +1126,15 @@ function renderTreeTab() {
   treeNodeId = 0;
   treeRoot.each(d => { d.id = treeNodeId++; });
 
-  // Collapse QA children initially (topics start collapsed)
+  // Collapse QA children initially (topics start collapsed, path nodes stay open)
   treeRoot.descendants().forEach(d => {
     if (d.data._topicId && d.children && d.children.length) {
-      d._qaChildren = d.children;
-      d.children = null;
+      const qa = d.children.filter(c => c.data._isQA);
+      const nonQa = d.children.filter(c => !c.data._isQA);
+      if (qa.length) {
+        d._qaChildren = qa;
+        d.children = nonQa.length > 0 ? nonQa : null;
+      }
     }
   });
 
@@ -1214,6 +1229,7 @@ function treeUpdateTree(source) {
       if (d.data._isRoot) return 14;
       if (d.data._isQA) return 6;
       if (d.data._topicId) return 10;
+      if (d.data._isPath) return 8;
       return 8;
     })
     .attr('fill', d => treeNodeColor(d));
@@ -1226,17 +1242,24 @@ function treeUpdateTree(source) {
       if (d.data._isRoot) return 20;
       if (d.data._isQA) return 12;
       if (d.data._topicId) return 16;
+      if (d.data._isPath) return 14;
       return 14;
     })
-    .attr('fill', d => d.data._isQA ? '#666' : '#1a1a2e')
+    .attr('fill', d => {
+      if (d.data._isQA) return '#666';
+      if (d.data._isPath) return '#3b82f6';
+      return '#1a1a2e';
+    })
     .attr('font-size', d => {
       if (d.data._isRoot) return '14px';
       if (d.data._isQA) return '11px';
+      if (d.data._isPath) return '12px';
       return '13px';
     })
     .attr('font-weight', d => {
       if (d.data._isRoot) return '700';
       if (d.data._topicId) return '600';
+      if (d.data._isPath) return '500';
       return '500';
     })
     .text(d => treeNodeLabel(d));
@@ -1255,9 +1278,10 @@ function treeUpdateTree(source) {
 }
 
 function treeNodeColor(d) {
-  if (d.data._isRoot) return '#1a1a2e';
-  if (d.data._isQA) return '#94a3b8';
-  if (d.data._topicId) return '#6c63ff';
+  if (d.data._isRoot) return '#1a1a2e';   // dark — site root
+  if (d.data._isQA) return '#94a3b8';     // gray — QA pairs
+  if (d.data._topicId) return '#6c63ff';  // purple — topic (has content)
+  if (d.data._isPath) return '#3b82f6';   // blue — URL path folder
   return '#64748b';
 }
 
@@ -1267,6 +1291,13 @@ function treeNodeLabel(d) {
   if (d.data._isQA) {
     return name.length > 45 ? name.substring(0, 45) + '...' : name;
   }
+  if (d.data._isPath) {
+    // Path folder — show with "/" prefix
+    const pathName = name.length > 30 ? name.substring(0, 30) + '...' : name;
+    const childCount = (d.children || []).length + (d._children || []).length;
+    return '/' + pathName + (childCount ? '  (' + childCount + ')' : '');
+  }
+  // Topic node
   let label = name.length > 35 ? name.substring(0, 35) + '...' : name;
   if (d.data._qaCount) label += '  (' + d.data._qaCount + ')';
   return label;
@@ -1278,6 +1309,7 @@ function treeCollapseIndicator(d) {
     if (!d.data._qaCount) return '';
     return d._qaChildren ? '+' : '\u2212';
   }
+  // Root or path nodes
   if (d._children) return '+';
   if (d.children && d.children.length) return '\u2212';
   return '';
@@ -1297,16 +1329,20 @@ async function treeToggleNode(event, d) {
   }
 
   if (d.data._topicId) {
-    // Topic node: toggle QA children
+    // Topic node: toggle QA children only (keep path children)
     if (d._qaChildren) {
-      d.children = d._qaChildren;
+      d.children = (d.children || []).concat(d._qaChildren);
       d._qaChildren = null;
     } else if (d.children) {
-      d._qaChildren = d.children;
-      d.children = null;
+      const qa = d.children.filter(c => c.data._isQA);
+      const nonQa = d.children.filter(c => !c.data._isQA);
+      if (qa.length) {
+        d._qaChildren = qa;
+        d.children = nonQa.length > 0 ? nonQa : null;
+      }
     }
   } else {
-    // Root node: toggle all children
+    // Root or path node: toggle all children
     if (d.children) {
       d._children = d.children;
       d.children = null;
@@ -1361,8 +1397,12 @@ function treeExpandAll() {
 function treeCollapseAll() {
   treeRoot.descendants().forEach(d => {
     if (d.data._topicId && d.children) {
-      d._qaChildren = d.children;
-      d.children = null;
+      const qa = d.children.filter(c => c.data._isQA);
+      const nonQa = d.children.filter(c => !c.data._isQA);
+      if (qa.length) {
+        d._qaChildren = qa;
+        d.children = nonQa.length > 0 ? nonQa : null;
+      }
     }
   });
   treeUpdateTree(treeRoot);
