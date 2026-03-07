@@ -1065,31 +1065,24 @@ let treeNodeId = 0;
 let treeQACache = {};
 
 function buildTreeTabData(topics) {
+  // Flat structure: Site → Topics → QA pairs (no intermediate URL path nodes)
   const root = { name: 'Site', children: [], _isRoot: true };
   for (const t of topics) {
-    const path = t.semantic_path || t.topic_name;
-    let cleaned = path.replace(/^https?:\/\/[^\/]+\/?/, '');
-    const parts = cleaned.split(/\/\/|\//).filter(Boolean);
-    let current = root;
-    for (const part of parts) {
-      let child = current.children.find(c => c.name === part && !c._isQA);
-      if (!child) {
-        child = { name: part, children: [] };
-        current.children.push(child);
-      }
-      current = child;
-    }
-    current.name = t.topic_name;
-    current._topicId = t.id;
-    current._qaCount = t.qa_count;
+    const topicNode = {
+      name: t.topic_name,
+      children: [],
+      _topicId: t.id,
+      _qaCount: t.qa_count
+    };
     for (let i = 0; i < t.qa_count; i++) {
-      current.children.push({
+      topicNode.children.push({
         name: 'QA pair ' + (i + 1),
         _isQA: true,
         _topicId: t.id,
         _qaIndex: i
       });
     }
+    root.children.push(topicNode);
   }
   return root;
 }
@@ -1110,8 +1103,8 @@ function renderTreeTab() {
   treeG = treeSvg.append('g');
 
   treeLayout = d3.tree()
-    .nodeSize([32, 280])
-    .separation((a, b) => a.parent === b.parent ? 1 : 1.5);
+    .nodeSize([36, 250])
+    .separation((a, b) => a.parent === b.parent ? 1 : 1.2);
 
   const treeData = buildTreeTabData(editorTopics);
   treeRoot = d3.hierarchy(treeData);
@@ -1122,15 +1115,11 @@ function renderTreeTab() {
   treeNodeId = 0;
   treeRoot.each(d => { d.id = treeNodeId++; });
 
-  // Collapse QA children initially
+  // Collapse QA children initially (topics start collapsed)
   treeRoot.descendants().forEach(d => {
-    if (d.data._topicId && d.children) {
-      const qa = d.children.filter(c => c.data._isQA);
-      const nonQa = d.children.filter(c => !c.data._isQA);
-      if (qa.length) {
-        d._qaChildren = qa;
-        d.children = nonQa.length > 0 ? nonQa : null;
-      }
+    if (d.data._topicId && d.children && d.children.length) {
+      d._qaChildren = d.children;
+      d.children = null;
     }
   });
 
@@ -1310,18 +1299,14 @@ async function treeToggleNode(event, d) {
   if (d.data._topicId) {
     // Topic node: toggle QA children
     if (d._qaChildren) {
-      d.children = (d.children || []).concat(d._qaChildren);
+      d.children = d._qaChildren;
       d._qaChildren = null;
-    } else {
-      const qa = (d.children || []).filter(c => c.data._isQA);
-      const nonQa = (d.children || []).filter(c => !c.data._isQA);
-      if (qa.length) {
-        d._qaChildren = qa;
-        d.children = nonQa.length > 0 ? nonQa : null;
-      }
+    } else if (d.children) {
+      d._qaChildren = d.children;
+      d.children = null;
     }
   } else {
-    // Intermediate or root node: toggle all children
+    // Root node: toggle all children
     if (d.children) {
       d._children = d.children;
       d.children = null;
@@ -1376,12 +1361,8 @@ function treeExpandAll() {
 function treeCollapseAll() {
   treeRoot.descendants().forEach(d => {
     if (d.data._topicId && d.children) {
-      const qa = d.children.filter(c => c.data._isQA);
-      const nonQa = d.children.filter(c => !c.data._isQA);
-      if (qa.length) {
-        d._qaChildren = qa;
-        d.children = nonQa.length > 0 ? nonQa : null;
-      }
+      d._qaChildren = d.children;
+      d.children = null;
     }
   });
   treeUpdateTree(treeRoot);
@@ -1399,7 +1380,8 @@ function treeFitToView() {
   const margin = 60;
   const fullW = bounds.width + margin * 2;
   const fullH = bounds.height + margin * 2;
-  const scale = Math.min(cw / fullW, ch / fullH, 1) * 0.9;
+  // Minimum scale of 0.55 so text stays readable
+  const scale = Math.max(0.55, Math.min(cw / fullW, ch / fullH, 1) * 0.9);
   const tx = cw / 2 - (bounds.x + bounds.width / 2) * scale;
   const ty = ch / 2 - (bounds.y + bounds.height / 2) * scale;
   treeSvg.transition().duration(500).call(
