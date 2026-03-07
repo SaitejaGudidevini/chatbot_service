@@ -53,6 +53,20 @@
   .msg .meta a[title="Edit this answer in Editor"] { opacity: 0.4; transition: opacity .2s; }
   .msg .meta a[title="Edit this answer in Editor"]:hover { opacity: 1; color: #6c63ff; }
   .msg.user .meta { color: rgba(255,255,255,.7); }
+
+  /* Confidence badges */
+  .confidence-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .confidence-badge.high { background: #e8f5e9; color: #2e7d32; }
+  .confidence-badge.medium { background: #fff3e0; color: #e65100; }
+  .confidence-badge.low { background: #ffebee; color: #c62828; }
+
+  /* Confidence disclaimers */
+  .confidence-warning { margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4; }
+  .confidence-warning.medium { background: #fffde7; border: 1px solid #fff9c4; color: #f57f17; }
+  .confidence-warning.low { background: #fce4ec; border: 1px solid #f8bbd0; color: #c62828; }
+
+  /* Healthcare disclaimer */
+  .healthcare-disclaimer { font-size: 11px; color: #999; font-style: italic; margin-top: 6px; }
   .chat-input { display: flex; gap: 8px; }
   .chat-input input { flex: 1; margin-bottom: 0; }
 
@@ -491,10 +505,22 @@ async function sendMessage() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'Request failed');
 
+    const pct = (data.confidence * 100).toFixed(1);
+    const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.70 ? 'medium' : 'low';
+    const badge = `<span class="confidence-badge ${tier}">${pct}%</span>`;
     const sourceLink = data.source_url ? `<a href="${data.source_url}" target="_blank" style="color:#6c63ff;">Source</a>` : '';
     const editLink = (data.matched_qa_id && data.matched_topic_id) ? `| <a href="#" onclick="navigateToEdit('${data.matched_topic_id}','${data.matched_qa_id}');return false;" style="color:#999;font-size:10px;" title="Edit this answer in Editor">&#9998; Edit</a>` : '';
-    const meta = `Confidence: ${(data.confidence * 100).toFixed(1)}% | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
-    appendMsg(data.answer, 'bot', meta);
+    const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
+
+    let disclaimer = '';
+    if (tier === 'medium') {
+      disclaimer = '<div class="confidence-warning medium">\u26A0 I\'m not fully confident in this answer. Please verify this information.</div>';
+    } else if (tier === 'low') {
+      disclaimer = '<div class="confidence-warning low">\u26A0 I couldn\'t find a reliable answer. Here\'s the closest match, but please verify with an expert.</div>';
+    }
+    disclaimer += '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
+
+    appendMsg(data.answer, 'bot', meta, disclaimer);
   } catch (e) {
     appendMsg('Error: ' + e.message, 'bot');
   }
@@ -505,11 +531,11 @@ function linkify(text) {
   return text.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" style="color:#6c63ff;text-decoration:underline;">$1</a>');
 }
 
-function appendMsg(text, role, meta = '') {
+function appendMsg(text, role, meta = '', disclaimer = '') {
   const container = document.getElementById('chat-messages');
   const div = document.createElement('div');
   div.className = 'msg ' + role;
-  div.innerHTML = linkify(text) + (meta ? '<div class="meta">' + meta + '</div>' : '');
+  div.innerHTML = linkify(text) + (meta ? '<div class="meta">' + meta + '</div>' : '') + disclaimer;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
 }
