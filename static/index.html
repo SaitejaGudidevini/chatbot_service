@@ -135,7 +135,7 @@
   .btn-edit { background: #f5f5f5; color: #333; padding: 4px 10px; font-size: 12px; border: 1px solid #ddd; }
   .btn-edit:hover { background: #eee; }
 
-  /* Semantic Tree (editor inline tree) */
+  /* Semantic Tree */
   .btn-tree { background: #2e7d32; }
   .btn-tree:hover { background: #1b5e20; }
   .tree-container { position: relative; border: 1px solid #eee; border-radius: 12px; background: #fafafa; overflow: hidden; height: 500px; }
@@ -153,33 +153,6 @@
   .tree-container .link { fill: none; stroke: #cbd5e1; stroke-opacity: 0.6; stroke-width: 1.5px; }
   .tree-container .node--internal circle { fill: #64748b; }
   .tree-container .node--leaf circle { fill: #94a3b8; }
-
-  /* Content Browser (Tree tab accordion) */
-  .browser-search { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; transition: border-color .2s; }
-  .browser-search:focus { border-color: #6c63ff; }
-  .accordion-item { border: 1px solid #eee; border-radius: 12px; margin-bottom: 8px; overflow: hidden; background: #fff; transition: box-shadow .2s; }
-  .accordion-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-  .accordion-header { display: flex; align-items: center; padding: 14px 16px; cursor: pointer; gap: 12px; user-select: none; }
-  .accordion-header:hover { background: #f8f8ff; }
-  .accordion-chevron { font-size: 12px; color: #999; transition: transform .2s; width: 16px; text-align: center; flex-shrink: 0; }
-  .accordion-chevron.open { transform: rotate(90deg); }
-  .accordion-topic-name { flex: 1; font-weight: 600; color: #1a1a2e; font-size: 14px; }
-  .accordion-meta { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
-  .accordion-badge { background: #f0eeff; color: #6c63ff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
-  .accordion-domain { color: #999; font-size: 11px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .accordion-body { border-top: 1px solid #eee; padding: 0; max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s ease; }
-  .accordion-body.open { padding: 12px 16px; max-height: 2000px; }
-  .accordion-qa { padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: background .15s; margin-bottom: 4px; }
-  .accordion-qa:hover { background: #f5f3ff; }
-  .accordion-qa:last-child { margin-bottom: 0; }
-  .accordion-qa-question { font-size: 13px; font-weight: 500; color: #333; margin-bottom: 3px; }
-  .accordion-qa-answer { font-size: 12px; color: #888; line-height: 1.4; }
-  .accordion-qa-source { font-size: 11px; color: #aaa; margin-top: 4px; }
-  .accordion-qa-source a { color: #6c63ff; text-decoration: none; }
-  .accordion-qa-source a:hover { text-decoration: underline; }
-  .accordion-loading { text-align: center; padding: 16px; color: #999; font-size: 13px; }
-  .accordion-empty { text-align: center; padding: 40px 20px; color: #999; }
-  .browser-footer { text-align: center; font-size: 12px; color: #bbb; margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -202,7 +175,7 @@
   <div class="tab active" data-tab="chat">Chat</div>
   <div class="tab" data-tab="admin">Admin</div>
   <div class="tab" data-tab="editor">Editor</div>
-  <div class="tab" data-tab="tree">Browse</div>
+  <div class="tab" data-tab="tree">Tree</div>
   <div class="tab" data-tab="settings">Settings</div>
   <div class="tab-spacer"></div>
   <div class="tab-logout" onclick="dashboardLogout()">Logout</div>
@@ -294,18 +267,19 @@
   </div>
 </div>
 
-<!-- ===== TREE TAB (Content Browser) ===== -->
+<!-- ===== TREE TAB ===== -->
 <div id="tab-tree" class="tab-content">
   <div class="card">
-    <div style="margin-bottom:16px;">
-      <h3 style="color:#1a1a2e;margin:0;">Content Browser</h3>
-      <p style="color:#888;font-size:13px;margin-top:4px;">Browse and search all topics and Q&A pairs</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div>
+        <h3 style="color:#1a1a2e;margin:0;">Semantic Tree</h3>
+        <p style="color:#888;font-size:13px;margin-top:4px;">Visual hierarchy of all topics from crawled site structure</p>
+      </div>
     </div>
-    <input type="text" class="browser-search" id="browser-search" placeholder="Search topics and Q&A pairs..." oninput="browserFilter()">
-    <div id="browser-accordion" style="margin-top:12px;">
-      <div class="accordion-empty">Loading topics...</div>
+    <div id="tree-tab-container" class="tree-container" style="height:calc(100vh - 220px);">
+      <svg id="tree-tab-svg"></svg>
+      <div class="tree-hint">Scroll to zoom &middot; Drag to pan &middot; Click a node to select it</div>
     </div>
-    <p class="browser-footer">Click any Q&A pair to edit it in the Editor tab</p>
   </div>
 </div>
 
@@ -443,8 +417,8 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-    if (tab.dataset.tab === 'tree' && !browserTabRendered && editorTopics.length) {
-      setTimeout(() => renderBrowserTab(), 0);
+    if (tab.dataset.tab === 'tree' && !treeTabRendered && editorTopics.length) {
+      setTimeout(() => renderTreeTab(), 0);
     }
   });
 });
@@ -736,8 +710,7 @@ async function editorAutoConnect() {
     editorApiKey = key;
     editorTopics = await res.json();
     renderEditorTopics();
-    browserTabRendered = false;
-    browserTopicQACache = {};
+    treeTabRendered = false;
   } catch { /* silent — editor just won't pre-load */ }
 }
 
@@ -1069,164 +1042,93 @@ function renderSemanticTree() {
   }
 }
 
-// ===== CONTENT BROWSER (Tree tab) =====
+// ===== TREE TAB =====
 
-let browserTabRendered = false;
-let browserTopicQACache = {}; // cache fetched QA pairs per topic ID
-let browserExpandedTopics = new Set();
+let treeTabRendered = false;
 
-function renderBrowserTab() {
-  if (!editorTopics.length) {
-    document.getElementById('browser-accordion').innerHTML = '<div class="accordion-empty">No topics found. Upload content in the Admin tab first.</div>';
-    return;
-  }
-  document.getElementById('browser-search').value = '';
-  browserRenderAccordion(editorTopics);
-  browserTabRendered = true;
-}
-
-function browserRenderAccordion(topics) {
-  const el = document.getElementById('browser-accordion');
-  if (!topics.length) {
-    el.innerHTML = '<div class="accordion-empty">No matching topics found.</div>';
-    return;
-  }
-  el.innerHTML = topics.map(t => {
-    const domain = t.semantic_path ? browserExtractDomain(t.semantic_path) : '';
-    const isOpen = browserExpandedTopics.has(t.id);
-    return `<div class="accordion-item" data-topic-id="${t.id}">
-      <div class="accordion-header" onclick="browserToggleTopic('${t.id}')">
-        <span class="accordion-chevron ${isOpen ? 'open' : ''}" id="chevron-${t.id}">&#9654;</span>
-        <span class="accordion-topic-name">${escHtml(t.topic_name)}</span>
-        <div class="accordion-meta">
-          <span class="accordion-badge">${t.qa_count} QA</span>
-          ${domain ? '<span class="accordion-domain">' + escHtml(domain) + '</span>' : ''}
-        </div>
-      </div>
-      <div class="accordion-body ${isOpen ? 'open' : ''}" id="accordion-body-${t.id}">
-        ${isOpen && browserTopicQACache[t.id] ? browserRenderQAList(t.id) : '<div class="accordion-loading">Loading...</div>'}
-      </div>
-    </div>`;
-  }).join('');
-
-  // Re-fetch QA for any open topics that need it
-  topics.forEach(t => {
-    if (browserExpandedTopics.has(t.id) && !browserTopicQACache[t.id]) {
-      browserFetchQA(t.id);
-    }
-  });
-}
-
-function browserExtractDomain(url) {
-  try {
-    const m = url.match(/^https?:\/\/([^/]+)/);
-    return m ? m[1] : '';
-  } catch { return ''; }
-}
-
-async function browserToggleTopic(topicId) {
-  if (browserExpandedTopics.has(topicId)) {
-    browserExpandedTopics.delete(topicId);
-    const body = document.getElementById('accordion-body-' + topicId);
-    const chevron = document.getElementById('chevron-' + topicId);
-    if (body) body.classList.remove('open');
-    if (chevron) chevron.classList.remove('open');
-    return;
-  }
-
-  browserExpandedTopics.add(topicId);
-  const body = document.getElementById('accordion-body-' + topicId);
-  const chevron = document.getElementById('chevron-' + topicId);
-  if (chevron) chevron.classList.add('open');
-  if (body) {
-    body.classList.add('open');
-    body.innerHTML = '<div class="accordion-loading">Loading...</div>';
-  }
-
-  if (browserTopicQACache[topicId]) {
-    if (body) body.innerHTML = browserRenderQAList(topicId);
-    return;
-  }
-
-  await browserFetchQA(topicId);
-}
-
-async function browserFetchQA(topicId) {
-  try {
-    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, {
-      headers: { 'Authorization': 'Bearer ' + getAdminKey() }
-    });
-    if (!res.ok) throw new Error('Failed');
-    const data = await res.json();
-    browserTopicQACache[topicId] = data.qa_pairs || [];
-    const body = document.getElementById('accordion-body-' + topicId);
-    if (body && browserExpandedTopics.has(topicId)) {
-      body.innerHTML = browserRenderQAList(topicId);
-    }
-  } catch (e) {
-    const body = document.getElementById('accordion-body-' + topicId);
-    if (body) body.innerHTML = '<div class="accordion-loading" style="color:#c62828;">Failed to load Q&A pairs</div>';
-  }
-}
-
-function browserRenderQAList(topicId) {
-  const pairs = browserTopicQACache[topicId];
-  if (!pairs || !pairs.length) return '<div class="accordion-loading">No Q&A pairs in this topic.</div>';
-
-  const query = (document.getElementById('browser-search').value || '').toLowerCase();
-
-  const filtered = query ? pairs.filter(qa =>
-    (qa.question || '').toLowerCase().includes(query) ||
-    (qa.answer || '').toLowerCase().includes(query)
-  ) : pairs;
-
-  if (!filtered.length) return '<div class="accordion-loading">No matching Q&A pairs.</div>';
-
-  return filtered.map(qa => {
-    const answerPreview = (qa.answer || '').length > 80 ? qa.answer.substring(0, 80) + '...' : (qa.answer || '');
-    const source = qa.source_url || '';
-    return `<div class="accordion-qa" onclick="browserNavigateToEditor('${topicId}')">
-      <div class="accordion-qa-question">${escHtml(qa.question)}</div>
-      <div class="accordion-qa-answer">${escHtml(answerPreview)}</div>
-      ${source ? '<div class="accordion-qa-source"><a href="' + escHtml(source) + '" target="_blank" onclick="event.stopPropagation();">' + escHtml(source) + '</a></div>' : ''}
-    </div>`;
-  }).join('');
-}
-
-function browserNavigateToEditor(topicId) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  document.querySelector('[data-tab="editor"]').classList.add('active');
-  document.getElementById('tab-editor').classList.add('active');
-  editorLoadTopic(topicId);
-}
-
-function browserFilter() {
-  const query = (document.getElementById('browser-search').value || '').toLowerCase();
+function renderTreeTab() {
   if (!editorTopics.length) return;
 
-  // Filter topics by name match or cached QA content match
-  const filtered = editorTopics.filter(t => {
-    if (t.topic_name.toLowerCase().includes(query)) return true;
-    const cached = browserTopicQACache[t.id];
-    if (cached) {
-      return cached.some(qa =>
-        (qa.question || '').toLowerCase().includes(query) ||
-        (qa.answer || '').toLowerCase().includes(query)
-      );
-    }
-    return false;
-  });
+  const svg = d3.select('#tree-tab-svg');
+  const container = document.getElementById('tree-tab-container');
+  if (!svg.node() || !container) return;
 
-  browserRenderAccordion(filtered);
+  const treeData = buildTreeFromPaths(editorTopics);
+  const containerWidth = container.clientWidth || 900;
+  const containerHeight = container.clientHeight - 30 || 600;
+  const margin = { top: 20, right: 120, bottom: 20, left: 120 };
 
-  // Also update QA lists inside open accordions to reflect filtered pairs
-  filtered.forEach(t => {
-    if (browserExpandedTopics.has(t.id) && browserTopicQACache[t.id]) {
-      const body = document.getElementById('accordion-body-' + t.id);
-      if (body) body.innerHTML = browserRenderQAList(t.id);
-    }
-  });
+  svg.attr('width', containerWidth).attr('height', containerHeight);
+  svg.selectAll('*').remove();
+
+  const g = svg.append('g');
+  const root = d3.hierarchy(treeData);
+
+  const treeLayout = d3.tree()
+    .nodeSize([24, 200])
+    .separation((a, b) => a.parent === b.parent ? 1 : 1.5);
+
+  treeLayout(root);
+
+  // Links
+  g.selectAll('.link')
+    .data(root.links())
+    .enter()
+    .append('path')
+    .attr('class', 'link')
+    .attr('d', d3.linkHorizontal().x(d => d.y).y(d => d.x));
+
+  // Nodes
+  const node = g.selectAll('.node')
+    .data(root.descendants())
+    .enter()
+    .append('g')
+    .attr('class', d => 'node ' + (d.children ? 'node--internal' : 'node--leaf'))
+    .attr('transform', d => 'translate(' + d.y + ',' + d.x + ')')
+    .style('cursor', 'pointer')
+    .on('click', (event, d) => {
+      if (d.data._topicId) {
+        // Navigate to editor with this topic selected
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelector('[data-tab="editor"]').classList.add('active');
+        document.getElementById('tab-editor').classList.add('active');
+        editorLoadTopic(d.data._topicId);
+      }
+    });
+
+  node.append('circle').attr('r', 5);
+
+  node.append('text')
+    .attr('dy', '0.31em')
+    .attr('x', d => d.children ? -12 : 12)
+    .attr('text-anchor', d => d.children ? 'end' : 'start')
+    .text(d => {
+      const title = d.data.title || d.data.name || '';
+      return title.length > 40 ? title.substring(0, 40) + '...' : title;
+    })
+    .append('title')
+    .text(d => d.data.title || d.data.name || '');
+
+  // Zoom
+  const zoom = d3.zoom()
+    .scaleExtent([0.2, 4])
+    .on('zoom', (event) => g.attr('transform', event.transform));
+
+  svg.call(zoom);
+
+  // Fit to view
+  const bounds = g.node().getBBox();
+  if (bounds) {
+    const fullWidth = bounds.width + margin.left + margin.right;
+    const fullHeight = bounds.height + margin.top + margin.bottom;
+    const scale = Math.min(containerWidth / fullWidth, containerHeight / fullHeight, 1) * 0.9;
+    const translateX = containerWidth / 2 - (bounds.x + bounds.width / 2) * scale;
+    const translateY = containerHeight / 2 - (bounds.y + bounds.height / 2) * scale;
+    svg.call(zoom.transform, d3.zoomIdentity.translate(translateX, translateY).scale(scale));
+  }
+
+  treeTabRendered = true;
 }
 
 // ===== HEALTH =====
