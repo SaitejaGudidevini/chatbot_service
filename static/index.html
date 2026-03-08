@@ -828,6 +828,7 @@ let editorCurrentTopic = null;
 let editorSelectedQA = new Set();
 let editorEditingId = null;
 let editorShowTree = false;
+let editorRootLabel = 'Home';
 
 function editorAuthHeaders() {
   return { 'Authorization': 'Bearer ' + editorApiKey, 'Content-Type': 'application/json' };
@@ -860,6 +861,32 @@ async function editorLoadTopics() {
     if (!res.ok) throw new Error('Failed to load topics');
     editorTopics = await res.json();
     renderEditorTopics();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function editorLoadTopicKeepMiller(topicId) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Failed to load topic');
+    editorCurrentTopic = await res.json();
+    editorSelectedQA.clear();
+    editorEditingId = null;
+    document.getElementById('editor-save-status').classList.add('hidden');
+    renderEditorTopics();
+    // Update header only, don't re-render Miller
+    const headerEl = document.querySelector('.qa-header');
+    if (headerEl) {
+      const t = editorCurrentTopic;
+      const urlHtml = t.original_url ? `<a class="url" href="${escHtml(t.original_url)}" target="_blank">${escHtml(t.original_url)}</a>` : '';
+      headerEl.querySelector('h3').textContent = t.topic_name;
+      const rootSpan = headerEl.querySelector('span[style*="94a3b8"]');
+      if (rootSpan) rootSpan.textContent = editorRootLabel;
+      const urlSpan = headerEl.querySelector('.url');
+      if (urlSpan) { urlSpan.href = t.original_url || ''; urlSpan.textContent = t.original_url || ''; }
+      const qaSpan = headerEl.querySelector('span[style*="888"]');
+      if (qaSpan) qaSpan.textContent = t.qa_pairs.length + ' Q&A pairs';
+    }
   } catch (e) { toast(e.message, 'error'); }
 }
 
@@ -903,17 +930,20 @@ function renderEditorDetail() {
   const selectedCount = editorSelectedQA.size;
 
   let html = `
-    <div class="qa-header">
-      <div>
-        <h3>${escHtml(t.topic_name)}</h3>
-        ${urlHtml}
-        <span style="font-size:13px;color:#888;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
+    <div class="qa-header" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span style="font-size:12px;color:#94a3b8;">${escHtml(editorRootLabel)}</span>
+        <h3 style="margin:0;white-space:nowrap;">${escHtml(t.topic_name)}</h3>
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${urlHtml ? `<span style="font-size:12px;">${urlHtml}</span>` : ''}
+          <span style="font-size:13px;color:#888;white-space:nowrap;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
+        </div>
       </div>
-      <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
-    </div>
-    <div class="editor-toolbar">
-      <button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>
-      <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Navigator' : 'Show Navigator'}</button>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;">
+        ${!editorShowTree ? `<button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>` : ''}
+        <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Navigator' : 'Show Navigator'}</button>
+        <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
+      </div>
     </div>
   `;
 
@@ -1067,27 +1097,35 @@ function renderEditorMiller() {
   }
   if (selectedName) findPath(treeData, selectedName);
 
-  // Column 1: root children
-  const col1 = editorMillerColumn('Site', treeData.children, 0, container, path);
+  // Column 1: skip single-child root (e.g. Site → Home) and start with its children
+  let startChildren = treeData.children || [];
+  let startTitle = 'Site';
+  if (startChildren.length === 1) {
+    editorRootLabel = startChildren[0].name;
+    startTitle = startChildren[0].name;
+    startChildren = startChildren[0].children || [];
+    if (path.length && path[0] === treeData) path.shift();
+    if (path.length && path[0].name === editorRootLabel) path.shift();
+  }
+  const col1 = editorMillerColumn(startTitle, startChildren, 0, container, path);
   container.appendChild(col1);
 
-  // Auto-expand path columns
-  if (path.length > 1) {
-    for (let i = 1; i < path.length; i++) {
-      const node = path[i];
-      // Mark selected in previous column
-      const prevCol = container.querySelector('.miller-column[data-depth="' + (i - 1) + '"]');
-      if (prevCol) {
-        prevCol.querySelectorAll('.miller-item').forEach(row => {
-          if (row.dataset.name === node.name) row.classList.add('selected');
-        });
-      }
-      // Build items for this column
-      const nonQa = (node.children || []).filter(c => !c._isQA);
-      if (nonQa.length) {
-        const col = editorMillerColumn(node.name, nonQa, i, container, path);
-        container.appendChild(col);
-      }
+  // Auto-expand path columns: each path[i] is highlighted in its parent column,
+  // then its children become the next column
+  for (let i = 0; i < path.length; i++) {
+    const node = path[i];
+    // Mark this node as selected in column at depth i
+    const parentCol = container.querySelector('.miller-column[data-depth="' + i + '"]');
+    if (parentCol) {
+      parentCol.querySelectorAll('.miller-item').forEach(row => {
+        if (row.dataset.name === node.name) row.classList.add('selected');
+      });
+    }
+    // Build child column at depth i+1
+    const nonQa = (node.children || []).filter(c => !c._isQA);
+    if (nonQa.length) {
+      const col = editorMillerColumn(node.name, nonQa, i + 1, container, path);
+      container.appendChild(col);
     }
   }
 
@@ -1188,9 +1226,9 @@ function editorMillerColumn(title, items, depth, container, path) {
       const oldPreview = document.getElementById('editor-miller-preview');
       if (oldPreview) oldPreview.remove();
 
-      // If topic node, load it in editor
+      // If topic node, load it in editor (without re-rendering Miller)
       if (item._topicId) {
-        editorLoadTopic(item._topicId);
+        editorLoadTopicKeepMiller(item._topicId);
         // Show sub-topics if any
         if (nonQaChildren.length) {
           const subCol = editorMillerColumn(item.name, nonQaChildren, depth + 1, container, []);
@@ -1812,8 +1850,14 @@ function renderMillerColumns() {
   const container = document.getElementById('miller-columns');
   container.innerHTML = '';
 
-  // Column 1: root children
-  const col = millerCreateColumn('Site', millerData.children, 0);
+  // Skip single-child root (e.g. Site → Home)
+  let mStartChildren = millerData.children || [];
+  let mStartTitle = 'Site';
+  if (mStartChildren.length === 1) {
+    mStartTitle = mStartChildren[0].name;
+    mStartChildren = mStartChildren[0].children || [];
+  }
+  const col = millerCreateColumn(mStartTitle, mStartChildren, 0);
   container.appendChild(col);
 
   // Empty preview column
