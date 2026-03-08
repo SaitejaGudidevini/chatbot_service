@@ -1,5 +1,6 @@
 """Admin endpoints — client management and JSON upload."""
 
+import asyncio
 import logging
 import secrets
 import uuid
@@ -9,7 +10,7 @@ from sqlalchemy import and_, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth import get_admin_auth
-from database import get_db
+from database import async_session, get_db
 from models import Client, QAPair, Topic
 from schemas import (
     ClientCreate,
@@ -24,11 +25,16 @@ from schemas import (
     TopicDetail,
     TopicListItem,
     UploadResponse,
+    UploadStartResponse,
+    UploadStatusResponse,
 )
 from services import json_ingestion
 from services.embedding import compute_combined_hash, embed_document
 
 logger = logging.getLogger(__name__)
+
+# In-memory job store for upload progress tracking
+_upload_jobs: dict[str, dict] = {}
 
 router = APIRouter(prefix="/api/v1/admin", tags=["admin"], dependencies=[Depends(get_admin_auth)])
 
@@ -60,30 +66,93 @@ async def list_clients(db: AsyncSession = Depends(get_db)):
     return result.scalars().all()
 
 
-@router.post("/clients/{client_id}/upload", response_model=UploadResponse)
+@router.post("/clients/{client_id}/upload", response_model=UploadStartResponse)
 async def upload_json(client_id: uuid.UUID, file: UploadFile, db: AsyncSession = Depends(get_db)):
-    """Upload a JSON Q&A file for a client — triggers diff + embedding pipeline."""
+    """Upload a JSON Q&A file for a client — starts async ingestion and returns job ID."""
     client = await db.get(Client, client_id)
     if client is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
 
     raw = await file.read()
-    try:
-        stats = await json_ingestion.ingest(db, client_id, raw)
-    except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
-    except Exception:
-        logger.exception("Ingestion failed for client %s", client_id)
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Ingestion failed")
 
-    return UploadResponse(
-        version=stats.version,
-        topics_total=stats.topics_total,
-        qa_pairs_total=stats.qa_pairs_total,
-        qa_pairs_new=stats.qa_pairs_new,
-        qa_pairs_unchanged=stats.qa_pairs_unchanged,
-        qa_pairs_removed=stats.qa_pairs_removed,
-        errors=stats.errors,
+    # Validate JSON before starting background task
+    try:
+        import json
+        data = json.loads(raw)
+        if not (isinstance(data, list) or (isinstance(data, dict) and "topics" in data)):
+            raise ValueError("Unsupported JSON format")
+    except (json.JSONDecodeError, ValueError) as e:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e))
+
+    # Create job
+    job_id = str(uuid.uuid4())[:8]
+    _upload_jobs[job_id] = {
+        "status": "queued",
+        "phase": "Queued",
+        "progress": 0,
+        "detail": "",
+        "result": None,
+        "error": None,
+    }
+
+    # Launch background task
+    asyncio.create_task(_run_ingestion(job_id, client_id, raw))
+
+    return UploadStartResponse(job_id=job_id, status="accepted")
+
+
+async def _run_ingestion(job_id: str, client_id: uuid.UUID, raw_json: bytes) -> None:
+    """Run ingestion in background, updating job progress."""
+    job = _upload_jobs[job_id]
+
+    def update_progress(status: str, phase: str, pct: int, detail: str = "") -> None:
+        job["status"] = status
+        job["phase"] = phase
+        job["progress"] = pct
+        job["detail"] = detail
+
+    try:
+        async with async_session() as db:
+            stats = await json_ingestion.ingest(db, client_id, raw_json, on_progress=update_progress)
+        job["status"] = "complete"
+        job["progress"] = 100
+        job["phase"] = "Complete!"
+        job["result"] = {
+            "version": stats.version,
+            "topics_total": stats.topics_total,
+            "qa_pairs_total": stats.qa_pairs_total,
+            "qa_pairs_new": stats.qa_pairs_new,
+            "qa_pairs_unchanged": stats.qa_pairs_unchanged,
+            "qa_pairs_removed": stats.qa_pairs_removed,
+            "errors": stats.errors,
+        }
+    except Exception as e:
+        logger.exception("Background ingestion failed for job %s", job_id)
+        job["status"] = "failed"
+        job["phase"] = "Failed"
+        job["progress"] = 0
+        job["error"] = str(e)
+
+
+@router.get("/upload-status/{job_id}", response_model=UploadStatusResponse)
+async def get_upload_status(job_id: str, _auth=Depends(get_admin_auth)):
+    """Poll upload job progress."""
+    job = _upload_jobs.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+
+    result = None
+    if job["result"]:
+        result = UploadResponse(**job["result"])
+
+    return UploadStatusResponse(
+        job_id=job_id,
+        status=job["status"],
+        phase=job["phase"],
+        progress=job["progress"],
+        detail=job["detail"],
+        result=result,
+        error=job["error"],
     )
 
 

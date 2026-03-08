@@ -45,6 +45,21 @@ class UploadResponse(BaseModel):
     errors: list[str] = []
 
 
+class UploadStartResponse(BaseModel):
+    job_id: str
+    status: str = "accepted"
+
+
+class UploadStatusResponse(BaseModel):
+    job_id: str
+    status: str  # queued, parsing, dedup, processing, embedding, committing, complete, failed
+    phase: str = ""
+    progress: int = 0  # 0-100
+    detail: str = ""
+    result: UploadResponse | None = None
+    error: str | None = None
+
+
 # ── Admin: Rotate Key ──────────────────────────────────────────
 
 class RotateKeyResponse(BaseModel):
