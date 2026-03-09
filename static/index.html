@@ -221,7 +221,7 @@
   <div class="tab active" data-tab="chat">Chat</div>
   <div class="tab" data-tab="admin">Admin</div>
   <div class="tab" data-tab="editor">Editor</div>
-  <div class="tab" data-tab="tree">Tree</div>
+  <div class="tab" data-tab="tree">Browse</div>
   <div class="tab" data-tab="settings">Settings</div>
   <div class="tab-spacer"></div>
   <div class="tab-logout" onclick="dashboardLogout()">Logout</div>
@@ -326,35 +326,12 @@
 <!-- ===== TREE TAB ===== -->
 <div id="tab-tree" class="tab-content">
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-      <div style="display:flex;align-items:center;gap:0;">
-        <div>
-          <h3 style="color:#1a1a2e;margin:0;">Semantic Tree</h3>
-          <p style="color:#888;font-size:13px;margin-top:4px;">Visual hierarchy of all topics from crawled site structure</p>
-        </div>
-        <div class="view-toggle" id="tree-view-toggle">
-          <button class="active" onclick="switchTreeView('tree')">Tree</button>
-          <button onclick="switchTreeView('miller')">Columns</button>
-        </div>
-      </div>
+    <div style="margin-bottom:16px;">
+      <h3 style="color:#1a1a2e;margin:0;">Site Structure</h3>
+      <p style="color:#888;font-size:13px;margin-top:4px;">Browse all topics from crawled site hierarchy</p>
     </div>
 
-    <!-- Tree View -->
-    <div id="tree-view-tree">
-      <div class="tree-toolbar">
-        <button class="btn-secondary" onclick="treeExpandAll()">Expand All</button>
-        <button class="btn-secondary" onclick="treeCollapseAll()">Collapse All</button>
-        <button class="btn-secondary" onclick="treeFitToView()">Fit to View</button>
-      </div>
-      <div id="tree-tab-container" class="tree-container">
-        <svg id="tree-tab-svg"></svg>
-        <div id="tree-tooltip" class="tree-tooltip"></div>
-        <div class="tree-hint">Scroll to zoom &middot; Drag to pan &middot; Click nodes to expand</div>
-      </div>
-    </div>
-
-    <!-- Miller Columns View -->
-    <div id="tree-view-miller" style="display:none;">
+    <div id="tree-view-miller">
       <div id="miller-columns" class="miller-container"></div>
     </div>
   </div>
@@ -495,14 +472,14 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-    if (tab.dataset.tab === 'tree' && !treeTabRendered) {
+    if (tab.dataset.tab === 'tree' && !millerRendered) {
       if (!editorTopics.length && editorClientId && editorApiKey) {
         fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics', { headers: { 'Authorization': 'Bearer ' + editorApiKey } })
           .then(r => r.ok ? r.json() : [])
-          .then(data => { editorTopics = data; setTimeout(() => renderTreeTab(), 0); })
+          .then(data => { editorTopics = data; renderMillerColumns(); })
           .catch(() => {});
       } else if (editorTopics.length) {
-        setTimeout(() => renderTreeTab(), 0);
+        renderMillerColumns();
       }
     }
   });
@@ -1859,16 +1836,6 @@ function treeHideTooltip() {
 
 let millerData = null;
 let millerRendered = false;
-
-function switchTreeView(view) {
-  document.querySelectorAll('#tree-view-toggle button').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
-  document.getElementById('tree-view-tree').style.display = view === 'tree' ? '' : 'none';
-  document.getElementById('tree-view-miller').style.display = view === 'miller' ? '' : 'none';
-  if (view === 'miller' && !millerRendered) {
-    renderMillerColumns();
-  }
-}
 
 function renderMillerColumns() {
   if (!editorTopics.length) return;
