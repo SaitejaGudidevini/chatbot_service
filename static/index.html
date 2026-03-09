@@ -588,13 +588,7 @@ async function sendMessage() {
     const editLink = (data.matched_qa_id && data.matched_topic_id) ? `| <a href="#" onclick="navigateToEdit('${data.matched_topic_id}','${data.matched_qa_id}');return false;" style="color:#999;font-size:10px;" title="Edit this answer in Editor">&#9998; Edit</a>` : '';
     const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
 
-    let disclaimer = '';
-    if (tier === 'medium') {
-      disclaimer = '<div class="confidence-warning medium">\u26A0 I\'m not fully confident in this answer. Please verify this information.</div>';
-    } else if (tier === 'low') {
-      disclaimer = '<div class="confidence-warning low">\u26A0 I couldn\'t find a reliable answer. Here\'s the closest match, but please verify with an expert.</div>';
-    }
-    disclaimer += '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
+    let disclaimer = '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
 
     appendMsg(data.answer, 'bot', meta, disclaimer);
   } catch (e) {
