@@ -157,6 +157,8 @@
   .tree-container .node-selected { fill: #ef4444 !important; stroke: #dc2626 !important; stroke-width: 3px !important; }
   .tree-container .node-selected-ring { fill: none; stroke: #ef4444; stroke-width: 2px; opacity: 0.6; animation: pulse-ring 1.5s ease-out infinite; }
   @keyframes pulse-ring { 0% { r: 12; opacity: 0.8; } 100% { r: 24; opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-spinner { width:24px;height:24px;border:3px solid #334155;border-top-color:#818cf8;border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto; }
   .tree-container .text-selected { font-weight: 700 !important; fill: #dc2626 !important; font-size: 13px !important; }
   .tree-container .link { fill: none; stroke: #cbd5e1; stroke-opacity: 0.6; stroke-width: 1.5px; }
   .tree-container .node--internal circle { fill: #64748b; }
@@ -493,8 +495,15 @@ document.querySelectorAll('.tab').forEach(tab => {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     tab.classList.add('active');
     document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-    if (tab.dataset.tab === 'tree' && !treeTabRendered && editorTopics.length) {
-      setTimeout(() => renderTreeTab(), 0);
+    if (tab.dataset.tab === 'tree' && !treeTabRendered) {
+      if (!editorTopics.length && editorClientId && editorApiKey) {
+        fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics', { headers: { 'Authorization': 'Bearer ' + editorApiKey } })
+          .then(r => r.ok ? r.json() : [])
+          .then(data => { editorTopics = data; setTimeout(() => renderTreeTab(), 0); })
+          .catch(() => {});
+      } else if (editorTopics.length) {
+        setTimeout(() => renderTreeTab(), 0);
+      }
     }
   });
 });
@@ -818,6 +827,7 @@ async function editorLoadTopicAndEdit(topicId, qaId) {
 let editorClientId = '';
 let editorApiKey = '';
 let editorTopics = [];
+let editorTopicCache = {};  // topicId → TopicDetail with qa_pairs
 let editorCurrentTopic = null;
 let editorSelectedQA = new Set();
 let editorEditingId = null;
@@ -837,15 +847,16 @@ async function editorAutoConnect() {
   const key = getAdminKey();
   if (!cid || !key) return;
 
+  editorClientId = cid;
+  editorApiKey = key;
+
   try {
     const res = await fetch(BASE + '/api/v1/admin/clients/' + cid + '/topics', { headers: { 'Authorization': 'Bearer ' + key } });
     if (!res.ok) return;
-    editorClientId = cid;
-    editorApiKey = key;
     editorTopics = await res.json();
     renderEditorTopics();
     treeTabRendered = false;
-  } catch { /* silent — editor just won't pre-load */ }
+  } catch { /* silent */ }
 }
 
 async function editorLoadTopics() {
@@ -858,44 +869,61 @@ async function editorLoadTopics() {
   } catch (e) { toast(e.message, 'error'); }
 }
 
+async function _fetchTopicDetail(topicId) {
+  const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
+  if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return null; }
+  if (!res.ok) return null;
+  const data = await res.json();
+  editorTopicCache[topicId] = data;
+  return data;
+}
+
 async function editorLoadTopicKeepMiller(topicId) {
-  try {
-    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
-    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
-    if (!res.ok) throw new Error('Failed to load topic');
-    editorCurrentTopic = await res.json();
-    editorSelectedQA.clear();
-    editorEditingId = null;
-    document.getElementById('editor-save-status').classList.add('hidden');
-    renderEditorTopics();
-    // Update header only, don't re-render Miller
+  let topic = editorTopicCache[topicId];
+  if (!topic) {
+    // Show loading in header
     const headerEl = document.querySelector('.qa-header');
     if (headerEl) {
-      const t = editorCurrentTopic;
-      const urlHtml = t.original_url ? `<a class="url" href="${escHtml(t.original_url)}" target="_blank">${escHtml(t.original_url)}</a>` : '';
-      headerEl.querySelector('h3').textContent = t.topic_name;
-      const rootSpan = headerEl.querySelector('span[style*="94a3b8"]');
-      if (rootSpan) rootSpan.textContent = editorRootLabel;
-      const urlSpan = headerEl.querySelector('.url');
-      if (urlSpan) { urlSpan.href = t.original_url || ''; urlSpan.textContent = t.original_url || ''; }
       const qaSpan = headerEl.querySelector('span[style*="888"]');
-      if (qaSpan) qaSpan.textContent = t.qa_pairs.length + ' Q&A pairs';
+      if (qaSpan) qaSpan.textContent = 'Loading...';
     }
-  } catch (e) { toast(e.message, 'error'); }
+    topic = await _fetchTopicDetail(topicId);
+    if (!topic) return;
+  }
+  editorCurrentTopic = topic;
+  editorSelectedQA.clear();
+  editorEditingId = null;
+  document.getElementById('editor-save-status').classList.add('hidden');
+  renderEditorTopics();
+  // Update header only, don't re-render Miller
+  const headerEl = document.querySelector('.qa-header');
+  if (headerEl) {
+    const t = editorCurrentTopic;
+    headerEl.querySelector('h3').textContent = t.topic_name;
+    const rootSpan = headerEl.querySelector('span[style*="94a3b8"]');
+    if (rootSpan) rootSpan.textContent = editorRootLabel;
+    const urlSpan = headerEl.querySelector('.url');
+    if (urlSpan) { urlSpan.href = t.original_url || ''; urlSpan.textContent = t.original_url || ''; }
+    const qaSpan = headerEl.querySelector('span[style*="888"]');
+    if (qaSpan) qaSpan.textContent = t.qa_pairs.length + ' Q&A pairs';
+  }
 }
 
 async function editorLoadTopic(topicId) {
-  try {
-    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
-    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
-    if (!res.ok) throw new Error('Failed to load topic');
-    editorCurrentTopic = await res.json();
-    editorSelectedQA.clear();
-    editorEditingId = null;
-    document.getElementById('editor-save-status').classList.add('hidden');
-    renderEditorTopics();
-    renderEditorDetail();
-  } catch (e) { toast(e.message, 'error'); }
+  let topic = editorTopicCache[topicId];
+  if (!topic) {
+    // Show loading spinner in detail area
+    const detailEl = document.getElementById('editor-detail');
+    if (detailEl) detailEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:200px;color:#94a3b8;"><div class="loading-spinner"></div><span style="margin-left:12px;font-size:14px;">Loading Q&A pairs...</span></div>';
+    topic = await _fetchTopicDetail(topicId);
+    if (!topic) return;
+  }
+  editorCurrentTopic = topic;
+  editorSelectedQA.clear();
+  editorEditingId = null;
+  document.getElementById('editor-save-status').classList.add('hidden');
+  renderEditorTopics();
+  renderEditorDetail();
 }
 
 function renderEditorTopics() {
@@ -1035,8 +1063,11 @@ async function editorSaveEdit(qaId) {
       statusEl.className = 'save-indicator unchanged';
     }
     statusEl.classList.remove('hidden');
-    await editorLoadTopic(editorCurrentTopic.id);
-    await editorLoadTopics();
+    // Invalidate this topic's cache and re-fetch just this one
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+    await editorLoadTopics();  // refresh sidebar counts
     toast('QA pair updated!');
   } catch (e) { toast(e.message, 'error'); }
 }
@@ -1058,8 +1089,11 @@ async function editorDeleteSelected() {
 
     editorSelectedQA.clear();
     toast('Deleted ' + data.deleted_count + ' QA pair(s)');
-    await editorLoadTopic(editorCurrentTopic.id);
-    await editorLoadTopics();
+    // Invalidate this topic's cache and re-fetch just this one
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+    await editorLoadTopics();  // refresh sidebar counts
   } catch (e) { toast(e.message, 'error'); }
 }
 
@@ -1851,6 +1885,8 @@ function renderMillerColumns() {
     mStartTitle = mStartChildren[0].name;
     mStartChildren = mStartChildren[0].children || [];
   }
+  // Only show sub-topics, not QA pairs (consistent with Editor)
+  mStartChildren = mStartChildren.filter(c => !c._isQA);
   const col = millerCreateColumn(mStartTitle, mStartChildren, 0);
   container.appendChild(col);
 
@@ -1980,57 +2016,25 @@ async function millerItemClick(rowEl, item, depth) {
   }
 
   if (item._topicId) {
-    // Fetch QA data if not cached
-    if (!treeQACache[item._topicId]) {
-      try {
-        const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + item._topicId, {
-          headers: editorFetchHeaders()
-        });
-        if (res.ok) {
-          const topicData = await res.json();
-          treeQACache[item._topicId] = topicData.qa_pairs || [];
-        }
-      } catch { /* silent */ }
-    }
-
-    // Build next column: sub-topics + QA pairs
+    // Build next column: sub-topics only (consistent with Editor)
     const nonQaChildren = (item.children || []).filter(c => !c._isQA);
-    const qaPairs = treeQACache[item._topicId] || [];
-    const columnItems = [];
 
-    // Add sub-topics first (drillable)
-    nonQaChildren.forEach(c => columnItems.push(c));
-
-    // Add QA pairs
-    qaPairs.forEach((qa, i) => columnItems.push({
-      name: qa.question,
-      _isQA: true,
-      _topicId: item._topicId,
-      _qaIndex: i,
-      _qaId: qa.id,
-      _answer: qa.answer,
-      children: []
-    }));
-
-    if (columnItems.length) {
-      const title = item.name + (nonQaChildren.length && qaPairs.length
-        ? ' (' + nonQaChildren.length + ' sub + ' + qaPairs.length + ' QA)'
-        : '');
-      const col = millerCreateColumn(title, columnItems, depth + 1);
+    if (nonQaChildren.length) {
+      const col = millerCreateColumn(item.name, nonQaChildren, depth + 1);
       container.appendChild(col);
     }
 
-    // Show topic preview
+    // Show topic preview with QA summary
     const preview = document.createElement('div');
     preview.className = 'miller-column';
     preview.id = 'miller-preview-col';
     const prevBody = document.createElement('div');
     prevBody.className = 'miller-preview';
-    prevBody.innerHTML =
+    let previewHtml =
       '<h4>' + escapeHtml(item.name) + '</h4>' +
       '<div class="mp-meta">' + (item._qaCount || 0) + ' QA pairs' + (nonQaChildren.length ? ' &middot; ' + nonQaChildren.length + ' sub-topics' : '') + '</div>' +
-      '<p style="color:#64748b;font-size:13px;">Select an item from the left to drill down.</p>' +
       '<a class="mp-edit-link" onclick="navigateToEdit(\'' + item._topicId + '\');return false;">Open in Editor &rarr;</a>';
+    prevBody.innerHTML = previewHtml;
     preview.appendChild(prevBody);
     container.appendChild(preview);
     setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
