@@ -25,8 +25,8 @@
   .tab-logout:hover { color: #ff6b6b; }
   .tab-content { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
   .tab-content.active { display: block; }
-  #tab-editor.active { max-width: 1200px; }
-  #tab-tree.active { max-width: 1200px; }
+  #tab-editor.active { max-width: 100%; padding: 24px 16px; }
+  #tab-tree.active { max-width: 100%; padding: 24px 16px; }
 
   /* Cards */
   .card { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
@@ -53,6 +53,20 @@
   .msg .meta a[title="Edit this answer in Editor"] { opacity: 0.4; transition: opacity .2s; }
   .msg .meta a[title="Edit this answer in Editor"]:hover { opacity: 1; color: #6c63ff; }
   .msg.user .meta { color: rgba(255,255,255,.7); }
+
+  /* Confidence badges */
+  .confidence-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .confidence-badge.high { background: #e8f5e9; color: #2e7d32; }
+  .confidence-badge.medium { background: #fff3e0; color: #e65100; }
+  .confidence-badge.low { background: #ffebee; color: #c62828; }
+
+  /* Confidence disclaimers */
+  .confidence-warning { margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4; }
+  .confidence-warning.medium { background: #fffde7; border: 1px solid #fff9c4; color: #f57f17; }
+  .confidence-warning.low { background: #fce4ec; border: 1px solid #f8bbd0; color: #c62828; }
+
+  /* Healthcare disclaimer */
+  .healthcare-disclaimer { font-size: 11px; color: #999; font-style: italic; margin-top: 6px; }
   .chat-input { display: flex; gap: 8px; }
   .chat-input input { flex: 1; margin-bottom: 0; }
 
@@ -124,10 +138,18 @@
   /* Semantic Tree */
   .btn-tree { background: #2e7d32; }
   .btn-tree:hover { background: #1b5e20; }
-  .tree-container { position: relative; border: 1px solid #eee; border-radius: 12px; background: #fafafa; overflow: hidden; height: 500px; }
+  .tree-container { position: relative; border: 1px solid #eee; border-radius: 12px; background: #fafafa; overflow: hidden; height: calc(100vh - 200px); }
   .tree-container svg { display: block; cursor: grab; }
   .tree-container svg:active { cursor: grabbing; }
   .tree-hint { text-align: center; font-size: 11px; color: #999; padding: 6px; border-top: 1px solid #eee; background: #fff; }
+  .tree-container .tree-link { fill: none; stroke: #94a3b8; stroke-opacity: 0.8; stroke-width: 2px; }
+  .tree-container .tree-node { cursor: pointer; }
+  .tree-container .tree-node circle { stroke: #fff; stroke-width: 2px; }
+  .tree-container .tree-node:hover circle { filter: brightness(1.2); }
+  .tree-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tree-tooltip { position: absolute; background: #1a1a2e; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 12px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.2s; max-width: 350px; line-height: 1.4; white-space: pre-wrap; }
+
+  /* Editor inline tree (unchanged) */
   .tree-container .node circle { fill: #94a3b8; stroke: #cbd5e1; stroke-width: 1.5px; }
   .tree-container .node text { font: 11px -apple-system, BlinkMacSystemFont, sans-serif; fill: #475569; }
   .tree-container .node:hover circle { fill: #64748b; stroke: #475569; }
@@ -139,6 +161,42 @@
   .tree-container .link { fill: none; stroke: #cbd5e1; stroke-opacity: 0.6; stroke-width: 1.5px; }
   .tree-container .node--internal circle { fill: #64748b; }
   .tree-container .node--leaf circle { fill: #94a3b8; }
+
+  /* View toggle */
+  .view-toggle { display: inline-flex; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; margin-left: 16px; }
+  .view-toggle button { border: none; background: #fff; padding: 6px 16px; font-size: 12px; font-weight: 500; cursor: pointer; color: #666; transition: all 0.2s; }
+  .view-toggle button.active { background: #1a1a2e; color: #fff; }
+  .view-toggle button:not(.active):hover { background: #f0f0f0; }
+
+  /* Miller Columns */
+  .miller-container { display: flex; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; height: calc(100vh - 200px); overflow-x: auto; overflow-y: hidden; }
+  .miller-container::-webkit-scrollbar { height: 8px; }
+  .miller-container::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 0 0 12px 12px; }
+  .miller-container::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+  .miller-container::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  .miller-column { min-width: 260px; flex: 1 0 260px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow: hidden; }
+  .miller-column:last-child { border-right: none; }
+  .miller-column-header { padding: 10px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+  .miller-column-body { overflow-y: auto; flex: 1; }
+  .miller-item { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f1f5f9; transition: background 0.15s; font-size: 13px; color: #334155; }
+  .miller-item:hover { background: #f1f5f9; }
+  .miller-item.selected { background: #ede9fe; color: #1a1a2e; font-weight: 500; }
+  .miller-item .mi-icon { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .miller-item .mi-icon.root { background: #1a1a2e; }
+  .miller-item .mi-icon.topic { background: #6c63ff; }
+  .miller-item .mi-icon.path { background: #3b82f6; }
+  .miller-item .mi-icon.qa { background: #94a3b8; }
+  .miller-item .mi-label { flex: 1; line-height: 1.3; }
+  .miller-item .mi-count { font-size: 11px; color: #94a3b8; flex-shrink: 0; }
+  .miller-item .mi-chevron { color: #cbd5e1; font-size: 14px; flex-shrink: 0; }
+  .miller-preview { padding: 20px; overflow-y: auto; flex: 1; }
+  .miller-preview h4 { margin: 0 0 6px; color: #1a1a2e; font-size: 15px; }
+  .miller-preview .mp-meta { font-size: 11px; color: #94a3b8; margin-bottom: 16px; }
+  .miller-preview .mp-question { background: #f8fafc; border-left: 3px solid #6c63ff; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 12px; font-size: 13px; color: #334155; font-weight: 500; }
+  .miller-preview .mp-answer { font-size: 13px; color: #475569; line-height: 1.6; white-space: pre-wrap; }
+  .miller-preview .mp-edit-link { display: inline-block; margin-top: 12px; font-size: 12px; color: #6c63ff; cursor: pointer; text-decoration: none; }
+  .miller-preview .mp-edit-link:hover { text-decoration: underline; }
+  .miller-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -220,11 +278,21 @@
       </div>
     </div>
     <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
-      <input type="file" id="file-input" accept=".json" style="display:none" onchange="handleFile(this)">
+      <input type="file" id="file-input" accept=".json" style="position:absolute;opacity:0;pointer-events:none;" onchange="handleFile(this)">
       <p>Click to select JSON file or drag &amp; drop</p>
       <p id="upload-file-name"></p>
     </div>
     <button onclick="uploadFile()" id="btn-upload">Upload &amp; Embed</button>
+    <div id="upload-progress" class="hidden" style="margin: 16px 0;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span id="upload-phase" style="font-size:14px;color:#333;font-weight:600;">Starting...</span>
+        <span id="upload-pct" style="font-size:14px;color:#6c63ff;font-weight:600;">0%</span>
+      </div>
+      <div style="width:100%;height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden;">
+        <div id="upload-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#6c63ff,#a78bfa);border-radius:6px;transition:width .3s ease;"></div>
+      </div>
+      <p id="upload-detail" style="font-size:12px;color:#666;margin-top:6px;"></p>
+    </div>
     <div id="upload-stats" class="hidden">
       <div class="stats-grid">
         <div class="stat-box"><div class="num" id="stat-total">0</div><div class="label">Total QA Pairs</div></div>
@@ -257,14 +325,35 @@
 <div id="tab-tree" class="tab-content">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-      <div>
-        <h3 style="color:#1a1a2e;margin:0;">Semantic Tree</h3>
-        <p style="color:#888;font-size:13px;margin-top:4px;">Visual hierarchy of all topics from crawled site structure</p>
+      <div style="display:flex;align-items:center;gap:0;">
+        <div>
+          <h3 style="color:#1a1a2e;margin:0;">Semantic Tree</h3>
+          <p style="color:#888;font-size:13px;margin-top:4px;">Visual hierarchy of all topics from crawled site structure</p>
+        </div>
+        <div class="view-toggle" id="tree-view-toggle">
+          <button class="active" onclick="switchTreeView('tree')">Tree</button>
+          <button onclick="switchTreeView('miller')">Columns</button>
+        </div>
       </div>
     </div>
-    <div id="tree-tab-container" class="tree-container" style="height:calc(100vh - 220px);">
-      <svg id="tree-tab-svg"></svg>
-      <div class="tree-hint">Scroll to zoom &middot; Drag to pan &middot; Click a node to select it</div>
+
+    <!-- Tree View -->
+    <div id="tree-view-tree">
+      <div class="tree-toolbar">
+        <button class="btn-secondary" onclick="treeExpandAll()">Expand All</button>
+        <button class="btn-secondary" onclick="treeCollapseAll()">Collapse All</button>
+        <button class="btn-secondary" onclick="treeFitToView()">Fit to View</button>
+      </div>
+      <div id="tree-tab-container" class="tree-container">
+        <svg id="tree-tab-svg"></svg>
+        <div id="tree-tooltip" class="tree-tooltip"></div>
+        <div class="tree-hint">Scroll to zoom &middot; Drag to pan &middot; Click nodes to expand</div>
+      </div>
+    </div>
+
+    <!-- Miller Columns View -->
+    <div id="tree-view-miller" style="display:none;">
+      <div id="miller-columns" class="miller-container"></div>
     </div>
   </div>
 </div>
@@ -384,6 +473,7 @@ function dashboardLogout() {
   editorClientId = ''; editorApiKey = '';
   editorTopics = []; editorCurrentTopic = null;
   editorSelectedQA.clear(); editorEditingId = null;
+  treeTabRendered = false; treeRoot = null; treeQACache = {};
 
   document.getElementById('dashboard').classList.add('hidden');
   document.getElementById('login-screen').classList.remove('hidden');
@@ -491,10 +581,22 @@ async function sendMessage() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'Request failed');
 
+    const pct = (data.confidence * 100).toFixed(1);
+    const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.70 ? 'medium' : 'low';
+    const badge = `<span class="confidence-badge ${tier}">${pct}%</span>`;
     const sourceLink = data.source_url ? `<a href="${data.source_url}" target="_blank" style="color:#6c63ff;">Source</a>` : '';
     const editLink = (data.matched_qa_id && data.matched_topic_id) ? `| <a href="#" onclick="navigateToEdit('${data.matched_topic_id}','${data.matched_qa_id}');return false;" style="color:#999;font-size:10px;" title="Edit this answer in Editor">&#9998; Edit</a>` : '';
-    const meta = `Confidence: ${(data.confidence * 100).toFixed(1)}% | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
-    appendMsg(data.answer, 'bot', meta);
+    const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
+
+    let disclaimer = '';
+    if (tier === 'medium') {
+      disclaimer = '<div class="confidence-warning medium">\u26A0 I\'m not fully confident in this answer. Please verify this information.</div>';
+    } else if (tier === 'low') {
+      disclaimer = '<div class="confidence-warning low">\u26A0 I couldn\'t find a reliable answer. Here\'s the closest match, but please verify with an expert.</div>';
+    }
+    disclaimer += '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
+
+    appendMsg(data.answer, 'bot', meta, disclaimer);
   } catch (e) {
     appendMsg('Error: ' + e.message, 'bot');
   }
@@ -505,11 +607,11 @@ function linkify(text) {
   return text.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" style="color:#6c63ff;text-decoration:underline;">$1</a>');
 }
 
-function appendMsg(text, role, meta = '') {
+function appendMsg(text, role, meta = '', disclaimer = '') {
   const container = document.getElementById('chat-messages');
   const div = document.createElement('div');
   div.className = 'msg ' + role;
-  div.innerHTML = linkify(text) + (meta ? '<div class="meta">' + meta + '</div>' : '');
+  div.innerHTML = linkify(text) + (meta ? '<div class="meta">' + meta + '</div>' : '') + disclaimer;
   container.appendChild(div);
   container.scrollTop = container.scrollHeight;
 }
@@ -599,31 +701,94 @@ async function uploadFile() {
 
   const btn = document.getElementById('btn-upload');
   btn.disabled = true;
-  btn.textContent = 'Uploading & Embedding...';
+  btn.textContent = 'Uploading...';
+
+  // Show progress bar, hide old stats
+  const progressDiv = document.getElementById('upload-progress');
+  progressDiv.classList.remove('hidden');
+  document.getElementById('upload-stats').classList.add('hidden');
+  const bar = document.getElementById('upload-bar');
+  bar.style.width = '0%';
+  bar.style.background = 'linear-gradient(90deg,#6c63ff,#a78bfa)';
+  document.getElementById('upload-phase').textContent = 'Uploading file...';
+  document.getElementById('upload-pct').textContent = '0%';
+  document.getElementById('upload-detail').textContent = '';
 
   try {
     const form = new FormData();
     form.append('file', selectedFile);
 
+    // Step 1: Start the upload — returns job_id immediately
     const res = await fetch(BASE + '/api/v1/admin/clients/' + clientId + '/upload', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + key },
       body: form
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Upload failed');
+    const startData = await res.json();
+    if (!res.ok) throw new Error(startData.detail || 'Upload failed');
 
-    document.getElementById('stat-total').textContent = data.qa_pairs_total;
-    document.getElementById('stat-new').textContent = data.qa_pairs_new;
-    document.getElementById('stat-unchanged').textContent = data.qa_pairs_unchanged;
-    document.getElementById('upload-stats').classList.remove('hidden');
-    toast('Upload complete! v' + data.version);
-    loadClients();
+    const jobId = startData.job_id;
+
+    // Step 2: Poll for progress
+    await pollUploadStatus(jobId, key);
+
   } catch (e) {
     toast(e.message, 'error');
+    progressDiv.classList.add('hidden');
   }
   btn.disabled = false;
   btn.textContent = 'Upload & Embed';
+}
+
+async function pollUploadStatus(jobId, adminKey) {
+  const bar = document.getElementById('upload-bar');
+  const phase = document.getElementById('upload-phase');
+  const pct = document.getElementById('upload-pct');
+  const detail = document.getElementById('upload-detail');
+  const progressDiv = document.getElementById('upload-progress');
+
+  while (true) {
+    await new Promise(r => setTimeout(r, 800));
+
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/upload-status/' + jobId, {
+        headers: { 'Authorization': 'Bearer ' + adminKey }
+      });
+      if (!res.ok) { toast('Failed to check upload status', 'error'); break; }
+      const data = await res.json();
+
+      bar.style.width = data.progress + '%';
+      phase.textContent = data.phase;
+      pct.textContent = data.progress + '%';
+      detail.textContent = data.detail || '';
+
+      if (data.status === 'complete') {
+        bar.style.background = 'linear-gradient(90deg, #22c55e, #4ade80)';
+        phase.textContent = 'Upload complete!';
+        if (data.result) {
+          document.getElementById('stat-total').textContent = data.result.qa_pairs_total;
+          document.getElementById('stat-new').textContent = data.result.qa_pairs_new;
+          document.getElementById('stat-unchanged').textContent = data.result.qa_pairs_unchanged;
+          document.getElementById('upload-stats').classList.remove('hidden');
+          toast('Upload complete! v' + data.result.version);
+        }
+        loadClients();
+        break;
+      }
+
+      if (data.status === 'failed') {
+        bar.style.width = '100%';
+        bar.style.background = 'linear-gradient(90deg, #ef4444, #f87171)';
+        phase.textContent = 'Upload failed';
+        detail.textContent = data.error || 'Unknown error';
+        toast(data.error || 'Upload failed', 'error');
+        break;
+      }
+    } catch (e) {
+      toast('Status poll error: ' + e.message, 'error');
+      break;
+    }
+  }
 }
 
 // ===== NAVIGATE CHAT → EDITOR =====
@@ -663,6 +828,7 @@ let editorCurrentTopic = null;
 let editorSelectedQA = new Set();
 let editorEditingId = null;
 let editorShowTree = false;
+let editorRootLabel = 'Home';
 
 function editorAuthHeaders() {
   return { 'Authorization': 'Bearer ' + editorApiKey, 'Content-Type': 'application/json' };
@@ -698,6 +864,32 @@ async function editorLoadTopics() {
   } catch (e) { toast(e.message, 'error'); }
 }
 
+async function editorLoadTopicKeepMiller(topicId) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Failed to load topic');
+    editorCurrentTopic = await res.json();
+    editorSelectedQA.clear();
+    editorEditingId = null;
+    document.getElementById('editor-save-status').classList.add('hidden');
+    renderEditorTopics();
+    // Update header only, don't re-render Miller
+    const headerEl = document.querySelector('.qa-header');
+    if (headerEl) {
+      const t = editorCurrentTopic;
+      const urlHtml = t.original_url ? `<a class="url" href="${escHtml(t.original_url)}" target="_blank">${escHtml(t.original_url)}</a>` : '';
+      headerEl.querySelector('h3').textContent = t.topic_name;
+      const rootSpan = headerEl.querySelector('span[style*="94a3b8"]');
+      if (rootSpan) rootSpan.textContent = editorRootLabel;
+      const urlSpan = headerEl.querySelector('.url');
+      if (urlSpan) { urlSpan.href = t.original_url || ''; urlSpan.textContent = t.original_url || ''; }
+      const qaSpan = headerEl.querySelector('span[style*="888"]');
+      if (qaSpan) qaSpan.textContent = t.qa_pairs.length + ' Q&A pairs';
+    }
+  } catch (e) { toast(e.message, 'error'); }
+}
+
 async function editorLoadTopic(topicId) {
   try {
     const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
@@ -706,7 +898,6 @@ async function editorLoadTopic(topicId) {
     editorCurrentTopic = await res.json();
     editorSelectedQA.clear();
     editorEditingId = null;
-    editorShowTree = false;
     document.getElementById('editor-save-status').classList.add('hidden');
     renderEditorTopics();
     renderEditorDetail();
@@ -739,25 +930,28 @@ function renderEditorDetail() {
   const selectedCount = editorSelectedQA.size;
 
   let html = `
-    <div class="qa-header">
-      <div>
-        <h3>${escHtml(t.topic_name)}</h3>
-        ${urlHtml}
-        <span style="font-size:13px;color:#888;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
+    <div class="qa-header" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span style="font-size:12px;color:#94a3b8;">${escHtml(editorRootLabel)}</span>
+        <h3 style="margin:0;white-space:nowrap;">${escHtml(t.topic_name)}</h3>
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${urlHtml ? `<span style="font-size:12px;">${urlHtml}</span>` : ''}
+          <span style="font-size:13px;color:#888;white-space:nowrap;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
+        </div>
       </div>
-      <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
-    </div>
-    <div class="editor-toolbar">
-      <button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>
-      <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Tree' : 'Show Tree'}</button>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;">
+        ${!editorShowTree ? `<button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>` : ''}
+        <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Navigator' : 'Show Navigator'}</button>
+        <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
+      </div>
     </div>
   `;
 
   if (editorShowTree) {
-    html += '<div id="editor-tree-container" class="tree-container"><svg id="editor-tree-svg"></svg><div class="tree-hint">Scroll to zoom &middot; Drag to pan &middot; Selected topic is highlighted</div></div>';
+    html += '<div id="editor-miller-container" class="miller-container" style="height:calc(100vh - 280px);"></div>';
     el.innerHTML = html;
     el.scrollTop = 0;
-    setTimeout(() => renderSemanticTree(), 0);
+    setTimeout(() => renderEditorMiller(), 0);
     return;
   }
 
@@ -880,6 +1074,197 @@ async function editorDeleteSelected() {
 function editorToggleTree() {
   editorShowTree = !editorShowTree;
   renderEditorDetail();
+}
+
+function renderEditorMiller() {
+  const container = document.getElementById('editor-miller-container');
+  if (!container || !editorTopics.length) return;
+  container.innerHTML = '';
+
+  const treeData = buildTreeTabData(editorTopics);
+  const selectedName = editorCurrentTopic ? editorCurrentTopic.topic_name : '';
+
+  // Auto-drill: find path to current topic and expand columns
+  const path = [];
+  function findPath(node, target) {
+    if (node.name === target && node._topicId) { path.push(node); return true; }
+    if (node.children) {
+      for (const child of node.children) {
+        if (findPath(child, target)) { path.unshift(node); return true; }
+      }
+    }
+    return false;
+  }
+  if (selectedName) findPath(treeData, selectedName);
+
+  // Column 1: skip single-child root (e.g. Site → Home) and start with its children
+  let startChildren = treeData.children || [];
+  let startTitle = 'Site';
+  if (startChildren.length === 1) {
+    editorRootLabel = startChildren[0].name;
+    startTitle = startChildren[0].name;
+    startChildren = startChildren[0].children || [];
+    if (path.length && path[0] === treeData) path.shift();
+    if (path.length && path[0].name === editorRootLabel) path.shift();
+  }
+  const col1 = editorMillerColumn(startTitle, startChildren, 0, container, path);
+  container.appendChild(col1);
+
+  // Auto-expand path columns: each path[i] is highlighted in its parent column,
+  // then its children become the next column
+  for (let i = 0; i < path.length; i++) {
+    const node = path[i];
+    // Mark this node as selected in column at depth i
+    const parentCol = container.querySelector('.miller-column[data-depth="' + i + '"]');
+    if (parentCol) {
+      parentCol.querySelectorAll('.miller-item').forEach(row => {
+        if (row.dataset.name === node.name) row.classList.add('selected');
+      });
+    }
+    // Build child column at depth i+1
+    const nonQa = (node.children || []).filter(c => !c._isQA);
+    if (nonQa.length) {
+      const col = editorMillerColumn(node.name, nonQa, i + 1, container, path);
+      container.appendChild(col);
+    }
+  }
+
+  // Scroll selected items into view within their column bodies
+  setTimeout(() => {
+    container.querySelectorAll('.miller-item.selected').forEach(el => {
+      const colBody = el.closest('.miller-column-body');
+      if (colBody) {
+        const elTop = el.offsetTop - colBody.offsetTop;
+        colBody.scrollTop = elTop - colBody.clientHeight / 2 + el.clientHeight / 2;
+      }
+    });
+    container.scrollLeft = container.scrollWidth;
+  }, 50);
+
+  // Add preview column
+  const preview = document.createElement('div');
+  preview.className = 'miller-column';
+  preview.id = 'editor-miller-preview';
+  if (editorCurrentTopic) {
+    const pb = document.createElement('div');
+    pb.className = 'miller-preview';
+    pb.innerHTML =
+      '<h4>' + escapeHtml(editorCurrentTopic.topic_name) + '</h4>' +
+      '<div class="mp-meta">' + (editorCurrentTopic.qa_pairs ? editorCurrentTopic.qa_pairs.length : '?') + ' QA pairs</div>' +
+      '<p style="color:#64748b;font-size:13px;">Currently editing this topic.</p>';
+    preview.appendChild(pb);
+  } else {
+    preview.innerHTML = '<div class="miller-empty">Select a topic to load it in the editor</div>';
+  }
+  container.appendChild(preview);
+}
+
+function editorMillerColumn(title, items, depth, container, path) {
+  const col = document.createElement('div');
+  col.className = 'miller-column';
+  col.dataset.depth = depth;
+
+  const header = document.createElement('div');
+  header.className = 'miller-column-header';
+  header.textContent = title + ' (' + items.length + ')';
+  col.appendChild(header);
+
+  const body = document.createElement('div');
+  body.className = 'miller-column-body';
+
+  const selectedName = editorCurrentTopic ? editorCurrentTopic.topic_name : '';
+
+  for (const item of items) {
+    if (item._isQA) continue; // skip QA pairs in editor miller
+
+    const row = document.createElement('div');
+    row.className = 'miller-item';
+    row.dataset.name = item.name;
+
+    // Highlight current topic
+    if (item.name === selectedName && item._topicId) {
+      row.classList.add('selected');
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 'mi-icon';
+    if (item._topicId) icon.classList.add('topic');
+    else if (item._isPath) icon.classList.add('path');
+    else icon.classList.add('topic');
+    row.appendChild(icon);
+
+    const label = document.createElement('span');
+    label.className = 'mi-label';
+    label.textContent = item._isPath ? '/' + item.name : item.name;
+    row.appendChild(label);
+
+    if (item._qaCount) {
+      const count = document.createElement('span');
+      count.className = 'mi-count';
+      count.textContent = item._qaCount + ' QA';
+      row.appendChild(count);
+    }
+
+    const nonQaChildren = (item.children || []).filter(c => !c._isQA);
+    if (nonQaChildren.length || item._qaCount) {
+      const chevron = document.createElement('span');
+      chevron.className = 'mi-chevron';
+      chevron.textContent = '\u203A';
+      row.appendChild(chevron);
+    }
+
+    row.addEventListener('click', () => {
+      // Deselect siblings
+      body.querySelectorAll('.miller-item').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+
+      // Remove deeper columns and preview
+      container.querySelectorAll('.miller-column').forEach(c => {
+        const d = parseInt(c.dataset.depth);
+        if (!isNaN(d) && d > depth) c.remove();
+      });
+      const oldPreview = document.getElementById('editor-miller-preview');
+      if (oldPreview) oldPreview.remove();
+
+      // If topic node, load it in editor (without re-rendering Miller)
+      if (item._topicId) {
+        editorLoadTopicKeepMiller(item._topicId);
+        // Show sub-topics if any
+        if (nonQaChildren.length) {
+          const subCol = editorMillerColumn(item.name, nonQaChildren, depth + 1, container, []);
+          container.appendChild(subCol);
+        }
+        // Preview
+        const preview = document.createElement('div');
+        preview.className = 'miller-column';
+        preview.id = 'editor-miller-preview';
+        const pb = document.createElement('div');
+        pb.className = 'miller-preview';
+        pb.innerHTML =
+          '<h4>' + escapeHtml(item.name) + '</h4>' +
+          '<div class="mp-meta">' + (item._qaCount || 0) + ' QA pairs</div>' +
+          '<p style="color:#2e7d32;font-size:13px;">Loaded in editor. Close the tree view to see QA pairs.</p>';
+        preview.appendChild(pb);
+        container.appendChild(preview);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      } else if (nonQaChildren.length) {
+        // Path node: drill down
+        const subCol = editorMillerColumn(item.name, nonQaChildren, depth + 1, container, []);
+        container.appendChild(subCol);
+        const preview = document.createElement('div');
+        preview.className = 'miller-column';
+        preview.id = 'editor-miller-preview';
+        preview.innerHTML = '<div class="miller-empty">Select a topic to load it in the editor</div>';
+        container.appendChild(preview);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      }
+    });
+
+    body.appendChild(row);
+  }
+
+  col.appendChild(body);
+  return col;
 }
 
 function buildTreeFromPaths(topics) {
@@ -1019,90 +1404,667 @@ function renderSemanticTree() {
 // ===== TREE TAB =====
 
 let treeTabRendered = false;
+let treeRoot, treeSvg, treeG, treeLayout, treeZoom;
+let treeNodeId = 0;
+let treeQACache = {};
+
+function buildTreeTabData(topics) {
+  // URL-path hierarchy: Site → path segments → Topics → QA pairs
+  const root = { name: 'Site', children: [], _isRoot: true };
+  for (const t of topics) {
+    const path = t.semantic_path || t.topic_name;
+    let cleaned = path.replace(/^https?:\/\/[^/]+\/?/, '');
+    const parts = cleaned.split(/\/\/|\//).filter(Boolean);
+    let current = root;
+    for (const part of parts) {
+      let child = current.children.find(c => c.name === part && !c._isQA);
+      if (!child) {
+        child = { name: part, children: [], _isPath: true };
+        current.children.push(child);
+      }
+      current = child;
+    }
+    // Mark the leaf as a topic node
+    current.name = t.topic_name;
+    current._topicId = t.id;
+    current._qaCount = t.qa_count;
+    current._isPath = false;
+    // Add QA pair children
+    for (let i = 0; i < t.qa_count; i++) {
+      current.children.push({
+        name: 'QA pair ' + (i + 1),
+        _isQA: true,
+        _topicId: t.id,
+        _qaIndex: i
+      });
+    }
+  }
+  return root;
+}
 
 function renderTreeTab() {
   if (!editorTopics.length) return;
-
-  const svg = d3.select('#tree-tab-svg');
   const container = document.getElementById('tree-tab-container');
-  if (!svg.node() || !container) return;
+  if (!container) return;
 
-  const treeData = buildTreeFromPaths(editorTopics);
   const containerWidth = container.clientWidth || 900;
   const containerHeight = container.clientHeight - 30 || 600;
-  const margin = { top: 20, right: 120, bottom: 20, left: 120 };
 
-  svg.attr('width', containerWidth).attr('height', containerHeight);
-  svg.selectAll('*').remove();
+  treeSvg = d3.select('#tree-tab-svg')
+    .attr('width', containerWidth)
+    .attr('height', containerHeight);
+  treeSvg.selectAll('*').remove();
 
-  const g = svg.append('g');
-  const root = d3.hierarchy(treeData);
+  treeG = treeSvg.append('g');
 
-  const treeLayout = d3.tree()
-    .nodeSize([24, 200])
-    .separation((a, b) => a.parent === b.parent ? 1 : 1.5);
+  treeLayout = d3.tree()
+    .nodeSize([140, 100])
+    .separation((a, b) => a.parent === b.parent ? 1 : 1.2);
 
-  treeLayout(root);
+  const treeData = buildTreeTabData(editorTopics);
+  treeRoot = d3.hierarchy(treeData);
+  treeRoot.x0 = 0;
+  treeRoot.y0 = 0;
 
-  // Links
-  g.selectAll('.link')
-    .data(root.links())
-    .enter()
-    .append('path')
-    .attr('class', 'link')
-    .attr('d', d3.linkHorizontal().x(d => d.y).y(d => d.x));
+  // Assign unique IDs
+  treeNodeId = 0;
+  treeRoot.each(d => { d.id = treeNodeId++; });
 
-  // Nodes
-  const node = g.selectAll('.node')
-    .data(root.descendants())
-    .enter()
-    .append('g')
-    .attr('class', d => 'node ' + (d.children ? 'node--internal' : 'node--leaf'))
-    .attr('transform', d => 'translate(' + d.y + ',' + d.x + ')')
-    .style('cursor', 'pointer')
-    .on('click', (event, d) => {
-      if (d.data._topicId) {
-        // Navigate to editor with this topic selected
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-        document.querySelector('[data-tab="editor"]').classList.add('active');
-        document.getElementById('tab-editor').classList.add('active');
-        editorLoadTopic(d.data._topicId);
+  // First pass: separate QA children on topic nodes
+  treeRoot.descendants().forEach(d => {
+    if (d.data._topicId && d.children && d.children.length) {
+      const qa = d.children.filter(c => c.data._isQA);
+      const nonQa = d.children.filter(c => !c.data._isQA);
+      if (qa.length) {
+        d._qaChildren = qa;
+        d.children = nonQa.length > 0 ? nonQa : null;
       }
-    });
-
-  node.append('circle').attr('r', 5);
-
-  node.append('text')
-    .attr('dy', '0.31em')
-    .attr('x', d => d.children ? -12 : 12)
-    .attr('text-anchor', d => d.children ? 'end' : 'start')
-    .text(d => {
-      const title = d.data.title || d.data.name || '';
-      return title.length > 40 ? title.substring(0, 40) + '...' : title;
-    })
-    .append('title')
-    .text(d => d.data.title || d.data.name || '');
+    }
+  });
+  // Second pass: collapse path/topic nodes at depth >= 2
+  treeRoot.descendants().forEach(d => {
+    if (d.depth >= 2 && d.children && d.children.length && !d.data._isQA) {
+      d._children = d.children;
+      d.children = null;
+    }
+  });
 
   // Zoom
-  const zoom = d3.zoom()
-    .scaleExtent([0.2, 4])
-    .on('zoom', (event) => g.attr('transform', event.transform));
+  treeZoom = d3.zoom()
+    .scaleExtent([0.3, 3])
+    .on('zoom', (event) => treeG.attr('transform', event.transform));
+  treeSvg.call(treeZoom);
 
-  svg.call(zoom);
+  treeUpdateTree(treeRoot);
+  // Wait for the 500ms D3 transition to complete before fitting
+  setTimeout(() => treeFitToView(), 600);
+  treeTabRendered = true;
+}
 
-  // Fit to view
-  const bounds = g.node().getBBox();
-  if (bounds) {
-    const fullWidth = bounds.width + margin.left + margin.right;
-    const fullHeight = bounds.height + margin.top + margin.bottom;
-    const scale = Math.min(containerWidth / fullWidth, containerHeight / fullHeight, 1) * 0.9;
-    const translateX = containerWidth / 2 - (bounds.x + bounds.width / 2) * scale;
-    const translateY = containerHeight / 2 - (bounds.y + bounds.height / 2) * scale;
-    svg.call(zoom.transform, d3.zoomIdentity.translate(translateX, translateY).scale(scale));
+function treeUpdateTree(source) {
+  const duration = 500;
+  treeLayout(treeRoot);
+
+  const nodes = treeRoot.descendants();
+  const links = treeRoot.links();
+
+  // --- LINKS ---
+  const link = treeG.selectAll('path.tree-link')
+    .data(links, d => d.target.id);
+
+  const linkEnter = link.enter()
+    .append('path')
+    .attr('class', 'tree-link')
+    .attr('d', () => {
+      const o = { x: source.x0 || 0, y: source.y0 || 0 };
+      return d3.linkVertical().x(d => d.x).y(d => d.y)({ source: o, target: o });
+    });
+
+  linkEnter.merge(link)
+    .transition().duration(duration)
+    .attr('d', d3.linkVertical().x(d => d.x).y(d => d.y));
+
+  link.exit()
+    .transition().duration(duration)
+    .attr('d', () => {
+      const o = { x: source.x, y: source.y };
+      return d3.linkVertical().x(d => d.x).y(d => d.y)({ source: o, target: o });
+    })
+    .remove();
+
+  // --- NODES ---
+  const node = treeG.selectAll('g.tree-node')
+    .data(nodes, d => d.id);
+
+  const nodeEnter = node.enter()
+    .append('g')
+    .attr('class', 'tree-node')
+    .attr('transform', 'translate(' + (source.x0 || 0) + ',' + (source.y0 || 0) + ')')
+    .style('cursor', 'pointer')
+    .on('click', treeToggleNode)
+    .on('mouseover', treeShowTooltip)
+    .on('mousemove', treeMoveTooltip)
+    .on('mouseout', treeHideTooltip);
+
+  nodeEnter.append('circle')
+    .attr('r', 0)
+    .attr('fill', d => treeNodeColor(d))
+    .attr('stroke', '#fff')
+    .attr('stroke-width', 2);
+
+  // Collapse +/- indicator (inside circle)
+  nodeEnter.append('text')
+    .attr('class', 'tree-indicator')
+    .attr('dy', '0.35em')
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#fff')
+    .attr('font-weight', '700')
+    .attr('pointer-events', 'none')
+    .attr('font-size', d => d.data._isRoot ? '14px' : '11px');
+
+  // Label (below node for vertical layout)
+  nodeEnter.append('text')
+    .attr('class', 'tree-label')
+    .attr('x', 0)
+    .attr('text-anchor', 'middle')
+    .attr('pointer-events', 'none');
+
+  // --- UPDATE (enter + existing) ---
+  const nodeUpdate = nodeEnter.merge(node);
+
+  nodeUpdate.transition().duration(duration)
+    .attr('transform', d => 'translate(' + d.x + ',' + d.y + ')');
+
+  nodeUpdate.select('circle')
+    .transition().duration(duration)
+    .attr('r', d => {
+      if (d.data._isRoot) return 14;
+      if (d.data._isQA) return 6;
+      if (d.data._topicId) return 10;
+      if (d.data._isPath) return 8;
+      return 8;
+    })
+    .attr('fill', d => treeNodeColor(d));
+
+  nodeUpdate.select('.tree-indicator')
+    .text(d => treeCollapseIndicator(d));
+
+  nodeUpdate.select('.tree-label')
+    .attr('x', 0)
+    .attr('dy', d => {
+      if (d.data._isRoot) return 28;
+      if (d.data._isQA) return 18;
+      if (d.data._topicId) return 24;
+      if (d.data._isPath) return 22;
+      return 22;
+    })
+    .attr('text-anchor', 'middle')
+    .attr('fill', d => {
+      if (d.data._isQA) return '#666';
+      if (d.data._isPath) return '#3b82f6';
+      return '#1a1a2e';
+    })
+    .attr('font-size', d => {
+      if (d.data._isRoot) return '14px';
+      if (d.data._isQA) return '11px';
+      if (d.data._isPath) return '12px';
+      return '13px';
+    })
+    .attr('font-weight', d => {
+      if (d.data._isRoot) return '700';
+      if (d.data._topicId) return '600';
+      if (d.data._isPath) return '500';
+      return '500';
+    })
+    .text(d => treeNodeLabel(d));
+
+  // --- EXIT ---
+  const nodeExit = node.exit()
+    .transition().duration(duration)
+    .attr('transform', 'translate(' + source.x + ',' + source.y + ')')
+    .remove();
+
+  nodeExit.select('circle').attr('r', 0);
+  nodeExit.select('.tree-label').style('fill-opacity', 0);
+
+  // Store positions for next transition
+  nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+}
+
+function treeNodeColor(d) {
+  if (d.data._isRoot) return '#1a1a2e';   // dark — site root
+  if (d.data._isQA) return '#94a3b8';     // gray — QA pairs
+  if (d.data._topicId) return '#6c63ff';  // purple — topic (has content)
+  if (d.data._isPath) return '#3b82f6';   // blue — URL path folder
+  return '#64748b';
+}
+
+function treeNodeLabel(d) {
+  if (d.data._isRoot) return 'Site';
+  const name = d.data.name || '';
+  if (d.data._isQA) {
+    return name.length > 22 ? name.substring(0, 22) + '…' : name;
+  }
+  if (d.data._isPath) {
+    const pathName = name.length > 18 ? name.substring(0, 18) + '…' : name;
+    const childCount = (d.children || []).length + (d._children || []).length;
+    return '/' + pathName + (childCount ? ' (' + childCount + ')' : '');
+  }
+  // Topic node
+  let label = name.length > 20 ? name.substring(0, 20) + '…' : name;
+  if (d.data._qaCount) label += ' (' + d.data._qaCount + ')';
+  return label;
+}
+
+function treeCollapseIndicator(d) {
+  if (d.data._isQA) return '';
+  if (d.data._topicId) {
+    if (!d.data._qaCount) return '';
+    return d._qaChildren ? '+' : '\u2212';
+  }
+  // Root or path nodes
+  if (d._children) return '+';
+  if (d.children && d.children.length) return '\u2212';
+  return '';
+}
+
+async function treeToggleNode(event, d) {
+  event.stopPropagation();
+
+  if (d.data._isQA) {
+    // Navigate to Editor tab
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelector('[data-tab="editor"]').classList.add('active');
+    document.getElementById('tab-editor').classList.add('active');
+    editorLoadTopic(d.data._topicId);
+    return;
   }
 
-  treeTabRendered = true;
+  if (d.data._topicId) {
+    // Topic node: toggle QA children only (keep path children)
+    if (d._qaChildren) {
+      d.children = (d.children || []).concat(d._qaChildren);
+      d._qaChildren = null;
+    } else if (d.children) {
+      const qa = d.children.filter(c => c.data._isQA);
+      const nonQa = d.children.filter(c => !c.data._isQA);
+      if (qa.length) {
+        d._qaChildren = qa;
+        d.children = nonQa.length > 0 ? nonQa : null;
+      }
+    }
+  } else {
+    // Root or path node: toggle all children
+    if (d.children) {
+      d._children = d.children;
+      d.children = null;
+    } else if (d._children) {
+      d.children = d._children;
+      d._children = null;
+    }
+  }
+
+  treeUpdateTree(d);
+
+  // Fetch QA data if expanding a topic and not cached
+  if (d.data._topicId && !d._qaChildren && d.children && !treeQACache[d.data._topicId]) {
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + d.data._topicId, {
+        headers: editorFetchHeaders()
+      });
+      if (res.ok) {
+        const topicData = await res.json();
+        treeQACache[d.data._topicId] = topicData.qa_pairs || [];
+        // Update QA children with real question text
+        if (d.children) {
+          d.children.forEach((child, i) => {
+            if (child.data._isQA && treeQACache[d.data._topicId][child.data._qaIndex]) {
+              const qa = treeQACache[d.data._topicId][child.data._qaIndex];
+              child.data.name = qa.question;
+              child.data._qaId = qa.id;
+            }
+          });
+          treeUpdateTree(d);
+        }
+      }
+    } catch { /* silent */ }
+  }
+}
+
+function treeExpandAll() {
+  treeRoot.descendants().forEach(d => {
+    if (d._children) {
+      d.children = (d.children || []).concat(d._children);
+      d._children = null;
+    }
+    if (d._qaChildren) {
+      d.children = (d.children || []).concat(d._qaChildren);
+      d._qaChildren = null;
+    }
+  });
+  treeUpdateTree(treeRoot);
+  setTimeout(() => treeFitToView(), 600);
+}
+
+function treeCollapseAll() {
+  treeRoot.descendants().forEach(d => {
+    if (d.data._topicId) {
+      // Re-collapse QA children
+      if (d.children) {
+        const qa = d.children.filter(c => c.data._isQA);
+        const nonQa = d.children.filter(c => !c.data._isQA);
+        if (qa.length) {
+          d._qaChildren = (d._qaChildren || []).concat(qa);
+          d.children = nonQa.length > 0 ? nonQa : null;
+        }
+      }
+    }
+    // Collapse children at depth >= 2
+    if (d.depth >= 2 && d.children && d.children.length && !d.data._isQA) {
+      d._children = d.children;
+      d.children = null;
+    }
+  });
+  treeUpdateTree(treeRoot);
+  setTimeout(() => treeFitToView(), 600);
+}
+
+function treeFitToView() {
+  if (!treeG || !treeSvg) return;
+  const container = document.getElementById('tree-tab-container');
+  if (!container) return;
+  const bounds = treeG.node().getBBox();
+  if (!bounds || !bounds.width) return;
+  const cw = container.clientWidth || 900;
+  const ch = container.clientHeight - 30 || 600;
+  const margin = 60;
+  const fullW = bounds.width + margin * 2;
+  const fullH = bounds.height + margin * 2;
+  // Scale to fit the full tree in view
+  const scale = Math.max(0.25, Math.min(cw / fullW, ch / fullH, 1) * 0.9);
+  const tx = cw / 2 - (bounds.x + bounds.width / 2) * scale;
+  const ty = ch / 2 - (bounds.y + bounds.height / 2) * scale;
+  treeSvg.transition().duration(500).call(
+    treeZoom.transform,
+    d3.zoomIdentity.translate(tx, ty).scale(scale)
+  );
+}
+
+function treeShowTooltip(event, d) {
+  const tooltip = document.getElementById('tree-tooltip');
+  if (!tooltip) return;
+  let text = '';
+  if (d.data._isRoot) {
+    text = 'Site root \u2014 ' + editorTopics.length + ' topics';
+  } else if (d.data._isQA) {
+    const cached = treeQACache[d.data._topicId];
+    text = (cached && cached[d.data._qaIndex]) ? cached[d.data._qaIndex].question : d.data.name;
+  } else if (d.data._topicId) {
+    text = d.data.name + '\n' + d.data._qaCount + ' QA pairs';
+  } else {
+    text = d.data.name;
+  }
+  tooltip.textContent = text;
+  tooltip.style.opacity = '1';
+  const container = document.getElementById('tree-tab-container');
+  const rect = container.getBoundingClientRect();
+  tooltip.style.left = (event.clientX - rect.left + 14) + 'px';
+  tooltip.style.top = (event.clientY - rect.top - 36) + 'px';
+}
+
+function treeMoveTooltip(event) {
+  const tooltip = document.getElementById('tree-tooltip');
+  if (!tooltip) return;
+  const container = document.getElementById('tree-tab-container');
+  const rect = container.getBoundingClientRect();
+  tooltip.style.left = (event.clientX - rect.left + 14) + 'px';
+  tooltip.style.top = (event.clientY - rect.top - 36) + 'px';
+}
+
+function treeHideTooltip() {
+  const tooltip = document.getElementById('tree-tooltip');
+  if (tooltip) tooltip.style.opacity = '0';
+}
+
+// ===== MILLER COLUMNS =====
+
+let millerData = null;
+let millerRendered = false;
+
+function switchTreeView(view) {
+  document.querySelectorAll('#tree-view-toggle button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tree-view-tree').style.display = view === 'tree' ? '' : 'none';
+  document.getElementById('tree-view-miller').style.display = view === 'miller' ? '' : 'none';
+  if (view === 'miller' && !millerRendered) {
+    renderMillerColumns();
+  }
+}
+
+function renderMillerColumns() {
+  if (!editorTopics.length) return;
+  millerData = buildTreeTabData(editorTopics);
+  millerRendered = true;
+
+  const container = document.getElementById('miller-columns');
+  container.innerHTML = '';
+
+  // Skip single-child root (e.g. Site → Home)
+  let mStartChildren = millerData.children || [];
+  let mStartTitle = 'Site';
+  if (mStartChildren.length === 1) {
+    mStartTitle = mStartChildren[0].name;
+    mStartChildren = mStartChildren[0].children || [];
+  }
+  const col = millerCreateColumn(mStartTitle, mStartChildren, 0);
+  container.appendChild(col);
+
+  // Empty preview column
+  const preview = document.createElement('div');
+  preview.className = 'miller-column';
+  preview.id = 'miller-preview-col';
+  preview.innerHTML = '<div class="miller-empty">Select a topic to see details</div>';
+  container.appendChild(preview);
+}
+
+function millerCreateColumn(title, items, depth) {
+  const col = document.createElement('div');
+  col.className = 'miller-column';
+  col.dataset.depth = depth;
+
+  const header = document.createElement('div');
+  header.className = 'miller-column-header';
+  header.textContent = title + ' (' + items.length + ')';
+  col.appendChild(header);
+
+  const body = document.createElement('div');
+  body.className = 'miller-column-body';
+
+  for (const item of items) {
+    const row = document.createElement('div');
+    row.className = 'miller-item';
+    row.dataset.name = item.name;
+
+    // Icon dot
+    const icon = document.createElement('span');
+    icon.className = 'mi-icon';
+    if (item._isRoot) icon.classList.add('root');
+    else if (item._isQA) icon.classList.add('qa');
+    else if (item._topicId) icon.classList.add('topic');
+    else if (item._isPath) icon.classList.add('path');
+    else icon.classList.add('topic');
+    row.appendChild(icon);
+
+    // Label
+    const label = document.createElement('span');
+    label.className = 'mi-label';
+    if (item._isPath) {
+      label.textContent = '/' + item.name;
+    } else {
+      label.textContent = item.name;
+    }
+    row.appendChild(label);
+
+    // Count badge
+    if (item._qaCount) {
+      const count = document.createElement('span');
+      count.className = 'mi-count';
+      count.textContent = item._qaCount + ' QA';
+      row.appendChild(count);
+    } else if (item.children && item.children.length && !item._isQA) {
+      const nonQa = item.children.filter(c => !c._isQA);
+      if (nonQa.length) {
+        const count = document.createElement('span');
+        count.className = 'mi-count';
+        count.textContent = nonQa.length;
+        row.appendChild(count);
+      }
+    }
+
+    // Chevron for drillable items
+    const hasChildren = (item.children && item.children.length) || item._qaCount;
+    if (hasChildren && !item._isQA) {
+      const chevron = document.createElement('span');
+      chevron.className = 'mi-chevron';
+      chevron.textContent = '\u203A';
+      row.appendChild(chevron);
+    }
+
+    row.addEventListener('click', () => millerItemClick(row, item, depth));
+    body.appendChild(row);
+  }
+
+  col.appendChild(body);
+  return col;
+}
+
+async function millerItemClick(rowEl, item, depth) {
+  const container = document.getElementById('miller-columns');
+
+  // Deselect siblings
+  rowEl.parentElement.querySelectorAll('.miller-item').forEach(r => r.classList.remove('selected'));
+  rowEl.classList.add('selected');
+
+  // Remove columns deeper than current + preview
+  const cols = container.querySelectorAll('.miller-column');
+  const toRemove = [];
+  cols.forEach(c => {
+    const d = parseInt(c.dataset.depth);
+    if (!isNaN(d) && d > depth) toRemove.push(c);
+  });
+  toRemove.forEach(c => c.remove());
+  // Remove old preview
+  const oldPreview = document.getElementById('miller-preview-col');
+  if (oldPreview) oldPreview.remove();
+
+  if (item._isQA) {
+    // Show QA preview
+    const preview = document.createElement('div');
+    preview.className = 'miller-column';
+    preview.id = 'miller-preview-col';
+    const prevBody = document.createElement('div');
+    prevBody.className = 'miller-preview';
+
+    const cached = treeQACache[item._topicId];
+    if (cached && cached[item._qaIndex]) {
+      const qa = cached[item._qaIndex];
+      const topicName = editorTopics.find(t => t.id === item._topicId)?.topic_name || '';
+      prevBody.innerHTML =
+        '<h4>' + escapeHtml(topicName) + '</h4>' +
+        '<div class="mp-meta">QA Pair ' + (item._qaIndex + 1) + '</div>' +
+        '<div class="mp-question">' + escapeHtml(qa.question) + '</div>' +
+        '<div class="mp-answer">' + escapeHtml(qa.answer) + '</div>' +
+        '<a class="mp-edit-link" onclick="navigateToEdit(\'' + item._topicId + '\',\'' + qa.id + '\');return false;">Open in Editor &rarr;</a>';
+    } else {
+      prevBody.innerHTML = '<div class="mp-question">' + escapeHtml(item.name) + '</div><div class="mp-meta">Click a topic first to load QA data</div>';
+    }
+    preview.appendChild(prevBody);
+    container.appendChild(preview);
+    setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+    return;
+  }
+
+  if (item._topicId) {
+    // Fetch QA data if not cached
+    if (!treeQACache[item._topicId]) {
+      try {
+        const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + item._topicId, {
+          headers: editorFetchHeaders()
+        });
+        if (res.ok) {
+          const topicData = await res.json();
+          treeQACache[item._topicId] = topicData.qa_pairs || [];
+        }
+      } catch { /* silent */ }
+    }
+
+    // Build next column: sub-topics + QA pairs
+    const nonQaChildren = (item.children || []).filter(c => !c._isQA);
+    const qaPairs = treeQACache[item._topicId] || [];
+    const columnItems = [];
+
+    // Add sub-topics first (drillable)
+    nonQaChildren.forEach(c => columnItems.push(c));
+
+    // Add QA pairs
+    qaPairs.forEach((qa, i) => columnItems.push({
+      name: qa.question,
+      _isQA: true,
+      _topicId: item._topicId,
+      _qaIndex: i,
+      _qaId: qa.id,
+      _answer: qa.answer,
+      children: []
+    }));
+
+    if (columnItems.length) {
+      const title = item.name + (nonQaChildren.length && qaPairs.length
+        ? ' (' + nonQaChildren.length + ' sub + ' + qaPairs.length + ' QA)'
+        : '');
+      const col = millerCreateColumn(title, columnItems, depth + 1);
+      container.appendChild(col);
+    }
+
+    // Show topic preview
+    const preview = document.createElement('div');
+    preview.className = 'miller-column';
+    preview.id = 'miller-preview-col';
+    const prevBody = document.createElement('div');
+    prevBody.className = 'miller-preview';
+    prevBody.innerHTML =
+      '<h4>' + escapeHtml(item.name) + '</h4>' +
+      '<div class="mp-meta">' + (item._qaCount || 0) + ' QA pairs' + (nonQaChildren.length ? ' &middot; ' + nonQaChildren.length + ' sub-topics' : '') + '</div>' +
+      '<p style="color:#64748b;font-size:13px;">Select an item from the left to drill down.</p>' +
+      '<a class="mp-edit-link" onclick="navigateToEdit(\'' + item._topicId + '\');return false;">Open in Editor &rarr;</a>';
+    preview.appendChild(prevBody);
+    container.appendChild(preview);
+    setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+    return;
+  }
+
+  // Path node: show children as next column
+  if (item.children && item.children.length) {
+    const nonQa = item.children.filter(c => !c._isQA);
+    if (nonQa.length) {
+      const col = millerCreateColumn(item.name, nonQa, depth + 1);
+      container.appendChild(col);
+    }
+  }
+
+  // Empty preview
+  const preview = document.createElement('div');
+  preview.className = 'miller-column';
+  preview.id = 'miller-preview-col';
+  preview.innerHTML = '<div class="miller-empty">Select a topic to see details</div>';
+  container.appendChild(preview);
+  setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text || '';
+  return div.innerHTML;
 }
 
 // ===== HEALTH =====
