@@ -85,6 +85,8 @@ class TopicListItem(BaseModel):
     semantic_path: str | None
     original_url: str | None
     qa_count: int
+    status: str = "published"
+    reviewed_at: datetime | None = None
 
     model_config = {"from_attributes": True}
 
@@ -97,6 +99,7 @@ class QAPairItem(BaseModel):
     is_bucketed: bool
     bucket_id: str | None
     combined_hash: str
+    review_status: str = "approved"
 
     model_config = {"from_attributes": True}
 
@@ -107,6 +110,8 @@ class TopicDetail(BaseModel):
     topic_name: str
     semantic_path: str | None
     original_url: str | None
+    status: str = "published"
+    reviewed_at: datetime | None = None
     qa_pairs: list[QAPairItem]
 
     model_config = {"from_attributes": True}
@@ -123,6 +128,72 @@ class QAEditResponse(BaseModel):
 class QADeleteResponse(BaseModel):
     message: str
     deleted_count: int
+
+
+# ── GOV-4: Topic Status ────────────────────────────────────────
+
+class TopicStatusRequest(BaseModel):
+    status: str = Field(..., pattern=r"^(draft|published|archived)$")
+
+
+# ── GOV-7: Freshness Review ───────────────────────────────────
+
+class TopicReviewResponse(BaseModel):
+    message: str
+    topic_id: uuid.UUID
+    reviewed_at: datetime
+
+
+# ── GOV-8: QA Review Status ───────────────────────────────────
+
+class QAReviewRequest(BaseModel):
+    review_status: str = Field(..., pattern=r"^(approved|pending|rejected)$")
+
+
+class QAReviewResponse(BaseModel):
+    message: str
+    qa_pair_id: uuid.UUID
+    review_status: str
+
+
+# ── GOV-5: Audit Log ──────────────────────────────────────────
+
+class AuditLogItem(BaseModel):
+    id: uuid.UUID
+    action: str
+    entity_type: str
+    entity_id: str
+    details: str | None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class AuditLogResponse(BaseModel):
+    items: list[AuditLogItem]
+    total: int
+    page: int
+    page_size: int
+
+
+# ── GOV-6: Chat Feedback ─────────────────────────────────────
+
+class FeedbackRequest(BaseModel):
+    conversation_id: uuid.UUID
+    rating: int = Field(..., ge=-1, le=1)  # 1 = up, -1 = down
+
+
+class FeedbackResponse(BaseModel):
+    message: str
+    conversation_id: uuid.UUID
+    rating: int
+
+
+class FeedbackStatsResponse(BaseModel):
+    total: int
+    thumbs_up: int
+    thumbs_down: int
+    satisfaction_rate: float  # percentage
 
 
 # ── Password Login ─────────────────────────────────────────────
@@ -148,6 +219,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     confidence: float
+    conversation_id: uuid.UUID | None = None
     source_topic: str | None = None
     source_url: str | None = None
     session_id: str
@@ -183,3 +255,25 @@ class ConversationHistory(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     database: str
+
+
+# ── Global Search ─────────────────────────────────────────────
+
+class SearchMatchItem(BaseModel):
+    qa_id: uuid.UUID
+    field: str            # "topic_name", "question", or "answer"
+    question: str
+    snippet: str          # ±40 chars around match with **keyword** bold markers
+    answer_preview: str   # first 100 chars of answer
+
+
+class SearchTopicGroup(BaseModel):
+    topic_id: uuid.UUID
+    topic_name: str
+    matches: list[SearchMatchItem]
+
+
+class SearchResponse(BaseModel):
+    query: str
+    total_matches: int
+    results: list[SearchTopicGroup]

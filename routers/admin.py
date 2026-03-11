@@ -1,18 +1,22 @@
-"""Admin endpoints — client management and JSON upload."""
+"""Admin endpoints -- client management, JSON upload, and governance."""
 
 import asyncio
+import json as json_lib
 import logging
 import secrets
 import uuid
+from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
-from sqlalchemy import and_, func, select, update
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, status
+from sqlalchemy import and_, desc, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth import get_admin_auth
 from database import async_session, get_db
-from models import Client, QAPair, Topic
+from models import AuditLog, Client, QAPair, Topic
 from schemas import (
+    AuditLogItem,
+    AuditLogResponse,
     ClientCreate,
     ClientListItem,
     ClientResponse,
@@ -21,9 +25,16 @@ from schemas import (
     QAEditRequest,
     QAEditResponse,
     QAPairItem,
+    QAReviewRequest,
+    QAReviewResponse,
     RotateKeyResponse,
+    SearchMatchItem,
+    SearchResponse,
+    SearchTopicGroup,
     TopicDetail,
     TopicListItem,
+    TopicReviewResponse,
+    TopicStatusRequest,
     UploadResponse,
     UploadStartResponse,
     UploadStatusResponse,
@@ -41,6 +52,18 @@ router = APIRouter(prefix="/api/v1/admin", tags=["admin"], dependencies=[Depends
 
 def _generate_api_key() -> str:
     return f"sk-{secrets.token_urlsafe(32)}"
+
+
+async def _audit(db: AsyncSession, client_id: uuid.UUID, action: str, entity_type: str, entity_id: str, details: dict | None = None):
+    """Write an audit log entry."""
+    log = AuditLog(
+        client_id=client_id,
+        action=action,
+        entity_type=entity_type,
+        entity_id=str(entity_id),
+        details=json_lib.dumps(details) if details else None,
+    )
+    db.add(log)
 
 
 @router.post("/clients", response_model=ClientResponse, status_code=status.HTTP_201_CREATED)
@@ -68,7 +91,7 @@ async def list_clients(db: AsyncSession = Depends(get_db)):
 
 @router.post("/clients/{client_id}/upload", response_model=UploadStartResponse)
 async def upload_json(client_id: uuid.UUID, file: UploadFile, db: AsyncSession = Depends(get_db)):
-    """Upload a JSON Q&A file for a client — starts async ingestion and returns job ID."""
+    """Upload a JSON Q&A file for a client -- starts async ingestion and returns job ID."""
     client = await db.get(Client, client_id)
     if client is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
@@ -94,6 +117,10 @@ async def upload_json(client_id: uuid.UUID, file: UploadFile, db: AsyncSession =
         "result": None,
         "error": None,
     }
+
+    # Audit log
+    await _audit(db, client_id, "upload", "client", str(client_id), {"file": file.filename, "job_id": job_id})
+    await db.commit()
 
     # Launch background task
     asyncio.create_task(_run_ingestion(job_id, client_id, raw))
@@ -169,6 +196,108 @@ async def rotate_key(client_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     return RotateKeyResponse(id=client.id, new_api_key=client.api_key)
 
 
+# ── Global Search ─────────────────────────────────────────────
+
+
+def _make_snippet(text: str, query: str, radius: int = 40) -> str:
+    """Extract ±radius chars around the first match, with **bold** markers."""
+    lower = text.lower()
+    idx = lower.find(query.lower())
+    if idx == -1:
+        return text[:80]
+    start = max(0, idx - radius)
+    end = min(len(text), idx + len(query) + radius)
+    prefix = "..." if start > 0 else ""
+    suffix = "..." if end < len(text) else ""
+    snippet = text[start:end]
+    # Bold the match (case-preserving)
+    match_text = text[idx : idx + len(query)]
+    snippet = snippet.replace(match_text, f"**{match_text}**", 1)
+    return prefix + snippet + suffix
+
+
+@router.get("/clients/{client_id}/search", response_model=SearchResponse)
+async def search_qa_content(
+    client_id: uuid.UUID,
+    q: str = Query(..., min_length=2, max_length=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """Search across topics and QA pairs using ILIKE."""
+    client = await db.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+
+    pattern = f"%{q}%"
+
+    # Single query: join topics + qa_pairs, search 3 fields
+    stmt = (
+        select(
+            Topic.id.label("topic_id"),
+            Topic.topic_name,
+            QAPair.id.label("qa_id"),
+            QAPair.question,
+            QAPair.answer,
+        )
+        .join(QAPair, QAPair.topic_id == Topic.id)
+        .where(
+            and_(
+                Topic.client_id == client_id,
+                Topic.is_active.is_(True),
+                QAPair.is_active.is_(True),
+                or_(
+                    Topic.topic_name.ilike(pattern),
+                    QAPair.question.ilike(pattern),
+                    QAPair.answer.ilike(pattern),
+                ),
+            )
+        )
+        .order_by(Topic.topic_name, QAPair.qa_index)
+        .limit(100)
+    )
+    rows = (await db.execute(stmt)).all()
+
+    # Group by topic and build response
+    groups: dict[str, SearchTopicGroup] = {}
+    total = 0
+    for row in rows:
+        topic_key = str(row.topic_id)
+        if topic_key not in groups:
+            groups[topic_key] = SearchTopicGroup(
+                topic_id=row.topic_id,
+                topic_name=row.topic_name,
+                matches=[],
+            )
+
+        # Determine which field matched (can match multiple — pick best)
+        q_lower = q.lower()
+        if q_lower in row.question.lower():
+            field = "question"
+            snippet = _make_snippet(row.question, q)
+        elif q_lower in row.answer.lower():
+            field = "answer"
+            snippet = _make_snippet(row.answer, q)
+        else:
+            field = "topic_name"
+            snippet = _make_snippet(row.topic_name, q)
+
+        groups[topic_key].matches.append(
+            SearchMatchItem(
+                qa_id=row.qa_id,
+                field=field,
+                question=row.question,
+                snippet=snippet,
+                answer_preview=row.answer[:100],
+            )
+        )
+        total += 1
+
+    return SearchResponse(
+        query=q,
+        total_matches=total,
+        results=list(groups.values()),
+    )
+
+
 # ── Q&A Editor Endpoints ──────────────────────────────────────
 
 
@@ -186,6 +315,8 @@ async def list_topics(client_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
             Topic.topic_name,
             Topic.semantic_path,
             Topic.original_url,
+            Topic.status,
+            Topic.reviewed_at,
             func.count(QAPair.id).label("qa_count"),
         )
         .outerjoin(
@@ -227,6 +358,8 @@ async def get_topic_detail(
         topic_name=topic.topic_name,
         semantic_path=topic.semantic_path,
         original_url=topic.original_url,
+        status=topic.status,
+        reviewed_at=topic.reviewed_at,
         qa_pairs=qa_pairs,
     )
 
@@ -250,6 +383,8 @@ async def edit_qa_pair(
     old_hash = qa.combined_hash
     new_hash = compute_combined_hash(body.new_question, body.new_answer)
 
+    old_q = qa.question
+    old_a = qa.answer
     qa.question = body.new_question
     qa.answer = body.new_answer
 
@@ -265,8 +400,15 @@ async def edit_qa_pair(
             await db.rollback()
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Embedding service failed — changes not saved",
+                detail="Embedding service failed -- changes not saved",
             )
+
+    # GOV-5: Audit log
+    await _audit(db, client_id, "qa_edit", "qa_pair", str(qa_pair_id), {
+        "old_question": old_q[:100],
+        "new_question": body.new_question[:100],
+        "re_embedded": re_embedded,
+    })
 
     await db.commit()
     logger.info("Edited QA pair %s (re_embedded=%s)", qa_pair_id, re_embedded)
@@ -296,7 +438,6 @@ async def delete_qa_pairs(
         .values(is_active=False)
     )
     result = await db.execute(stmt)
-    await db.commit()
 
     deleted_count = result.rowcount
     if deleted_count == 0:
@@ -305,5 +446,133 @@ async def delete_qa_pairs(
             detail="No matching active QA pairs found",
         )
 
+    # GOV-5: Audit log
+    await _audit(db, client_id, "qa_delete", "qa_pair", ",".join(str(i) for i in body.qa_pair_ids), {
+        "count": deleted_count,
+    })
+
+    await db.commit()
     logger.info("Soft-deleted %d QA pairs for client %s", deleted_count, client_id)
     return QADeleteResponse(message="QA pairs deleted", deleted_count=deleted_count)
+
+
+# ── GOV-4: Topic Status ──────────────────────────────────────
+
+
+@router.patch("/clients/{client_id}/topics/{topic_id}/status")
+async def update_topic_status(
+    client_id: uuid.UUID,
+    topic_id: uuid.UUID,
+    body: TopicStatusRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Change a topic's lifecycle status (draft/published/archived)."""
+    stmt = select(Topic).where(
+        and_(Topic.id == topic_id, Topic.client_id == client_id, Topic.is_active.is_(True))
+    )
+    result = await db.execute(stmt)
+    topic = result.scalar_one_or_none()
+    if topic is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Topic not found")
+
+    old_status = topic.status
+    topic.status = body.status
+
+    await _audit(db, client_id, "status_change", "topic", str(topic_id), {
+        "old_status": old_status,
+        "new_status": body.status,
+        "topic_name": topic.topic_name,
+    })
+
+    await db.commit()
+    return {"message": f"Topic status changed to {body.status}", "topic_id": str(topic_id)}
+
+
+# ── GOV-7: Freshness Review ─────────────────────────────────
+
+
+@router.post("/clients/{client_id}/topics/{topic_id}/review", response_model=TopicReviewResponse)
+async def mark_topic_reviewed(
+    client_id: uuid.UUID,
+    topic_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a topic as reviewed (freshness tracking)."""
+    stmt = select(Topic).where(
+        and_(Topic.id == topic_id, Topic.client_id == client_id, Topic.is_active.is_(True))
+    )
+    result = await db.execute(stmt)
+    topic = result.scalar_one_or_none()
+    if topic is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Topic not found")
+
+    now = datetime.utcnow()
+    topic.reviewed_at = now
+
+    await _audit(db, client_id, "review", "topic", str(topic_id), {
+        "topic_name": topic.topic_name,
+    })
+
+    await db.commit()
+    return TopicReviewResponse(message="Topic marked as reviewed", topic_id=topic_id, reviewed_at=now)
+
+
+# ── GOV-8: QA Review Status ─────────────────────────────────
+
+
+@router.patch("/clients/{client_id}/qa-pairs/{qa_pair_id}/review", response_model=QAReviewResponse)
+async def update_qa_review_status(
+    client_id: uuid.UUID,
+    qa_pair_id: uuid.UUID,
+    body: QAReviewRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Change a QA pair's review status (approved/pending/rejected)."""
+    stmt = select(QAPair).where(
+        and_(QAPair.id == qa_pair_id, QAPair.client_id == client_id, QAPair.is_active.is_(True))
+    )
+    result = await db.execute(stmt)
+    qa = result.scalar_one_or_none()
+    if qa is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="QA pair not found")
+
+    old_status = qa.review_status
+    qa.review_status = body.review_status
+
+    await _audit(db, client_id, "qa_review", "qa_pair", str(qa_pair_id), {
+        "old_status": old_status,
+        "new_status": body.review_status,
+    })
+
+    await db.commit()
+    return QAReviewResponse(
+        message=f"QA pair review status changed to {body.review_status}",
+        qa_pair_id=qa_pair_id,
+        review_status=body.review_status,
+    )
+
+
+# ── GOV-5: Audit Log ────────────────────────────────────────
+
+
+@router.get("/clients/{client_id}/audit-log", response_model=AuditLogResponse)
+async def get_audit_log(
+    client_id: uuid.UUID,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get paginated audit log for a client."""
+    base = select(AuditLog).where(AuditLog.client_id == client_id).order_by(desc(AuditLog.created_at))
+
+    count_q = select(func.count()).select_from(base.subquery())
+    total = (await db.execute(count_q)).scalar() or 0
+
+    rows = (await db.execute(base.offset((page - 1) * page_size).limit(page_size))).scalars().all()
+
+    return AuditLogResponse(
+        items=[AuditLogItem.model_validate(r) for r in rows],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )

@@ -4,28 +4,24 @@ All notable changes to this project, ordered newest first.
 
 ---
 
-## [Unreleased] — 2026-03-09
+## 2026-03-09 — `0672824` Rename Tree tab to Browse with Miller columns only
+- Renamed "Tree" tab to "Browse" across UI
+- Removed D3 tree view option — Miller columns is now the sole navigation view
+- Simplified Browse tab header: "Site Structure" title with description
+- Removed tree view toggle toolbar (Expand All, Collapse All, Fit to View)
 
-### Tree tab — Miller columns consistency
-- Removed QA pairs from Tree tab Miller columns (only show sub-topics, matching Editor behavior)
-- QA preview removed from Tree tab — "Open in Editor →" link directs users to Editor for QA content
-- Tree tab now loads topics independently (no longer requires visiting Editor tab first)
-- Filtered QA items from initial Miller column at root level
-
-### Client-side caching
-- Added `GET /clients/{client_id}/topics/all` bulk endpoint (returns all topics + QA pairs in one call)
-- Frontend caches all topic data on login — topic clicks are instant (0 API calls)
-- Added `editorTopicCache` in-memory map; `editorLoadTopic()` reads from cache instead of API
-- Added loading spinner CSS for data fetch indicators
-
-### Database cleanup
+## 2026-03-09 — `45c854a` Tree tab consistency + lazy-load topic caching
+- Removed QA pairs from Browse (Tree) Miller columns — only sub-topics shown, matching Editor
+- QA preview removed from Browse tab — "Open in Editor →" link directs to Editor for QA content
+- Browse tab loads topics independently (no longer requires visiting Editor tab first)
+- Lazy-load + cache: topic list loads on login, detail fetched on first click, cached for subsequent
+- `editorTopicCache` in-memory map; `editorLoadTopic()` reads cache before API
+- Loading spinner shown during first topic fetch
+- Cache invalidation on save/delete — only changed topic re-fetched
 - Deactivated stale `Syrahealthtest` client (had 0 topics/QA pairs)
 - Login endpoint now correctly returns `SyraHealth` client
-- Switched local dev `.env` to use Railway DB
 
----
-
-## 2026-03-09 — `f8a4b58` Remove confidence warning from chat responses
+## 2026-03-09 — `6aed9b7` Remove confidence warning from chat responses
 - Removed "I'm not fully confident..." yellow warning from chat answers
 - Kept healthcare disclaimer only
 

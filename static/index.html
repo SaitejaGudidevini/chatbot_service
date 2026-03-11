@@ -199,6 +199,66 @@
   .miller-preview .mp-edit-link { display: inline-block; margin-top: 12px; font-size: 12px; color: #6c63ff; cursor: pointer; text-decoration: none; }
   .miller-preview .mp-edit-link:hover { text-decoration: underline; }
   .miller-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 13px; }
+
+  /* GOV: Status badges */
+  .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .status-badge.published { background: #e8f5e9; color: #2e7d32; }
+  .status-badge.draft { background: #fff3e0; color: #e65100; }
+  .status-badge.archived { background: #eceff1; color: #607d8b; }
+
+  /* GOV: Review status */
+  .review-badge { display: inline-block; padding: 2px 6px; border-radius: 8px; font-size: 10px; font-weight: 600; }
+  .review-badge.approved { background: #e8f5e9; color: #2e7d32; }
+  .review-badge.pending { background: #fff8e1; color: #f57f17; }
+  .review-badge.rejected { background: #ffebee; color: #c62828; }
+
+  /* GOV: Freshness */
+  .freshness-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 8px; }
+  .freshness-tag.fresh { color: #2e7d32; background: #e8f5e9; }
+  .freshness-tag.stale { color: #e65100; background: #fff3e0; }
+  .freshness-tag.critical { color: #c62828; background: #ffebee; }
+
+  /* GOV: Feedback buttons in dashboard chat */
+  .chat-feedback { display: flex; gap: 4px; margin-top: 4px; }
+  .chat-fb-btn { background: none; border: 1px solid #eee; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 13px; color: #ccc; transition: all .15s; }
+  .chat-fb-btn:hover { border-color: #6c63ff; color: #6c63ff; }
+  .chat-fb-btn.fb-active-up { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
+  .chat-fb-btn.fb-active-down { background: #ffebee; border-color: #c62828; color: #c62828; }
+
+  /* GOV: Audit log */
+  .audit-entry { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+  .audit-entry:last-child { border-bottom: none; }
+  .audit-action { font-weight: 600; color: #1a1a2e; }
+  .audit-time { font-size: 11px; color: #999; }
+  .audit-detail { font-size: 12px; color: #666; margin-top: 2px; }
+
+  /* GOV: Feedback stats */
+  .feedback-stats { display: flex; gap: 16px; margin-top: 12px; }
+  .fb-stat { text-align: center; padding: 12px 20px; background: #f8f7ff; border-radius: 8px; }
+  .fb-stat .num { font-size: 24px; font-weight: 700; }
+  .fb-stat .label { font-size: 11px; color: #888; margin-top: 2px; }
+  .fb-stat .num.up { color: #2e7d32; }
+  .fb-stat .num.down { color: #c62828; }
+  .fb-stat .num.rate { color: #6c63ff; }
+
+  /* GOV: Status dropdown */
+  .status-select { padding: 3px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 11px; background: #fff; cursor: pointer; }
+  .review-select { padding: 2px 6px; border: 1px solid #ddd; border-radius: 6px; font-size: 10px; background: #fff; cursor: pointer; font-weight: 600; }
+  .review-select.rs-approved { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+  .review-select.rs-pending { background: #fff8e1; color: #f57f17; border-color: #ffe082; }
+  .review-select.rs-rejected { background: #ffebee; color: #c62828; border-color: #ef9a9a; }
+  .qa-card.rejected { border-color: #ef9a9a; background: #fff5f5; opacity: 0.7; }
+  .qa-card.pending { border-color: #ffe082; background: #fffdf5; }
+
+  /* Global Search */
+  .search-result-group { margin-bottom: 12px; }
+  .search-result-group .group-header { font-weight: 600; padding: 8px 12px; background: #f8f7ff; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .search-result-group .group-header:hover { background: #f0eeff; }
+  .search-result-item { padding: 8px 12px; border-left: 3px solid #e5e7eb; margin: 4px 0 4px 12px; cursor: pointer; border-radius: 0 8px 8px 0; }
+  .search-result-item:hover { background: #f8f7ff; border-left-color: #6c63ff; }
+  .search-highlight { background: #fef08a; padding: 1px 2px; border-radius: 2px; }
+  .qa-card.flash-highlight { animation: flashHighlight 1.5s ease-out; }
+  @keyframes flashHighlight { 0% { background: #fef08a; border-color: #facc15; } 100% { background: inherit; border-color: inherit; } }
 </style>
 </head>
 <body>
@@ -312,6 +372,11 @@
       <h3 style="color:#1a1a2e;">Q&A Editor</h3>
     </div>
     <div id="editor-save-status" class="hidden save-indicator" style="margin-bottom:12px;"></div>
+    <div id="editor-search-bar" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;">
+      <input id="editor-search-input" type="text" placeholder="Search across all topics and Q&A..." style="flex:1;padding:8px 14px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin-bottom:0;">
+      <span id="editor-search-count" style="font-size:12px;color:#999;white-space:nowrap;"></span>
+      <button id="editor-search-clear" class="btn-secondary" style="display:none;padding:6px 14px;font-size:13px;" onclick="editorClearSearch()">Clear</button>
+    </div>
     <div class="editor-layout">
       <div class="card topic-list" id="editor-topics" style="margin-bottom:0;">
         <p style="color:#999;font-size:13px;">Loading topics...</p>
@@ -354,6 +419,21 @@
     <h3>Health Check</h3>
     <button onclick="checkHealth()" class="btn-secondary">Check</button>
     <div id="health-result" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- GOV-6: Feedback Stats -->
+  <div class="card">
+    <h3>Chat Feedback</h3>
+    <button onclick="loadFeedbackStats()" class="btn-secondary" style="margin-bottom:12px;">Refresh Stats</button>
+    <div id="feedback-stats"></div>
+  </div>
+
+  <!-- GOV-5: Audit Log -->
+  <div class="card">
+    <h3>Audit Log</h3>
+    <button onclick="loadAuditLog()" class="btn-secondary" style="margin-bottom:12px;">Refresh</button>
+    <div id="audit-log"><p style="color:#999;font-size:13px;">Click Refresh to load</p></div>
+    <div id="audit-pagination" style="margin-top:8px;display:flex;gap:8px;justify-content:center;"></div>
   </div>
 </div>
 
@@ -442,6 +522,7 @@ function showDashboard() {
 
   // Auto-connect Editor
   editorAutoConnect();
+  editorInitSearch();
 }
 
 function dashboardLogout() {
@@ -458,11 +539,6 @@ function dashboardLogout() {
   document.getElementById('login-screen').classList.remove('hidden');
   document.getElementById('login-password').value = '';
   document.getElementById('login-error').classList.add('hidden');
-}
-
-// Auto-show dashboard if already logged in
-if (isLoggedIn()) {
-  showDashboard();
 }
 
 // --- Tab switching ---
@@ -575,8 +651,9 @@ async function sendMessage() {
     const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
 
     let disclaimer = '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
+    const feedbackHtml = data.conversation_id ? `<div class="chat-feedback" data-conv-id="${data.conversation_id}"><button class="chat-fb-btn" onclick="chatFeedback(this,1)" title="Helpful">&#128077;</button><button class="chat-fb-btn" onclick="chatFeedback(this,-1)" title="Not helpful">&#128078;</button></div>` : '';
 
-    appendMsg(data.answer, 'bot', meta, disclaimer);
+    appendMsg(data.answer, 'bot', meta, disclaimer + feedbackHtml);
   } catch (e) {
     appendMsg('Error: ' + e.message, 'bot');
   }
@@ -810,6 +887,9 @@ let editorSelectedQA = new Set();
 let editorEditingId = null;
 let editorShowTree = false;
 let editorRootLabel = 'Home';
+let editorSearchTimer = null;
+let editorSearchActive = false;
+let editorPreviousDetailHtml = '';
 
 function editorAuthHeaders() {
   return { 'Authorization': 'Bearer ' + editorApiKey, 'Content-Type': 'application/json' };
@@ -834,6 +914,125 @@ async function editorAutoConnect() {
     renderEditorTopics();
     treeTabRendered = false;
   } catch { /* silent */ }
+}
+
+// ===== EDITOR GLOBAL SEARCH =====
+
+function editorInitSearch() {
+  const input = document.getElementById('editor-search-input');
+  if (!input) return;
+  input.addEventListener('input', function() {
+    clearTimeout(editorSearchTimer);
+    const q = this.value.trim();
+    if (q.length < 2) {
+      if (editorSearchActive) editorClearSearch();
+      document.getElementById('editor-search-count').textContent = '';
+      document.getElementById('editor-search-clear').style.display = 'none';
+      return;
+    }
+    document.getElementById('editor-search-clear').style.display = '';
+    editorSearchTimer = setTimeout(() => editorSearch(q), 300);
+  });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { this.value = ''; editorClearSearch(); }
+  });
+}
+
+async function editorSearch(query) {
+  if (!editorClientId) return;
+  const countEl = document.getElementById('editor-search-count');
+  countEl.textContent = 'Searching...';
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/search?q=' + encodeURIComponent(query), { headers: editorFetchHeaders() });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Search failed');
+    const data = await res.json();
+    renderSearchResults(data);
+  } catch (e) { toast(e.message, 'error'); countEl.textContent = ''; }
+}
+
+function renderSearchResults(data) {
+  const detailEl = document.getElementById('editor-detail');
+  if (!editorSearchActive) {
+    editorPreviousDetailHtml = detailEl.innerHTML;
+    editorSearchActive = true;
+  }
+  const countEl = document.getElementById('editor-search-count');
+
+  if (data.total_matches === 0) {
+    countEl.textContent = 'No matches';
+    detailEl.innerHTML = '<p style="color:#999;text-align:center;margin-top:40px;">No matches found for "' + escHtml(data.query) + '"</p>';
+    return;
+  }
+
+  const topicCount = data.results.length;
+  countEl.textContent = data.total_matches + ' match' + (data.total_matches !== 1 ? 'es' : '') + ' in ' + topicCount + ' topic' + (topicCount !== 1 ? 's' : '');
+
+  let html = '<div style="padding:8px 0;">';
+  for (const group of data.results) {
+    html += '<div class="search-result-group">';
+    html += '<div class="group-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'">';
+    html += '<span>' + escHtml(group.topic_name) + '</span>';
+    html += '<span style="font-size:12px;color:#888;font-weight:400;">' + group.matches.length + ' match' + (group.matches.length !== 1 ? 'es' : '') + '</span>';
+    html += '</div>';
+    html += '<div>';
+    for (const m of group.matches) {
+      const snippetHtml = highlightSearchMatch(m.snippet, data.query);
+      const fieldLabel = m.field === 'answer' ? '<span style="font-size:11px;color:#94a3b8;margin-left:6px;">in answer</span>' : m.field === 'topic_name' ? '<span style="font-size:11px;color:#94a3b8;margin-left:6px;">topic match</span>' : '';
+      html += '<div class="search-result-item" onclick="editorJumpToResult(\'' + group.topic_id + '\',\'' + m.qa_id + '\')">';
+      html += '<div style="font-weight:600;font-size:13px;">' + escHtml(m.question) + fieldLabel + '</div>';
+      html += '<div style="font-size:12px;color:#666;margin-top:2px;">' + snippetHtml + '</div>';
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  html += '</div>';
+  detailEl.innerHTML = html;
+  detailEl.scrollTop = 0;
+}
+
+function highlightSearchMatch(snippet, query) {
+  // The server wraps matches in **...**. Convert to HTML highlight spans.
+  let safe = escHtml(snippet);
+  // escHtml will preserve the ** markers since they're plain text
+  const re = /\*\*(.+?)\*\*/g;
+  return safe.replace(re, '<span class="search-highlight">$1</span>');
+}
+
+function editorClearSearch() {
+  const input = document.getElementById('editor-search-input');
+  input.value = '';
+  document.getElementById('editor-search-count').textContent = '';
+  document.getElementById('editor-search-clear').style.display = 'none';
+  if (editorSearchActive) {
+    editorSearchActive = false;
+    const detailEl = document.getElementById('editor-detail');
+    if (editorPreviousDetailHtml) {
+      detailEl.innerHTML = editorPreviousDetailHtml;
+      editorPreviousDetailHtml = '';
+    } else {
+      renderEditorDetail();
+    }
+  }
+}
+
+async function editorJumpToResult(topicId, qaId) {
+  editorClearSearch();
+  document.getElementById('editor-search-input').value = '';
+  // Load the topic
+  await editorLoadTopic(topicId);
+  // Scroll to and flash the matched QA card
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.qa-card');
+    for (const card of cards) {
+      if (card.dataset.qaId === qaId) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('flash-highlight');
+        setTimeout(() => card.classList.remove('flash-highlight'), 1500);
+        break;
+      }
+    }
+  }, 100);
 }
 
 async function editorLoadTopics() {
@@ -906,12 +1105,14 @@ async function editorLoadTopic(topicId) {
 function renderEditorTopics() {
   const el = document.getElementById('editor-topics');
   if (editorTopics.length === 0) { el.innerHTML = '<p style="color:#999;font-size:13px;">No topics found.</p>'; return; }
-  el.innerHTML = editorTopics.map(t => `
-    <div class="topic-item ${editorCurrentTopic && editorCurrentTopic.id === t.id ? 'active' : ''}" onclick="editorLoadTopic('${t.id}')">
-      <span class="name">${escHtml(t.topic_name)}</span>
+  el.innerHTML = editorTopics.map(t => {
+    const st = t.status || 'published';
+    const statusDot = st !== 'published' ? `<span class="status-badge ${st}" style="margin-left:4px;">${st}</span>` : '';
+    return `<div class="topic-item ${editorCurrentTopic && editorCurrentTopic.id === t.id ? 'active' : ''}" onclick="editorLoadTopic('${t.id}')">
+      <span class="name">${escHtml(t.topic_name)}${statusDot}</span>
       <span class="count">${t.qa_count}</span>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 function escHtml(s) {
@@ -928,17 +1129,27 @@ function renderEditorDetail() {
   const urlHtml = t.original_url ? `<a class="url" href="${escHtml(t.original_url)}" target="_blank">${escHtml(t.original_url)}</a>` : '';
   const selectedCount = editorSelectedQA.size;
 
+  const topicStatus = t.status || 'published';
+  const statusSelectHtml = `<select class="status-select" onchange="changeTopicStatus('${t.id}',this.value)">
+    <option value="published" ${topicStatus==='published'?'selected':''}>Published</option>
+    <option value="draft" ${topicStatus==='draft'?'selected':''}>Draft</option>
+    <option value="archived" ${topicStatus==='archived'?'selected':''}>Archived</option>
+  </select>`;
+
   let html = `
     <div class="qa-header" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
       <div style="display:flex;flex-direction:column;gap:2px;">
         <span style="font-size:12px;color:#94a3b8;">${escHtml(editorRootLabel)}</span>
         <h3 style="margin:0;white-space:nowrap;">${escHtml(t.topic_name)}</h3>
-        <div style="display:flex;align-items:center;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           ${urlHtml ? `<span style="font-size:12px;">${urlHtml}</span>` : ''}
           <span style="font-size:13px;color:#888;white-space:nowrap;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
+          ${statusSelectHtml}
+          ${freshnessLabel(t.reviewed_at)}
         </div>
       </div>
       <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;">
+        <button class="btn-secondary" onclick="markTopicReviewed('${t.id}')" style="font-size:11px;padding:4px 10px;" title="Mark as reviewed">Mark Reviewed</button>
         ${!editorShowTree ? `<button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>` : ''}
         <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Navigator' : 'Show Navigator'}</button>
         <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
@@ -962,7 +1173,7 @@ function renderEditorDetail() {
     else if (isSelected) cls += ' selected';
 
     if (isEditing) {
-      return `<div class="${cls}">
+      return `<div class="${cls}" data-qa-id="${qa.id}">
         <div class="edit-fields">
           <label style="font-size:12px;">Question</label>
           <input type="text" id="edit-q-${qa.id}" value="${escHtml(qa.question)}">
@@ -977,13 +1188,20 @@ function renderEditorDetail() {
     }
 
     const bucketHtml = qa.is_bucketed ? `<span class="bucket-tag">Bucket: ${escHtml(qa.bucket_id || '')}</span>` : '';
-    return `<div class="${cls}">
+    const reviewStatus = qa.review_status || 'approved';
+    const reviewSelectHtml = `<select class="review-select rs-${reviewStatus}" onchange="changeQAReviewStatus('${qa.id}',this.value,this)" title="Review status">
+      <option value="approved" ${reviewStatus==='approved'?'selected':''}>Approved</option>
+      <option value="pending" ${reviewStatus==='pending'?'selected':''}>Pending</option>
+      <option value="rejected" ${reviewStatus==='rejected'?'selected':''}>Rejected</option>
+    </select>`;
+    if (reviewStatus !== 'approved') cls += ' ' + reviewStatus;
+    return `<div class="${cls}" data-qa-id="${qa.id}">
       <div class="qa-row">
         <input type="checkbox" class="qa-checkbox" ${isSelected ? 'checked' : ''} onchange="editorToggleQA('${qa.id}')">
         <div class="qa-content">
           <div class="q">${escHtml(qa.question)}</div>
           <div class="a">${escHtml(qa.answer)}</div>
-          ${bucketHtml}
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">${bucketHtml} ${reviewSelectHtml}</div>
         </div>
         <button class="btn-edit" onclick="editorStartEdit('${qa.id}','${escAttr(qa.question)}','${escAttr(qa.answer)}')" title="Edit">&#9998;</button>
       </div>
@@ -2032,6 +2250,177 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// ===== GOV-6: Chat Feedback =====
+
+async function chatFeedback(btn, rating) {
+  const container = btn.parentElement;
+  const convId = container.dataset.convId;
+  if (!convId) return;
+
+  container.querySelectorAll('.chat-fb-btn').forEach(b => {
+    b.classList.remove('fb-active-up', 'fb-active-down');
+    b.disabled = true;
+  });
+  btn.classList.add(rating === 1 ? 'fb-active-up' : 'fb-active-down');
+
+  try {
+    await fetch(BASE + '/api/v1/chat/feedback', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + getClientKey(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conversation_id: convId, rating })
+    });
+  } catch { /* silent */ }
+}
+
+async function loadFeedbackStats() {
+  const key = getClientKey();
+  if (!key) { toast('Not logged in', 'error'); return; }
+
+  try {
+    const res = await fetch(BASE + '/api/v1/chat/feedback/stats', {
+      headers: { 'Authorization': 'Bearer ' + key }
+    });
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    document.getElementById('feedback-stats').innerHTML = `
+      <div class="feedback-stats">
+        <div class="fb-stat"><div class="num up">${data.thumbs_up}</div><div class="label">Thumbs Up</div></div>
+        <div class="fb-stat"><div class="num down">${data.thumbs_down}</div><div class="label">Thumbs Down</div></div>
+        <div class="fb-stat"><div class="num rate">${data.satisfaction_rate}%</div><div class="label">Satisfaction</div></div>
+        <div class="fb-stat"><div class="num" style="color:#333;">${data.total}</div><div class="label">Total Feedback</div></div>
+      </div>
+    `;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-5: Audit Log =====
+
+let auditPage = 1;
+
+async function loadAuditLog(page) {
+  const key = getAdminKey();
+  const cid = getClientId();
+  if (!key || !cid) { toast('Not logged in', 'error'); return; }
+  if (page) auditPage = page;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + cid + '/audit-log?page=' + auditPage + '&page_size=20', {
+      headers: { 'Authorization': 'Bearer ' + key }
+    });
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    const el = document.getElementById('audit-log');
+    if (data.items.length === 0) {
+      el.innerHTML = '<p style="color:#999;font-size:13px;">No audit entries yet.</p>';
+      document.getElementById('audit-pagination').innerHTML = '';
+      return;
+    }
+
+    el.innerHTML = data.items.map(item => {
+      const d = new Date(item.created_at);
+      const time = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      const actionLabels = { qa_edit: 'Edited QA', qa_delete: 'Deleted QA', upload: 'Upload', status_change: 'Status Change', review: 'Reviewed', qa_review: 'QA Review' };
+      const label = actionLabels[item.action] || item.action;
+      let detail = '';
+      if (item.details) {
+        try {
+          const d = JSON.parse(item.details);
+          if (d.topic_name) detail = d.topic_name;
+          if (d.old_status && d.new_status) detail += (detail ? ' — ' : '') + d.old_status + ' → ' + d.new_status;
+          if (d.count) detail += (detail ? ' — ' : '') + d.count + ' items';
+          if (d.new_question) detail += (detail ? ' — ' : '') + '"' + d.new_question + '"';
+        } catch {}
+      }
+      return `<div class="audit-entry"><span class="audit-action">${label}</span> <span style="color:#94a3b8;">on ${item.entity_type}</span> <span class="audit-time">${time}</span>${detail ? '<div class="audit-detail">' + escHtml(detail) + '</div>' : ''}</div>`;
+    }).join('');
+
+    const totalPages = Math.ceil(data.total / 20);
+    const pag = document.getElementById('audit-pagination');
+    if (totalPages <= 1) { pag.innerHTML = ''; return; }
+    let pagHtml = '';
+    if (auditPage > 1) pagHtml += `<button class="btn-secondary" onclick="loadAuditLog(${auditPage - 1})" style="padding:4px 12px;font-size:12px;">&laquo; Prev</button>`;
+    pagHtml += `<span style="font-size:12px;color:#888;align-self:center;">Page ${auditPage} of ${totalPages}</span>`;
+    if (auditPage < totalPages) pagHtml += `<button class="btn-secondary" onclick="loadAuditLog(${auditPage + 1})" style="padding:4px 12px;font-size:12px;">Next &raquo;</button>`;
+    pag.innerHTML = pagHtml;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-4: Topic Status =====
+
+async function changeTopicStatus(topicId, newStatus) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId + '/status', {
+      method: 'PATCH',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ status: newStatus })
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'Failed'); }
+    toast('Topic status: ' + newStatus);
+    // Update cache
+    delete editorTopicCache[topicId];
+    if (editorCurrentTopic && editorCurrentTopic.id === topicId) {
+      editorCurrentTopic.status = newStatus;
+      renderEditorDetail();
+    }
+    await editorLoadTopics();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-7: Freshness Review =====
+
+async function markTopicReviewed(topicId) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId + '/review', {
+      method: 'POST',
+      headers: editorFetchHeaders()
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'Failed'); }
+    const data = await res.json();
+    toast('Topic marked as reviewed');
+    // Update local data
+    delete editorTopicCache[topicId];
+    if (editorCurrentTopic && editorCurrentTopic.id === topicId) {
+      editorCurrentTopic.reviewed_at = data.reviewed_at;
+      renderEditorDetail();
+    }
+    await editorLoadTopics();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function freshnessLabel(reviewedAt) {
+  if (!reviewedAt) return '<span class="freshness-tag critical">Never reviewed</span>';
+  const days = Math.floor((Date.now() - new Date(reviewedAt).getTime()) / 86400000);
+  if (days <= 30) return '<span class="freshness-tag fresh">Reviewed ' + days + 'd ago</span>';
+  if (days <= 90) return '<span class="freshness-tag stale">Reviewed ' + days + 'd ago</span>';
+  return '<span class="freshness-tag critical">Reviewed ' + days + 'd ago</span>';
+}
+
+// ===== GOV-8: QA Review Status =====
+
+async function changeQAReviewStatus(qaId, newStatus, selectEl) {
+  // Update select color immediately
+  if (selectEl) {
+    selectEl.className = 'review-select rs-' + newStatus;
+    const card = selectEl.closest('.qa-card');
+    if (card) { card.classList.remove('rejected','pending'); if (newStatus !== 'approved') card.classList.add(newStatus); }
+  }
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/qa-pairs/' + qaId + '/review', {
+      method: 'PATCH',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ review_status: newStatus })
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'Failed'); }
+    toast('QA review: ' + newStatus);
+    // Refresh current topic
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
 // ===== HEALTH =====
 
 async function checkHealth() {
@@ -2045,6 +2434,11 @@ async function checkHealth() {
   } catch (e) {
     document.getElementById('health-result').innerHTML = `<span class="badge warn">Unreachable</span>`;
   }
+}
+
+// Auto-show dashboard if already logged in (must be after all let/const declarations)
+if (isLoggedIn()) {
+  showDashboard();
 }
 </script>
 </body>

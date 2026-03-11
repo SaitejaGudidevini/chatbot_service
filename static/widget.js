@@ -51,9 +51,20 @@
     '.sc-msg.user{align-self:flex-end;background:#7c3aed;color:#fff;border-bottom-right-radius:4px}' +
     '.sc-msg.bot{align-self:flex-start;background:#f3f4f6;color:#1f2937;border-bottom-left-radius:4px}' +
 
-    /* Source link */
-    '.sc-source{font-size:12px;color:#7c3aed;margin-top:4px;align-self:flex-start}' +
-    '.sc-source a{color:#7c3aed;text-decoration:underline}' +
+    /* Citation (GOV-3) */
+    '.sc-citation{font-size:11px;color:#6b7280;margin-top:6px;align-self:flex-start;' +
+    'display:flex;align-items:center;gap:4px;flex-wrap:wrap}' +
+    '.sc-citation a{color:#7c3aed;text-decoration:none}' +
+    '.sc-citation a:hover{text-decoration:underline}' +
+    '.sc-citation .sc-topic{color:#7c3aed;font-weight:500}' +
+
+    /* Feedback (GOV-6) */
+    '.sc-feedback{align-self:flex-start;display:flex;gap:4px;margin-top:2px}' +
+    '.sc-fb-btn{background:none;border:1px solid #e5e7eb;border-radius:6px;padding:3px 8px;' +
+    'cursor:pointer;font-size:14px;transition:all .15s;color:#9ca3af;line-height:1}' +
+    '.sc-fb-btn:hover{border-color:#7c3aed;color:#7c3aed}' +
+    '.sc-fb-btn.active-up{background:#ecfdf5;border-color:#10b981;color:#10b981}' +
+    '.sc-fb-btn.active-down{background:#fef2f2;border-color:#ef4444;color:#ef4444}' +
 
     /* Typing indicator */
     '.sc-typing{align-self:flex-start;padding:10px 14px;background:#f3f4f6;border-radius:14px;' +
@@ -76,6 +87,9 @@
 
     /* Error */
     '.sc-error{font-size:13px;color:#dc2626;align-self:center;text-align:center;padding:4px 8px}' +
+
+    /* Disclaimer */
+    '.sc-disclaimer{font-size:10px;color:#9ca3af;font-style:italic;align-self:flex-start;margin-top:-4px}' +
 
     /* Mobile */
     '@media(max-width:440px){' +
@@ -153,11 +167,70 @@
     return div;
   }
 
-  function addSource(url) {
-    if (!url) return;
+  // GOV-3: Citation with topic name + source URL
+  function addCitation(sourceTopic, sourceUrl) {
+    if (!sourceTopic && !sourceUrl) return;
     var div = document.createElement("div");
-    div.className = "sc-source";
-    div.innerHTML = 'Source: <a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + "</a>";
+    div.className = "sc-citation";
+    var parts = [];
+    if (sourceTopic) {
+      parts.push('<span class="sc-topic">' + sourceTopic + '</span>');
+    }
+    if (sourceUrl) {
+      parts.push('<a href="' + sourceUrl + '" target="_blank" rel="noopener noreferrer">View source</a>');
+    }
+    div.innerHTML = "\u{1F4CE} " + parts.join(" \u00B7 ");
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  // GOV-6: Feedback buttons
+  function addFeedback(conversationId) {
+    if (!conversationId) return;
+    var div = document.createElement("div");
+    div.className = "sc-feedback";
+
+    var upBtn = document.createElement("button");
+    upBtn.className = "sc-fb-btn";
+    upBtn.textContent = "\uD83D\uDC4D";
+    upBtn.setAttribute("aria-label", "Helpful");
+
+    var downBtn = document.createElement("button");
+    downBtn.className = "sc-fb-btn";
+    downBtn.textContent = "\uD83D\uDC4E";
+    downBtn.setAttribute("aria-label", "Not helpful");
+
+    function submitFeedback(rating) {
+      upBtn.classList.remove("active-up");
+      downBtn.classList.remove("active-down");
+      if (rating === 1) upBtn.classList.add("active-up");
+      else downBtn.classList.add("active-down");
+      upBtn.disabled = true;
+      downBtn.disabled = true;
+
+      fetch(baseUrl + "/api/v1/chat/feedback", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + clientKey,
+        },
+        body: JSON.stringify({ conversation_id: conversationId, rating: rating }),
+      }).catch(function () { /* silent */ });
+    }
+
+    upBtn.addEventListener("click", function () { submitFeedback(1); });
+    downBtn.addEventListener("click", function () { submitFeedback(-1); });
+
+    div.appendChild(upBtn);
+    div.appendChild(downBtn);
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addDisclaimer() {
+    var div = document.createElement("div");
+    div.className = "sc-disclaimer";
+    div.textContent = "This is general information only and not professional medical advice.";
     messages.appendChild(div);
     messages.scrollTop = messages.scrollHeight;
   }
@@ -213,7 +286,9 @@
       .then(function (data) {
         typing.remove();
         addMessage(data.answer, "bot");
-        addSource(data.source_url);
+        addCitation(data.source_topic, data.source_url);
+        addFeedback(data.conversation_id);
+        addDisclaimer();
       })
       .catch(function (err) {
         typing.remove();

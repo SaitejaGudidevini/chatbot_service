@@ -34,6 +34,8 @@ async def search(
         WHERE q.client_id = :client_id
           AND q.is_active = TRUE
           AND q.embedding IS NOT NULL
+          AND t.status = 'published'
+          AND q.review_status = 'approved'
         ORDER BY q.embedding <=> :query_vec
         LIMIT :top_k
     """)

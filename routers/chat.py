@@ -10,12 +10,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth import get_client_from_api_key
 from config import settings
 from database import get_db
-from models import Client, Conversation
+from models import ChatFeedback, Client, Conversation
 from schemas import (
     ChatRequest,
     ChatResponse,
     ConversationHistory,
     ConversationItem,
+    FeedbackRequest,
+    FeedbackResponse,
+    FeedbackStatsResponse,
     HealthResponse,
     PasswordLoginRequest,
     PasswordLoginResponse,
@@ -89,15 +92,80 @@ async def chat(
     )
     db.add(conv)
     await db.commit()
+    await db.refresh(conv)
 
     return ChatResponse(
         answer=best["answer"],
         confidence=best["similarity"],
+        conversation_id=conv.id,
         source_topic=best["source_topic"],
         source_url=best["source_url"],
         session_id=session_id,
         matched_qa_id=best["qa_id"],
         matched_topic_id=best["topic_id"],
+    )
+
+
+# ── GOV-6: Chat Feedback ─────────────────────────────────────
+
+@router.post("/chat/feedback", response_model=FeedbackResponse)
+async def submit_feedback(
+    body: FeedbackRequest,
+    client: Client = Depends(get_client_from_api_key),
+    db: AsyncSession = Depends(get_db),
+):
+    """Submit thumbs up/down feedback on a chat response."""
+    # Verify conversation belongs to this client
+    conv = await db.get(Conversation, body.conversation_id)
+    if conv is None or conv.client_id != client.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found")
+
+    # Upsert: replace existing feedback for this conversation
+    existing = await db.execute(
+        select(ChatFeedback).where(ChatFeedback.conversation_id == body.conversation_id)
+    )
+    fb = existing.scalar_one_or_none()
+    if fb:
+        fb.rating = body.rating
+    else:
+        fb = ChatFeedback(
+            conversation_id=body.conversation_id,
+            client_id=client.id,
+            rating=body.rating,
+        )
+        db.add(fb)
+
+    await db.commit()
+    return FeedbackResponse(
+        message="Feedback recorded",
+        conversation_id=body.conversation_id,
+        rating=body.rating,
+    )
+
+
+@router.get("/chat/feedback/stats", response_model=FeedbackStatsResponse)
+async def feedback_stats(
+    client: Client = Depends(get_client_from_api_key),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get feedback statistics for this client."""
+    result = await db.execute(
+        select(
+            func.count(ChatFeedback.id).label("total"),
+            func.count(ChatFeedback.id).filter(ChatFeedback.rating == 1).label("thumbs_up"),
+            func.count(ChatFeedback.id).filter(ChatFeedback.rating == -1).label("thumbs_down"),
+        ).where(ChatFeedback.client_id == client.id)
+    )
+    row = result.one()
+    total = row.total or 0
+    up = row.thumbs_up or 0
+    rate = round((up / total * 100), 1) if total > 0 else 0.0
+
+    return FeedbackStatsResponse(
+        total=total,
+        thumbs_up=up,
+        thumbs_down=row.thumbs_down or 0,
+        satisfaction_rate=rate,
     )
 
 
@@ -142,7 +210,7 @@ async def verify_key(client: Client = Depends(get_client_from_api_key)):
 
 @router.get("/health", response_model=HealthResponse)
 async def health(db: AsyncSession = Depends(get_db)):
-    """Health check — verifies DB connectivity."""
+    """Health check -- verifies DB connectivity."""
     try:
         await db.execute(text("SELECT 1"))
         db_status = "ok"
