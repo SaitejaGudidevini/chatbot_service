@@ -4,6 +4,7 @@
   // --- Configuration ---
   var scriptTag = document.currentScript;
   var clientKey = scriptTag.getAttribute("data-client-key") || "";
+  var apiVersion = scriptTag.getAttribute("data-api-version") || "v1";
   var baseUrl = scriptTag.src.replace(/\/static\/widget\.js(\?.*)?$/, "");
 
   // Session persistence
@@ -267,7 +268,7 @@
     sendBtn.disabled = true;
     var typing = showTyping();
 
-    fetch(baseUrl + "/api/v1/chat", {
+    fetch(baseUrl + "/api/" + apiVersion + "/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
