@@ -312,6 +312,10 @@
 
   /* GOV: Status dropdown */
   .status-select { padding: 3px 8px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 11px; background: var(--bg-input); color: var(--text-primary); cursor: pointer; }
+  .mi-status-select { padding: 1px 2px; border: 1px solid var(--border-light); border-radius: 3px; font-size: 9px; cursor: pointer; flex-shrink: 0; font-weight: 600; letter-spacing: 0.2px; }
+  .mi-status-select.published { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+  .mi-status-select.draft { background: #fff3e0; color: #e65100; border-color: #ffcc80; }
+  .mi-status-select.archived { background: #eceff1; color: #607d8b; border-color: #b0bec5; }
   .review-select { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 10px; background: var(--bg-input); color: var(--text-primary); cursor: pointer; font-weight: 600; }
   .review-select.rs-approved { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
   .review-select.rs-pending { background: #fff8e1; color: #f57f17; border-color: #ffe082; }
@@ -2168,6 +2172,29 @@ function editorMillerColumn(title, items, depth, container, path) {
       row.appendChild(count);
     }
 
+    // Status toggle for topic nodes
+    if (item._topicId && item._status) {
+      const sel = document.createElement('select');
+      sel.className = 'mi-status-select';
+      sel.classList.add(item._status);
+      ['published','draft','archived'].forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+        if (s === item._status) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('click', e => e.stopPropagation());
+      sel.addEventListener('change', async e => {
+        e.stopPropagation();
+        const newStatus = sel.value;
+        await changeTopicStatus(item._topicId, newStatus);
+        item._status = newStatus;
+        sel.className = 'mi-status-select ' + newStatus;
+      });
+      row.appendChild(sel);
+    }
+
     const nonQaChildren = (item.children || []).filter(c => !c._isQA);
     if (nonQaChildren.length || item._qaCount) {
       const chevron = document.createElement('span');
@@ -2391,6 +2418,7 @@ function buildTreeTabData(topics) {
     current.name = t.topic_name;
     current._topicId = t.id;
     current._qaCount = t.qa_count;
+    current._status = t.status || 'published';
     current._isPath = false;
     // Add QA pair children
     for (let i = 0; i < t.qa_count; i++) {
