@@ -22,7 +22,6 @@ from schemas import (
     HealthResponse,
     PasswordLoginRequest,
     PasswordLoginResponse,
-    RankingCandidate,
 )
 from services import search as search_service
 
@@ -66,10 +65,10 @@ async def chat(
     client: Client = Depends(get_client_from_api_key),
     db: AsyncSession = Depends(get_db),
 ):
-    """Answer a user question using hybrid RRF search (vector + full-text)."""
+    """Answer a user question using pgvector similarity search."""
     session_id = body.session_id or str(uuid.uuid4())
 
-    results = await search_service.search(db, client.id, body.question, top_k=5)
+    results = await search_service.search(db, client.id, body.question, top_k=1)
 
     if not results:
         raise HTTPException(
@@ -79,25 +78,6 @@ async def chat(
 
     best = results[0]
 
-    # Build ranking metadata for UI
-    ranking = [
-        RankingCandidate(
-            rank=i + 1,
-            question=r["question"][:120],
-            answer_preview=r["answer"][:100],
-            source_topic=r["source_topic"],
-            vector_rank=r.get("vector_rank"),
-            vector_similarity=round(r["vector_similarity"], 4) if r.get("vector_similarity") else None,
-            text_rank=r.get("text_rank"),
-            text_score=round(r["text_score"], 4) if r.get("text_score") else None,
-            rrf_score=round(r["rrf_score"], 6),
-            ce_score=round(r["ce_score"], 4) if r.get("ce_score") is not None else None,
-            ce_rank=r.get("ce_rank"),
-            is_selected=(i == 0),
-        )
-        for i, r in enumerate(results)
-    ]
-
     # Persist conversation turn
     conv = Conversation(
         client_id=client.id,
@@ -105,7 +85,7 @@ async def chat(
         user_question=body.question,
         bot_answer=best["answer"],
         confidence=best["similarity"],
-        matched_by="hybrid_rrf_ce",
+        matched_by="v3_gemini_qa",
         source_topic=best["source_topic"],
         source_url=best["source_url"],
         matched_qa_id=best["qa_id"],
@@ -123,8 +103,6 @@ async def chat(
         session_id=session_id,
         matched_qa_id=best["qa_id"],
         matched_topic_id=best["topic_id"],
-        matched_by="hybrid_rrf_ce",
-        ranking=ranking,
     )
 
 

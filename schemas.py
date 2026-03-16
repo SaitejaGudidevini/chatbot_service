@@ -248,22 +248,6 @@ class ChatRequest(BaseModel):
     session_id: str | None = None
 
 
-class RankingCandidate(BaseModel):
-    """A single candidate from hybrid search with ranking details."""
-    rank: int
-    question: str
-    answer_preview: str
-    source_topic: str | None = None
-    vector_rank: int | None = None
-    vector_similarity: float | None = None
-    text_rank: int | None = None
-    text_score: float | None = None
-    rrf_score: float
-    ce_score: float | None = None
-    ce_rank: int | None = None
-    is_selected: bool = False
-
-
 class ChatResponse(BaseModel):
     answer: str
     confidence: float
@@ -271,10 +255,8 @@ class ChatResponse(BaseModel):
     source_topic: str | None = None
     source_url: str | None = None
     session_id: str
-    matched_by: str = "hybrid_rrf"
     matched_qa_id: uuid.UUID | None = None
     matched_topic_id: uuid.UUID | None = None
-    ranking: list[RankingCandidate] = []
 
 
 # ── Conversations ───────────────────────────────────────────────
