@@ -6,52 +6,121 @@
 <title>Starship Chatbot Service</title>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
+  /* ── Theme Variables ─────────────────────────────────── */
+  :root {
+    --bg-primary: #f5f5f5;
+    --bg-card: #fff;
+    --bg-chat: #fafafa;
+    --bg-input: #fff;
+    --bg-hover: #f8f7ff;
+    --bg-stat: #f8f7ff;
+    --bg-code: #f8fafc;
+    --text-primary: #333;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --text-faint: #999;
+    --border-color: #eee;
+    --border-light: #ddd;
+    --border-card: rgba(0,0,0,.06);
+    --accent: #6c63ff;
+    --accent-hover: #5a52d5;
+    --tab-bg: #1a1a2e;
+    --tab-text: #aaa;
+    --tab-active: #fff;
+    --msg-bot-bg: #fff;
+    --msg-bot-border: #eee;
+    --miller-bg: #fff;
+    --miller-header: #f8fafc;
+    --miller-border: #e2e8f0;
+    --miller-hover: #f1f5f9;
+    --miller-selected: #ede9fe;
+    --shadow-card: 0 2px 8px rgba(0,0,0,.06);
+    --shadow-login: 0 4px 24px rgba(0,0,0,.1);
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: #121212;
+    --bg-card: #1e1e1e;
+    --bg-chat: #181818;
+    --bg-input: #2a2a2a;
+    --bg-hover: #2a2a3e;
+    --bg-stat: #252538;
+    --bg-code: #1a1a2e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #b0b0b0;
+    --text-muted: #888;
+    --text-faint: #666;
+    --border-color: #333;
+    --border-light: #444;
+    --border-card: rgba(255,255,255,.06);
+    --accent: #7c73ff;
+    --accent-hover: #6c63ff;
+    --tab-bg: #0d0d1a;
+    --tab-text: #777;
+    --tab-active: #e0e0e0;
+    --msg-bot-bg: #1e1e1e;
+    --msg-bot-border: #333;
+    --miller-bg: #1e1e1e;
+    --miller-header: #161625;
+    --miller-border: #333;
+    --miller-hover: #252538;
+    --miller-selected: #2a2a4e;
+    --shadow-card: 0 2px 8px rgba(0,0,0,.3);
+    --shadow-login: 0 4px 24px rgba(0,0,0,.4);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: background .3s, color .3s; }
 
   /* Login screen */
   .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-  .login-card { background: #fff; border-radius: 16px; padding: 40px 32px; box-shadow: 0 4px 24px rgba(0,0,0,.1); width: 100%; max-width: 380px; text-align: center; }
-  .login-card h2 { color: #1a1a2e; margin-bottom: 6px; }
-  .login-card .subtitle { color: #888; font-size: 14px; margin-bottom: 24px; }
+  .login-card { background: var(--bg-card); border-radius: 16px; padding: 40px 32px; box-shadow: var(--shadow-login); width: 100%; max-width: 380px; text-align: center; }
+  .login-card h2 { color: var(--text-primary); margin-bottom: 6px; }
+  .login-card .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
 
   /* Tabs */
-  .tabs { display: flex; background: #1a1a2e; align-items: center; }
-  .tab { padding: 14px 28px; color: #aaa; cursor: pointer; border-bottom: 3px solid transparent; transition: all .2s; }
-  .tab:hover { color: #fff; }
-  .tab.active { color: #fff; border-bottom-color: #6c63ff; }
+  .tabs { display: flex; background: var(--tab-bg); align-items: center; }
+  .tab { padding: 14px 28px; color: var(--tab-text); cursor: pointer; border-bottom: 3px solid transparent; transition: all .2s; }
+  .tab:hover { color: var(--tab-active); }
+  .tab.active { color: var(--tab-active); border-bottom-color: var(--accent); }
   .tab-spacer { flex: 1; }
-  .tab-logout { padding: 8px 16px; color: #aaa; cursor: pointer; font-size: 13px; margin-right: 12px; transition: color .2s; }
+  .tab-logout { padding: 8px 16px; color: var(--tab-text); cursor: pointer; font-size: 13px; margin-right: 12px; transition: color .2s; }
   .tab-logout:hover { color: #ff6b6b; }
   .tab-content { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
   .tab-content.active { display: block; }
+
+  /* Theme toggle */
+  .theme-toggle { padding: 6px 12px; cursor: pointer; font-size: 16px; color: var(--tab-text); transition: color .2s; margin-right: 4px; user-select: none; border: none; background: none; border-radius: 6px; }
+  .theme-toggle:hover { color: var(--tab-active); background: rgba(255,255,255,.1); }
   #tab-editor.active { max-width: 100%; padding: 24px 16px; }
   #tab-tree.active { max-width: 100%; padding: 24px 16px; }
 
   /* Cards */
-  .card { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-  .card h3 { margin-bottom: 16px; color: #1a1a2e; }
+  .card { background: var(--bg-card); border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+  .card h3 { margin-bottom: 16px; color: var(--text-primary); }
 
   /* Forms */
-  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #555; }
-  input[type=text], input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
-  input:focus { outline: none; border-color: #6c63ff; }
-  button { padding: 10px 20px; background: #6c63ff; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background .2s; }
-  button:hover { background: #5a52d5; }
-  button:disabled { background: #ccc; cursor: not-allowed; }
-  .btn-secondary { background: #e0e0e0; color: #333; }
-  .btn-secondary:hover { background: #d0d0d0; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-secondary); }
+  input[type=text], input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; margin-bottom: 12px; background: var(--bg-input); color: var(--text-primary); }
+  input:focus { outline: none; border-color: var(--accent); }
+  textarea { background: var(--bg-input); color: var(--text-primary); }
+  button { padding: 10px 20px; background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background .2s; }
+  button:hover { background: var(--accent-hover); }
+  button:disabled { background: #555; cursor: not-allowed; }
+  [data-theme="light"] button:disabled, :root:not([data-theme="dark"]) button:disabled { background: #ccc; }
+  .btn-secondary { background: var(--border-color); color: var(--text-primary); }
+  .btn-secondary:hover { background: var(--border-light); }
   .btn-danger { background: #e74c3c; }
   .btn-danger:hover { background: #c0392b; }
 
   /* Chat */
-  .chat-container { height: 500px; overflow-y: auto; border: 1px solid #eee; border-radius: 12px; padding: 16px; margin-bottom: 16px; background: #fafafa; }
+  .chat-container { height: 500px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--bg-chat); }
   .msg { max-width: 80%; margin-bottom: 12px; padding: 12px 16px; border-radius: 16px; line-height: 1.5; font-size: 14px; }
-  .msg.user { background: #6c63ff; color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
-  .msg.bot { background: #fff; border: 1px solid #eee; border-bottom-left-radius: 4px; }
-  .msg .meta { font-size: 11px; color: #999; margin-top: 6px; }
+  .msg.user { background: var(--accent); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+  .msg.bot { background: var(--msg-bot-bg); border: 1px solid var(--msg-bot-border); border-bottom-left-radius: 4px; color: var(--text-primary); }
+  .msg .meta { font-size: 11px; color: var(--text-faint); margin-top: 6px; }
   .msg .meta a[title="Edit this answer in Editor"] { opacity: 0.4; transition: opacity .2s; }
-  .msg .meta a[title="Edit this answer in Editor"]:hover { opacity: 1; color: #6c63ff; }
+  .msg .meta a[title="Edit this answer in Editor"]:hover { opacity: 1; color: var(--accent); }
   .msg.user .meta { color: rgba(255,255,255,.7); }
 
   /* Confidence badges */
@@ -68,14 +137,14 @@
   /* Healthcare disclaimer */
   .healthcare-disclaimer { font-size: 11px; color: #999; font-style: italic; margin-top: 6px; }
   .chat-input { display: flex; gap: 8px; }
-  .chat-input input { flex: 1; margin-bottom: 0; }
+  .chat-input input { flex: 1; margin-bottom: 0; background: var(--bg-input); color: var(--text-primary); }
 
   /* Table */
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eee; }
-  th { font-weight: 600; color: #555; font-size: 12px; text-transform: uppercase; }
-  td { color: #333; }
-  .mono { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: #6c63ff; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+  th { font-weight: 600; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+  td { color: var(--text-primary); }
+  .mono { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: var(--accent); }
 
   /* Status */
   .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
@@ -83,17 +152,17 @@
   .badge.warn { background: #fff3e0; color: #e65100; }
 
   /* Upload */
-  .upload-area { border: 2px dashed #ddd; border-radius: 12px; padding: 32px; text-align: center; color: #999; margin-bottom: 16px; cursor: pointer; transition: border-color .2s; }
-  .upload-area:hover { border-color: #6c63ff; }
-  .upload-area.active { border-color: #6c63ff; background: #f8f7ff; }
-  #upload-file-name { margin-top: 8px; font-weight: 600; color: #333; }
+  .upload-area { border: 2px dashed var(--border-light); border-radius: 12px; padding: 32px; text-align: center; color: var(--text-faint); margin-bottom: 16px; cursor: pointer; transition: border-color .2s; }
+  .upload-area:hover { border-color: var(--accent); }
+  .upload-area.active { border-color: var(--accent); background: var(--bg-hover); }
+  #upload-file-name { margin-top: 8px; font-weight: 600; color: var(--text-primary); }
 
   .row { display: flex; gap: 16px; align-items: flex-end; }
   .row > * { flex: 1; }
   .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
-  .stat-box { text-align: center; padding: 16px; background: #f8f7ff; border-radius: 8px; }
-  .stat-box .num { font-size: 28px; font-weight: 700; color: #6c63ff; }
-  .stat-box .label { font-size: 12px; color: #888; margin-top: 4px; }
+  .stat-box { text-align: center; padding: 16px; background: var(--bg-stat); border-radius: 8px; }
+  .stat-box .num { font-size: 28px; font-weight: 700; color: var(--accent); }
+  .stat-box .label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 
   .hidden { display: none; }
   .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 8px; color: #fff; font-size: 14px; z-index: 100; animation: slideIn .3s; }
@@ -105,17 +174,17 @@
   .editor-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; height: calc(100vh - 120px); }
   .topic-list { overflow-y: auto; }
   .topic-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; transition: all .15s; display: flex; justify-content: space-between; align-items: center; }
-  .topic-item:hover { background: #f8f7ff; }
-  .topic-item.active { background: #f0eeff; border-color: #6c63ff; }
+  .topic-item:hover { background: var(--bg-hover); }
+  .topic-item.active { background: var(--bg-hover); border-color: var(--accent); }
   .topic-item .name { font-weight: 600; font-size: 14px; }
-  .topic-item .count { font-size: 12px; color: #999; }
+  .topic-item .count { font-size: 12px; color: var(--text-faint); }
   .qa-list { overflow-y: auto; }
-  .qa-card { padding: 14px; margin-bottom: 8px; border: 2px solid #eee; border-radius: 10px; transition: all .15s; }
-  .qa-card:hover { border-color: #ddd; }
-  .qa-card.selected { border-color: #6c63ff; background: #f8f7ff; }
+  .qa-card { padding: 14px; margin-bottom: 8px; border: 2px solid var(--border-color); border-radius: 10px; transition: all .15s; }
+  .qa-card:hover { border-color: var(--border-light); }
+  .qa-card.selected { border-color: var(--accent); background: var(--bg-hover); }
   .qa-card.editing { border-color: #2e7d32; background: #f1f8e9; }
   .qa-card .q { font-weight: 600; margin-bottom: 6px; font-size: 14px; }
-  .qa-card .a { font-size: 13px; color: #555; line-height: 1.5; }
+  .qa-card .a { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
   .qa-card .bucket-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; background: #e3f2fd; color: #1565c0; border-radius: 10px; font-size: 11px; }
   .qa-actions { display: flex; gap: 6px; margin-top: 8px; }
   .qa-actions button { padding: 4px 12px; font-size: 12px; }
@@ -132,16 +201,16 @@
   .qa-checkbox { margin-right: 10px; cursor: pointer; width: 16px; height: 16px; accent-color: #6c63ff; }
   .qa-row { display: flex; align-items: flex-start; }
   .qa-row .qa-content { flex: 1; }
-  .btn-edit { background: #f5f5f5; color: #333; padding: 4px 10px; font-size: 12px; border: 1px solid #ddd; }
-  .btn-edit:hover { background: #eee; }
+  .btn-edit { background: var(--bg-primary); color: var(--text-primary); padding: 4px 10px; font-size: 12px; border: 1px solid var(--border-light); }
+  .btn-edit:hover { background: var(--bg-hover); }
 
   /* Semantic Tree */
   .btn-tree { background: #2e7d32; }
   .btn-tree:hover { background: #1b5e20; }
-  .tree-container { position: relative; border: 1px solid #eee; border-radius: 12px; background: #fafafa; overflow: hidden; height: calc(100vh - 200px); }
+  .tree-container { position: relative; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-chat); overflow: hidden; height: calc(100vh - 200px); }
   .tree-container svg { display: block; cursor: grab; }
   .tree-container svg:active { cursor: grabbing; }
-  .tree-hint { text-align: center; font-size: 11px; color: #999; padding: 6px; border-top: 1px solid #eee; background: #fff; }
+  .tree-hint { text-align: center; font-size: 11px; color: var(--text-faint); padding: 6px; border-top: 1px solid var(--border-color); background: var(--bg-card); }
   .tree-container .tree-link { fill: none; stroke: #94a3b8; stroke-opacity: 0.8; stroke-width: 2px; }
   .tree-container .tree-node { cursor: pointer; }
   .tree-container .tree-node circle { stroke: #fff; stroke-width: 2px; }
@@ -165,24 +234,24 @@
   .tree-container .node--leaf circle { fill: #94a3b8; }
 
   /* View toggle */
-  .view-toggle { display: inline-flex; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; margin-left: 16px; }
-  .view-toggle button { border: none; background: #fff; padding: 6px 16px; font-size: 12px; font-weight: 500; cursor: pointer; color: #666; transition: all 0.2s; }
-  .view-toggle button.active { background: #1a1a2e; color: #fff; }
-  .view-toggle button:not(.active):hover { background: #f0f0f0; }
+  .view-toggle { display: inline-flex; border: 1px solid var(--border-light); border-radius: 8px; overflow: hidden; margin-left: 16px; }
+  .view-toggle button { border: none; background: var(--bg-card); padding: 6px 16px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text-secondary); transition: all 0.2s; }
+  .view-toggle button.active { background: var(--tab-bg); color: var(--tab-active); }
+  .view-toggle button:not(.active):hover { background: var(--bg-hover); }
 
   /* Miller Columns */
-  .miller-container { display: flex; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; height: calc(100vh - 200px); overflow-x: auto; overflow-y: hidden; }
+  .miller-container { display: flex; border: 1px solid var(--miller-border); border-radius: 12px; background: var(--miller-bg); height: calc(100vh - 200px); overflow-x: auto; overflow-y: hidden; }
   .miller-container::-webkit-scrollbar { height: 8px; }
-  .miller-container::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 0 0 12px 12px; }
+  .miller-container::-webkit-scrollbar-track { background: var(--bg-primary); border-radius: 0 0 12px 12px; }
   .miller-container::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
   .miller-container::-webkit-scrollbar-thumb:hover { background: #64748b; }
-  .miller-column { min-width: 260px; flex: 1 0 260px; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow: hidden; }
+  .miller-column { min-width: 260px; flex: 1 0 260px; border-right: 1px solid var(--miller-border); display: flex; flex-direction: column; overflow: hidden; }
   .miller-column:last-child { border-right: none; }
-  .miller-column-header { padding: 10px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+  .miller-column-header { padding: 10px 14px; background: var(--miller-header); border-bottom: 1px solid var(--miller-border); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
   .miller-column-body { overflow-y: auto; flex: 1; }
-  .miller-item { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f1f5f9; transition: background 0.15s; font-size: 13px; color: #334155; }
-  .miller-item:hover { background: #f1f5f9; }
-  .miller-item.selected { background: #ede9fe; color: #1a1a2e; font-weight: 500; }
+  .miller-item { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); transition: background 0.15s; font-size: 13px; color: var(--text-primary); }
+  .miller-item:hover { background: var(--miller-hover); }
+  .miller-item.selected { background: var(--miller-selected); color: var(--text-primary); font-weight: 500; }
   .miller-item .mi-icon { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .miller-item .mi-icon.root { background: #1a1a2e; }
   .miller-item .mi-icon.topic { background: #6c63ff; }
@@ -192,13 +261,13 @@
   .miller-item .mi-count { font-size: 11px; color: #94a3b8; flex-shrink: 0; }
   .miller-item .mi-chevron { color: #cbd5e1; font-size: 14px; flex-shrink: 0; }
   .miller-preview { padding: 20px; overflow-y: auto; flex: 1; }
-  .miller-preview h4 { margin: 0 0 6px; color: #1a1a2e; font-size: 15px; }
-  .miller-preview .mp-meta { font-size: 11px; color: #94a3b8; margin-bottom: 16px; }
-  .miller-preview .mp-question { background: #f8fafc; border-left: 3px solid #6c63ff; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 12px; font-size: 13px; color: #334155; font-weight: 500; }
-  .miller-preview .mp-answer { font-size: 13px; color: #475569; line-height: 1.6; white-space: pre-wrap; }
-  .miller-preview .mp-edit-link { display: inline-block; margin-top: 12px; font-size: 12px; color: #6c63ff; cursor: pointer; text-decoration: none; }
+  .miller-preview h4 { margin: 0 0 6px; color: var(--text-primary); font-size: 15px; }
+  .miller-preview .mp-meta { font-size: 11px; color: var(--text-faint); margin-bottom: 16px; }
+  .miller-preview .mp-question { background: var(--bg-code); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 12px; font-size: 13px; color: var(--text-primary); font-weight: 500; }
+  .miller-preview .mp-answer { font-size: 13px; color: var(--text-secondary); line-height: 1.6; white-space: pre-wrap; }
+  .miller-preview .mp-edit-link { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: none; }
   .miller-preview .mp-edit-link:hover { text-decoration: underline; }
-  .miller-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 13px; }
+  .miller-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-faint); font-size: 13px; }
 
   /* GOV: Status badges */
   .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
@@ -220,30 +289,34 @@
 
   /* GOV: Feedback buttons in dashboard chat */
   .chat-feedback { display: flex; gap: 4px; margin-top: 4px; }
-  .chat-fb-btn { background: none; border: 1px solid #eee; border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 13px; color: #ccc; transition: all .15s; }
-  .chat-fb-btn:hover { border-color: #6c63ff; color: #6c63ff; }
+  .chat-fb-btn { background: none; border: 1px solid var(--border-color); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 13px; color: var(--text-faint); transition: all .15s; }
+  .chat-fb-btn:hover { border-color: var(--accent); color: var(--accent); }
   .chat-fb-btn.fb-active-up { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
   .chat-fb-btn.fb-active-down { background: #ffebee; border-color: #c62828; color: #c62828; }
 
   /* GOV: Audit log */
-  .audit-entry { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+  .audit-entry { padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 13px; }
   .audit-entry:last-child { border-bottom: none; }
-  .audit-action { font-weight: 600; color: #1a1a2e; }
-  .audit-time { font-size: 11px; color: #999; }
-  .audit-detail { font-size: 12px; color: #666; margin-top: 2px; }
+  .audit-action { font-weight: 600; color: var(--text-primary); }
+  .audit-time { font-size: 11px; color: var(--text-faint); }
+  .audit-detail { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
   /* GOV: Feedback stats */
   .feedback-stats { display: flex; gap: 16px; margin-top: 12px; }
-  .fb-stat { text-align: center; padding: 12px 20px; background: #f8f7ff; border-radius: 8px; }
+  .fb-stat { text-align: center; padding: 12px 20px; background: var(--bg-stat); border-radius: 8px; }
   .fb-stat .num { font-size: 24px; font-weight: 700; }
-  .fb-stat .label { font-size: 11px; color: #888; margin-top: 2px; }
+  .fb-stat .label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
   .fb-stat .num.up { color: #2e7d32; }
   .fb-stat .num.down { color: #c62828; }
   .fb-stat .num.rate { color: #6c63ff; }
 
   /* GOV: Status dropdown */
-  .status-select { padding: 3px 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 11px; background: #fff; cursor: pointer; }
-  .review-select { padding: 2px 6px; border: 1px solid #ddd; border-radius: 6px; font-size: 10px; background: #fff; cursor: pointer; font-weight: 600; }
+  .status-select { padding: 3px 8px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 11px; background: var(--bg-input); color: var(--text-primary); cursor: pointer; }
+  .mi-status-select { padding: 1px 2px; border: 1px solid var(--border-light); border-radius: 3px; font-size: 9px; cursor: pointer; flex-shrink: 0; font-weight: 600; letter-spacing: 0.2px; }
+  .mi-status-select.published { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+  .mi-status-select.draft { background: #fff3e0; color: #e65100; border-color: #ffcc80; }
+  .mi-status-select.archived { background: #eceff1; color: #607d8b; border-color: #b0bec5; }
+  .review-select { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 10px; background: var(--bg-input); color: var(--text-primary); cursor: pointer; font-weight: 600; }
   .review-select.rs-approved { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
   .review-select.rs-pending { background: #fff8e1; color: #f57f17; border-color: #ffe082; }
   .review-select.rs-rejected { background: #ffebee; color: #c62828; border-color: #ef9a9a; }
@@ -252,13 +325,103 @@
 
   /* Global Search */
   .search-result-group { margin-bottom: 12px; }
-  .search-result-group .group-header { font-weight: 600; padding: 8px 12px; background: #f8f7ff; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-  .search-result-group .group-header:hover { background: #f0eeff; }
-  .search-result-item { padding: 8px 12px; border-left: 3px solid #e5e7eb; margin: 4px 0 4px 12px; cursor: pointer; border-radius: 0 8px 8px 0; }
-  .search-result-item:hover { background: #f8f7ff; border-left-color: #6c63ff; }
-  .search-highlight { background: #fef08a; padding: 1px 2px; border-radius: 2px; }
+  .search-result-group .group-header { font-weight: 600; padding: 8px 12px; background: var(--bg-stat); border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .search-result-group .group-header:hover { background: var(--bg-hover); }
+  .search-result-item { padding: 8px 12px; border-left: 3px solid var(--border-color); margin: 4px 0 4px 12px; cursor: pointer; border-radius: 0 8px 8px 0; }
+  .search-result-item:hover { background: var(--bg-hover); border-left-color: var(--accent); }
+  .search-highlight { background: #fef08a; padding: 1px 2px; border-radius: 2px; color: #333; }
+  .search-highlight.pattern-highlight { background: #fff176; padding: 2px 4px; border-radius: 4px; font-weight: 600; box-shadow: 0 0 0 1px #f9a825; }
+
+  /* Ranking panel */
+  .ranking-panel { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .ranking-toggle { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-stat); cursor: pointer; user-select: none; color: var(--accent); font-weight: 600; font-size: 11px; }
+  .ranking-toggle:hover { background: var(--bg-hover); }
+  .ranking-toggle .arrow { transition: transform .2s; font-size: 10px; }
+  .ranking-toggle .arrow.open { transform: rotate(90deg); }
+  .ranking-body { display: none; padding: 0; background: var(--bg-card); }
+  .ranking-body.open { display: block; }
+  .ranking-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .ranking-table th { background: var(--bg-stat); padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
+  .ranking-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+  .ranking-table tr.selected { background: var(--bg-hover); }
+  .ranking-table tr.selected td { color: var(--text-primary); font-weight: 600; }
+  .rank-badge { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; font-size: 10px; font-weight: 700; }
+  .rank-badge.r1 { background: #e8f5e9; color: #2e7d32; }
+  .rank-badge.r2 { background: #fff3e0; color: #e65100; }
+  .rank-badge.r3 { background: #fce4ec; color: #c62828; }
+  .rank-badge.rn { background: var(--bg-stat); color: var(--text-muted); }
+  .rank-score { font-family: 'SF Mono', Monaco, monospace; font-size: 11px; }
+  .rank-selected-marker { color: #2e7d32; font-weight: 700; }
   .qa-card.flash-highlight { animation: flashHighlight 1.5s ease-out; }
   @keyframes flashHighlight { 0% { background: #fef08a; border-color: #facc15; } 100% { background: inherit; border-color: inherit; } }
+
+  /* GOV-13: Sources Panel */
+  .sources-panel { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .src-count-link { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .src-count-link.high { background: #e8f5e9; color: #2e7d32; }
+  .src-count-link.medium { background: #fff3e0; color: #e65100; }
+  .src-count-link.low { background: #ffebee; color: #c62828; }
+  .src-count-link:hover { opacity: 0.8; transform: scale(1.1); }
+  .sources-body { display: none; padding: 0; background: var(--bg-card); }
+  .sources-body.open { display: block; }
+  .sources-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .sources-table th { background: var(--bg-stat); padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
+  .sources-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+  .sources-table tr.src-selected { background: var(--bg-hover); }
+  .sources-table tr.src-selected td { color: var(--text-primary); font-weight: 600; }
+  .src-rank { font-weight: 700; color: var(--accent); }
+  .src-answer-preview { color: var(--text-muted); font-size: 10px; }
+  .src-edit-link { color: var(--accent); text-decoration: none; font-size: 10px; }
+  .src-edit-link:hover { text-decoration: underline; }
+  #src-hover-card { display: none; position: fixed; z-index: 300; width: 550px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 14px; font-size: 12px; pointer-events: none; }
+  .src-hover-card h4 { margin: 0 0 6px; font-size: 13px; color: var(--text-primary); }
+  .src-hover-card .src-hover-q { color: var(--text-primary); margin-bottom: 8px; line-height: 1.5; }
+  .src-hover-card .src-hover-a { color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; font-size: 11px; background: var(--bg-stat); padding: 8px; border-radius: 6px; max-height: 150px; overflow-y: auto; }
+  .src-hover-card .src-hover-edit { display: inline-block; padding: 4px 12px; background: var(--accent); color: #fff; border-radius: 6px; font-size: 11px; text-decoration: none; font-weight: 600; }
+  .src-hover-card .src-hover-edit:hover { background: var(--accent-hover); }
+
+  /* GOV-12: Smart Add Modal */
+  .smart-add-overlay { position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center; }
+  .smart-add-overlay.hidden { display:none; }
+  .smart-add-dialog { background:var(--bg-card);border-radius:16px;width:90%;max-width:680px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2); }
+  .smart-add-header { display:flex;justify-content:space-between;align-items:center;padding:20px 24px 12px;border-bottom:1px solid var(--border-color); }
+  .smart-add-header h3 { margin:0; }
+  .smart-add-body { padding:16px 24px 24px; }
+  .smart-add-suggestion { padding:12px;border:2px solid var(--border-color);border-radius:10px;cursor:pointer;margin-bottom:8px;transition:all .15s; }
+  .smart-add-suggestion:hover { border-color:var(--accent);background:var(--bg-hover); }
+  .smart-add-suggestion .sa-topic { font-weight:600;font-size:14px; }
+  .smart-add-suggestion .sa-path { font-size:12px;color:var(--text-faint);margin-top:2px; }
+  .smart-add-suggestion .sa-match { font-size:12px;color:var(--text-secondary);margin-top:4px;font-style:italic; }
+  .smart-add-suggestion .sa-bar { height:4px;border-radius:2px;background:var(--border-color);margin-top:6px; }
+  .smart-add-suggestion .sa-fill { height:100%;border-radius:2px;transition:width .3s; }
+
+  /* GOV-12: Unsorted topic styling */
+  .topic-item.unsorted { border-left:3px dashed #f57f17;background:#fffde7; }
+  [data-theme="dark"] .topic-item.unsorted { border-left:3px dashed #f57f17;background:#2a2a1e; }
+
+  /* GOV-12: Inline add card */
+  .qa-card.adding { border-color:#1565c0;background:#e3f2fd; }
+  [data-theme="dark"] .qa-card.adding { border-color:#42a5f5;background:#1a2a3e; }
+
+  /* GOV-12: Smart Add Miller */
+  .smart-add-miller-container { display:flex;border:1px solid var(--miller-border);border-radius:10px;background:var(--miller-bg);height:280px;overflow-x:auto;overflow-y:hidden;margin-top:12px; }
+  .smart-add-miller-container .miller-column { min-width:220px;flex:1 0 220px; }
+
+  /* GOV-12: Floating QA Preview Panel */
+  .qa-preview-panel { position:fixed;top:0;right:-480px;width:460px;height:100vh;background:var(--bg-card);box-shadow:-4px 0 24px rgba(0,0,0,.15);z-index:150;transition:right .3s ease;display:flex;flex-direction:column;border-left:1px solid var(--border-color); }
+  .qa-preview-panel.open { right:0; }
+  .qa-preview-header { display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border-color);flex-shrink:0; }
+  .qa-preview-header h4 { margin:0;font-size:15px; }
+  .qa-preview-body { flex:1;overflow-y:auto;padding:20px; }
+  .qa-preview-topic { font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px; }
+  .qa-preview-q { font-weight:600;font-size:14px;line-height:1.5;margin-bottom:12px;color:var(--text-primary); }
+  .qa-preview-a { font-size:13px;line-height:1.7;color:var(--text-secondary);white-space:pre-wrap; }
+  .qa-preview-nav { display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--border-color);flex-shrink:0;background:var(--bg-stat); }
+  .qa-preview-nav button { font-size:12px;padding:6px 14px; }
+  .qa-preview-counter { font-size:12px;color:var(--text-muted); }
+  .qa-preview-sim { display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-left:8px; }
+  .qa-preview-backdrop { position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.2);z-index:140;opacity:0;transition:opacity .3s;pointer-events:none; }
+  .qa-preview-backdrop.open { opacity:1;pointer-events:auto; }
 </style>
 </head>
 <body>
@@ -284,6 +447,7 @@
   <div class="tab" data-tab="tree">Browse</div>
   <div class="tab" data-tab="settings">Settings</div>
   <div class="tab-spacer"></div>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode" id="theme-toggle-btn">🌙</button>
   <div class="tab-logout" onclick="dashboardLogout()">Logout</div>
 </div>
 
@@ -347,7 +511,7 @@
     <button onclick="uploadFile()" id="btn-upload">Upload &amp; Embed</button>
     <div id="upload-progress" class="hidden" style="margin: 16px 0;">
       <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-        <span id="upload-phase" style="font-size:14px;color:#333;font-weight:600;">Starting...</span>
+        <span id="upload-phase" style="font-size:14px;color:var(--text-primary);font-weight:600;">Starting...</span>
         <span id="upload-pct" style="font-size:14px;color:#6c63ff;font-weight:600;">0%</span>
       </div>
       <div style="width:100%;height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden;">
@@ -369,11 +533,12 @@
 <div id="tab-editor" class="tab-content">
   <div id="editor-main">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-      <h3 style="color:#1a1a2e;">Q&A Editor</h3>
+      <h3 style="color:var(--text-primary);">Q&A Editor</h3>
+      <button onclick="openSmartAddModal()" style="font-size:13px;padding:6px 14px;">+ New Q&A</button>
     </div>
     <div id="editor-save-status" class="hidden save-indicator" style="margin-bottom:12px;"></div>
     <div id="editor-search-bar" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;">
-      <input id="editor-search-input" type="text" placeholder="Search across all topics and Q&A..." style="flex:1;padding:8px 14px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin-bottom:0;">
+      <input id="editor-search-input" type="text" placeholder="AI Search — type naturally to find related topics &amp; Q&A..." style="flex:1;padding:8px 14px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin-bottom:0;">
       <span id="editor-search-count" style="font-size:12px;color:#999;white-space:nowrap;"></span>
       <button id="editor-search-clear" class="btn-secondary" style="display:none;padding:6px 14px;font-size:13px;" onclick="editorClearSearch()">Clear</button>
     </div>
@@ -386,13 +551,39 @@
       </div>
     </div>
   </div>
+
+  <!-- GOV-12: Smart Add Modal -->
+  <div id="smart-add-modal" class="smart-add-overlay hidden">
+    <div class="smart-add-dialog">
+      <div class="smart-add-header">
+        <h3>Add New Q&A Pair</h3>
+        <button onclick="closeSmartAddModal()" class="btn-secondary" style="padding:4px 12px;">&times;</button>
+      </div>
+      <div class="smart-add-body">
+        <label>Question</label>
+        <input type="text" id="smart-add-question" placeholder="Type your question to find matching topics..." oninput="smartAddDebounce()">
+        <label>Answer</label>
+        <textarea id="smart-add-answer" placeholder="Type the answer..." style="height:80px;resize:vertical;width:100%;padding:8px 12px;border:1px solid var(--border-light);border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:4px;"></textarea>
+        <div id="smart-add-hint" style="font-size:12px;color:var(--text-faint);margin-bottom:12px;padding:8px 12px;background:var(--bg-stat);border-radius:8px;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:16px;">&#128269;</span> Type a question above — AI will suggest the best topics to place your Q&A pair
+        </div>
+        <div id="smart-add-suggestions"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:12px;color:var(--text-faint);">Or choose manually:</span>
+          <button id="smart-add-browse-btn" class="btn-secondary" onclick="smartAddShowBrowser()" style="font-size:13px;">Browse Topics</button>
+          <button id="smart-add-unsorted-btn" class="btn-secondary" onclick="smartAddSaveUnsorted()" style="font-size:13px;">Save to Unsorted</button>
+        </div>
+        <div id="smart-add-miller" class="hidden"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ===== TREE TAB ===== -->
 <div id="tab-tree" class="tab-content">
   <div class="card">
     <div style="margin-bottom:16px;">
-      <h3 style="color:#1a1a2e;margin:0;">Site Structure</h3>
+      <h3 style="color:var(--text-primary);margin:0;">Site Structure</h3>
       <p style="color:#888;font-size:13px;margin-top:4px;">Browse all topics from crawled site hierarchy</p>
     </div>
 
@@ -437,6 +628,24 @@
   </div>
 </div>
 
+<!-- GOV-12: Floating QA Preview Panel -->
+<div id="qa-preview-backdrop" class="qa-preview-backdrop" onclick="closeQAPreview()"></div>
+<div id="qa-preview-panel" class="qa-preview-panel">
+  <div class="qa-preview-header">
+    <h4 id="qa-preview-title">Q&A Preview</h4>
+    <button class="btn-secondary" onclick="closeQAPreview()" style="padding:4px 12px;">&times;</button>
+  </div>
+  <div class="qa-preview-body" id="qa-preview-body"></div>
+  <div class="qa-preview-nav">
+    <button class="btn-secondary" onclick="qaPreviewPrev()" id="qa-preview-prev">&larr; Prev</button>
+    <span class="qa-preview-counter" id="qa-preview-counter"></span>
+    <button class="btn-secondary" onclick="qaPreviewNext()" id="qa-preview-next">Next &rarr;</button>
+  </div>
+  <div style="padding:12px 20px;border-top:1px solid var(--border-color);">
+    <button onclick="qaPreviewGoToTopic()" style="width:100%;font-size:13px;padding:10px;">Go to Topic Page</button>
+  </div>
+</div>
+
 </div><!-- end #dashboard -->
 
 <script>
@@ -448,6 +657,21 @@ function getClientKey() { return localStorage.getItem('client_key') || ''; }
 function getClientId() { return localStorage.getItem('client_id') || ''; }
 function getSessionId() { return localStorage.getItem('session_id') || 'web-ui-1'; }
 function isLoggedIn() { return !!getClientKey() && !!getAdminKey(); }
+
+// --- Theme ---
+function getTheme() { return localStorage.getItem('theme') || 'dark'; }
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const next = getTheme() === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', next);
+  applyTheme(next);
+}
+// Apply saved theme immediately
+applyTheme(getTheme());
 
 // --- Toast ---
 function toast(msg, type = 'success') {
@@ -532,7 +756,7 @@ function dashboardLogout() {
   localStorage.removeItem('session_id');
   editorClientId = ''; editorApiKey = '';
   editorTopics = []; editorCurrentTopic = null;
-  editorSelectedQA.clear(); editorEditingId = null;
+  editorSelectedQA.clear(); editorEditingId = null; editorAddingNew = false;
   treeTabRendered = false; treeRoot = null; treeQACache = {};
 
   document.getElementById('dashboard').classList.add('hidden');
@@ -638,22 +862,46 @@ async function sendMessage() {
     const res = await fetch(BASE + '/api/v1/chat', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, session_id: getSessionId() })
+      body: JSON.stringify({ question, session_id: getSessionId(), include_sources: true })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'Request failed');
 
     const pct = (data.confidence * 100).toFixed(1);
-    const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.70 ? 'medium' : 'low';
+    const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.50 ? 'medium' : 'low';
     const badge = `<span class="confidence-badge ${tier}">${pct}%</span>`;
-    const sourceLink = data.source_url ? `<a href="${data.source_url}" target="_blank" style="color:#6c63ff;">Source</a>` : '';
-    const editLink = (data.matched_qa_id && data.matched_topic_id) ? `| <a href="#" onclick="navigateToEdit('${data.matched_topic_id}','${data.matched_qa_id}');return false;" style="color:#999;font-size:10px;" title="Edit this answer in Editor">&#9998; Edit</a>` : '';
-    const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
+    const sourceLink = data.source_url ? `<a href="${data.source_url}" target="_blank" style="color:var(--accent);">Source</a>` : '';
+    const editLink = (data.matched_qa_id && data.matched_topic_id) ? `| <a href="#" onclick="navigateToEdit('${data.matched_topic_id}','${data.matched_qa_id}');return false;" style="color:var(--text-faint);font-size:10px;" title="Edit this answer in Editor">&#9998; Edit</a>` : '';
+
+    // GOV-13: Clickable source count next to edit button
+    let srcCountLink = '';
+    let sourcesHtml = '';
+    if (data.sources && data.sources.length > 0) {
+      const uid = 'src-' + Date.now();
+      const srcCount = data.sources.length;
+      const topScore = data.sources[0].similarity;
+      const srcTier = topScore >= 0.85 ? 'high' : topScore >= 0.50 ? 'medium' : 'low';
+      srcCountLink = `| <a href="#" class="src-count-link ${srcTier}" onclick="document.getElementById('${uid}').classList.toggle('open');return false;" title="View ${srcCount} matching sources">${srcCount}</a>`;
+      let rows = data.sources.map(s => {
+        const cls = s.is_selected ? ' class="src-selected"' : '';
+        const scoreVal = s.similarity.toFixed(4);
+        const scoreTier = s.similarity >= 0.85 ? 'high' : s.similarity >= 0.50 ? 'medium' : 'low';
+        const sel = s.is_selected ? ' &#9733;' : '';
+        const qTrunc = s.question.length > 80 ? s.question.substring(0, 80) + '...' : s.question;
+        const aTrunc = s.answer_preview.length > 60 ? s.answer_preview.substring(0, 60) + '...' : s.answer_preview;
+        const escQ = s.question.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        const escA = s.answer_preview.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        return `<tr${cls} data-src-topic="${s.source_topic || ''}" data-src-q="${escQ}" data-src-a="${escA}" data-src-score="${scoreVal}" data-src-tier="${scoreTier}" data-src-tid="${s.topic_id}" data-src-qaid="${s.qa_id}" onmouseenter="showSrcHover(this,event)" onmouseleave="hideSrcHover()"><td><span class="src-rank">${s.rank}${sel}</span></td><td><span class="confidence-badge ${scoreTier}" style="font-size:10px;">${scoreVal}</span></td><td>${s.source_topic || '—'}</td><td>${qTrunc}</td><td class="src-answer-preview">${aTrunc}</td><td><a href="#" onclick="navigateToEdit('${s.topic_id}','${s.qa_id}');return false;" class="src-edit-link">&#9998; Edit</a></td></tr>`;
+      }).join('');
+      sourcesHtml = `<div class="sources-panel"><div class="sources-body" id="${uid}"><table class="sources-table"><thead><tr><th>#</th><th>Score</th><th>Topic</th><th>Question</th><th>Answer</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    }
+
+    const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink} ${srcCountLink}`;
 
     let disclaimer = '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
     const feedbackHtml = data.conversation_id ? `<div class="chat-feedback" data-conv-id="${data.conversation_id}"><button class="chat-fb-btn" onclick="chatFeedback(this,1)" title="Helpful">&#128077;</button><button class="chat-fb-btn" onclick="chatFeedback(this,-1)" title="Not helpful">&#128078;</button></div>` : '';
 
-    appendMsg(data.answer, 'bot', meta, disclaimer + feedbackHtml);
+    appendMsg(data.answer, 'bot', meta, sourcesHtml + disclaimer + feedbackHtml);
   } catch (e) {
     appendMsg('Error: ' + e.message, 'bot');
   }
@@ -850,6 +1098,37 @@ async function pollUploadStatus(jobId, adminKey) {
 
 // ===== NAVIGATE CHAT → EDITOR =====
 
+// GOV-13: Source hover card
+(function() {
+  const card = document.createElement('div');
+  card.id = 'src-hover-card';
+  document.body.appendChild(card);
+})();
+
+function showSrcHover(tr, e) {
+  const card = document.getElementById('src-hover-card');
+  const topic = tr.dataset.srcTopic;
+  const q = tr.dataset.srcQ;
+  const a = tr.dataset.srcA;
+  const score = tr.dataset.srcScore;
+  const tier = tr.dataset.srcTier;
+  const tid = tr.dataset.srcTid;
+  const qaid = tr.dataset.srcQaid;
+  card.innerHTML = `<h4 style="margin:0 0 6px;font-size:13px;color:var(--text-primary);">${topic} <span class="confidence-badge ${tier}" style="font-size:10px;">${score}</span></h4><div style="color:var(--text-primary);margin-bottom:8px;line-height:1.5;"><strong>Q:</strong> ${q}</div><div style="color:var(--text-secondary);line-height:1.5;font-size:11px;background:var(--bg-stat);padding:8px;border-radius:6px;max-height:150px;overflow-y:auto;"><strong>A:</strong> ${a}</div>`;
+  const rect = tr.getBoundingClientRect();
+  let top = rect.top;
+  if (top + card.offsetHeight > window.innerHeight) top = window.innerHeight - card.offsetHeight - 10;
+  if (top < 10) top = 10;
+  let left = rect.right + 16;
+  card.style.top = top + 'px';
+  card.style.left = left + 'px';
+  card.style.display = 'block';
+}
+
+function hideSrcHover() {
+  document.getElementById('src-hover-card').style.display = 'none';
+}
+
 function navigateToEdit(topicId, qaId) {
   // Ensure editor has credentials from localStorage
   if (!editorClientId) editorClientId = getClientId();
@@ -890,6 +1169,10 @@ let editorRootLabel = 'Home';
 let editorSearchTimer = null;
 let editorSearchActive = false;
 let editorPreviousDetailHtml = '';
+let editorSearchQuery = '';
+let editorAddingNew = false;
+let smartAddTimer = null;
+let smartAddUnsortedTopicId = null;
 
 function editorAuthHeaders() {
   return { 'Authorization': 'Bearer ' + editorApiKey, 'Content-Type': 'application/json' };
@@ -918,6 +1201,79 @@ async function editorAutoConnect() {
 
 // ===== EDITOR GLOBAL SEARCH =====
 
+// Semantic word groups: if query contains a key, also highlight patterns from its group
+const _semanticGroups = {
+  contact: { words: ['phone', 'email', 'tel', 'call', 'reach', 'address', 'fax', 'mobile', 'cell'], patterns: [/[\w.-]+@[\w.-]+\.\w{2,}/gi, /\+?[\d\s().-]{7,20}/g, /\(\d{3}\)\s*\d{3}[-.]\d{4}/g] },
+  email: { words: ['email', 'mail', 'e-mail'], patterns: [/[\w.-]+@[\w.-]+\.\w{2,}/gi] },
+  phone: { words: ['phone', 'tel', 'call', 'mobile', 'cell', 'fax'], patterns: [/\+?[\d\s().-]{7,20}/g, /\(\d{3}\)\s*\d{3}[-.]\d{4}/g] },
+  website: { words: ['website', 'url', 'link', 'site', 'web'], patterns: [/https?:\/\/[^\s<]+/gi] },
+  price: { words: ['price', 'cost', 'fee', 'charge', 'rate', 'salary', 'pay', 'amount'], patterns: [/\$[\d,]+(?:\.\d{2})?/g, /\d+(?:,\d{3})*(?:\.\d{2})?\s*(?:dollars|USD)/gi] },
+  date: { words: ['date', 'when', 'deadline', 'schedule', 'time'], patterns: [/\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t)?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s*\d{4})?\b/gi, /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g] },
+  number: { words: ['number', 'count', 'total', 'quantity', 'how many'], patterns: [/\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b/g] },
+};
+
+function smartHighlight(text, query) {
+  if (!query || !text) return escHtml(text);
+  const safe = escHtml(text);
+  const queryWords = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+
+  // Collect all ranges to highlight
+  let ranges = [];
+
+  // 1. Highlight exact query words
+  for (const word of queryWords) {
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(?<![\\w])(' + escaped + ')(?![\\w])', 'gi');
+    let match;
+    while ((match = re.exec(safe)) !== null) {
+      ranges.push({ start: match.index, end: match.index + match[0].length, type: 'word' });
+    }
+  }
+
+  // 2. Detect semantic patterns based on query words
+  for (const [key, group] of Object.entries(_semanticGroups)) {
+    const triggered = queryWords.some(w => key.includes(w) || w.includes(key) || group.words.some(gw => gw.includes(w) || w.includes(gw)));
+    if (triggered) {
+      for (const pattern of group.patterns) {
+        const re = new RegExp(pattern.source, pattern.flags);
+        let match;
+        while ((match = re.exec(safe)) !== null) {
+          if (match[0].trim().length >= 3) {
+            ranges.push({ start: match.index, end: match.index + match[0].length, type: 'pattern' });
+          }
+        }
+      }
+    }
+  }
+
+  if (ranges.length === 0) return safe;
+
+  // Merge overlapping ranges
+  ranges.sort((a, b) => a.start - b.start || b.end - a.end);
+  const merged = [ranges[0]];
+  for (let i = 1; i < ranges.length; i++) {
+    const last = merged[merged.length - 1];
+    if (ranges[i].start <= last.end) {
+      last.end = Math.max(last.end, ranges[i].end);
+      if (ranges[i].type === 'pattern') last.type = 'pattern';
+    } else {
+      merged.push({ ...ranges[i] });
+    }
+  }
+
+  // Build highlighted string
+  let result = '';
+  let pos = 0;
+  for (const r of merged) {
+    result += safe.substring(pos, r.start);
+    const cls = r.type === 'pattern' ? 'search-highlight pattern-highlight' : 'search-highlight';
+    result += '<span class="' + cls + '">' + safe.substring(r.start, r.end) + '</span>';
+    pos = r.end;
+  }
+  result += safe.substring(pos);
+  return result;
+}
+
 function editorInitSearch() {
   const input = document.getElementById('editor-search-input');
   if (!input) return;
@@ -931,7 +1287,7 @@ function editorInitSearch() {
       return;
     }
     document.getElementById('editor-search-clear').style.display = '';
-    editorSearchTimer = setTimeout(() => editorSearch(q), 300);
+    editorSearchTimer = setTimeout(() => editorSearch(q), 500);
   });
   input.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') { this.value = ''; editorClearSearch(); }
@@ -941,9 +1297,12 @@ function editorInitSearch() {
 async function editorSearch(query) {
   if (!editorClientId) return;
   const countEl = document.getElementById('editor-search-count');
-  countEl.textContent = 'Searching...';
+  countEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;"><span class="loading-spinner" style="width:14px;height:14px;border-width:2px;"></span> AI searching...</span>';
   try {
-    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/search?q=' + encodeURIComponent(query), { headers: editorFetchHeaders() });
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/semantic-search?q=' + encodeURIComponent(query), {
+      method: 'POST',
+      headers: editorAuthHeaders()
+    });
     if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
     if (!res.ok) throw new Error('Search failed');
     const data = await res.json();
@@ -959,29 +1318,52 @@ function renderSearchResults(data) {
   }
   const countEl = document.getElementById('editor-search-count');
 
+  editorSearchQuery = data.query;
+
   if (data.total_matches === 0) {
     countEl.textContent = 'No matches';
-    detailEl.innerHTML = '<p style="color:#999;text-align:center;margin-top:40px;">No matches found for "' + escHtml(data.query) + '"</p>';
+    detailEl.innerHTML = '<p style="color:#999;text-align:center;margin-top:40px;">No semantic matches found for "' + escHtml(data.query) + '"</p>';
     return;
   }
 
   const topicCount = data.results.length;
-  countEl.textContent = data.total_matches + ' match' + (data.total_matches !== 1 ? 'es' : '') + ' in ' + topicCount + ' topic' + (topicCount !== 1 ? 's' : '');
+  countEl.textContent = data.total_matches + ' match' + (data.total_matches !== 1 ? 'es' : '') + ' across ' + topicCount + ' topic' + (topicCount !== 1 ? 's' : '');
+
+  // Build flat preview data for the sliding panel
+  qaPreviewData = [];
+  for (const group of data.results) {
+    for (const m of group.matches) {
+      qaPreviewData.push({
+        topic_id: group.topic_id,
+        topic_name: group.topic_name,
+        qa_id: m.qa_id,
+        question: m.question,
+        answer_preview: m.answer_preview,
+        similarity: m.similarity,
+        full_answer: null,
+      });
+    }
+  }
 
   let html = '<div style="padding:8px 0;">';
   for (const group of data.results) {
-    html += '<div class="search-result-group">';
-    html += '<div class="group-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'">';
-    html += '<span>' + escHtml(group.topic_name) + '</span>';
-    html += '<span style="font-size:12px;color:#888;font-weight:400;">' + group.matches.length + ' match' + (group.matches.length !== 1 ? 'es' : '') + '</span>';
+    const pct = Math.round(group.confidence * 100);
+    const color = pct >= 70 ? '#2e7d32' : pct >= 40 ? '#e65100' : '#c62828';
+    html += '<div class="search-result-group" style="margin-bottom:16px;">';
+    html += '<div class="group-header" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'" style="display:flex;justify-content:space-between;align-items:center;">';
+    html += '<span style="display:flex;align-items:center;gap:8px;">' + escHtml(group.topic_name) + ' <span style="font-size:11px;color:' + color + ';font-weight:600;">' + pct + '% match</span></span>';
+    html += '<span style="font-size:12px;color:#888;font-weight:400;">' + group.matches.length + ' QA pair' + (group.matches.length !== 1 ? 's' : '') + '</span>';
     html += '</div>';
     html += '<div>';
     for (const m of group.matches) {
-      const snippetHtml = highlightSearchMatch(m.snippet, data.query);
-      const fieldLabel = m.field === 'answer' ? '<span style="font-size:11px;color:#94a3b8;margin-left:6px;">in answer</span>' : m.field === 'topic_name' ? '<span style="font-size:11px;color:#94a3b8;margin-left:6px;">topic match</span>' : '';
-      html += '<div class="search-result-item" onclick="editorJumpToResult(\'' + group.topic_id + '\',\'' + m.qa_id + '\')">';
-      html += '<div style="font-weight:600;font-size:13px;">' + escHtml(m.question) + fieldLabel + '</div>';
-      html += '<div style="font-size:12px;color:#666;margin-top:2px;">' + snippetHtml + '</div>';
+      const simPct = Math.round(m.similarity * 100);
+      const simColor = simPct >= 70 ? '#2e7d32' : simPct >= 40 ? '#e65100' : '#c62828';
+      html += '<div class="search-result-item" onclick="openQAPreview(\'' + group.topic_id + '\',\'' + escAttr(group.topic_name) + '\',\'' + m.qa_id + '\',\'' + escAttr(m.question) + '\',\'' + escAttr(m.answer_preview) + '\',' + m.similarity + ')" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">';
+      html += '<div style="flex:1;min-width:0;">';
+      html += '<div style="font-weight:600;font-size:13px;">' + smartHighlight(m.question, data.query) + '</div>';
+      html += '<div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">' + smartHighlight(m.answer_preview, data.query) + '</div>';
+      html += '</div>';
+      html += '<span style="font-size:11px;color:' + simColor + ';font-weight:600;white-space:nowrap;flex-shrink:0;">' + simPct + '%</span>';
       html += '</div>';
     }
     html += '</div></div>';
@@ -989,14 +1371,6 @@ function renderSearchResults(data) {
   html += '</div>';
   detailEl.innerHTML = html;
   detailEl.scrollTop = 0;
-}
-
-function highlightSearchMatch(snippet, query) {
-  // The server wraps matches in **...**. Convert to HTML highlight spans.
-  let safe = escHtml(snippet);
-  // escHtml will preserve the ** markers since they're plain text
-  const re = /\*\*(.+?)\*\*/g;
-  return safe.replace(re, '<span class="search-highlight">$1</span>');
 }
 
 function editorClearSearch() {
@@ -1105,11 +1479,22 @@ async function editorLoadTopic(topicId) {
 function renderEditorTopics() {
   const el = document.getElementById('editor-topics');
   if (editorTopics.length === 0) { el.innerHTML = '<p style="color:#999;font-size:13px;">No topics found.</p>'; return; }
-  el.innerHTML = editorTopics.map(t => {
+  // Sort: unsorted pinned to top, then by topic_index
+  const sorted = [...editorTopics].sort((a, b) => {
+    if (a.topic_name === '__unsorted__') return -1;
+    if (b.topic_name === '__unsorted__') return 1;
+    return a.topic_index - b.topic_index;
+  });
+  el.innerHTML = sorted.map(t => {
+    const isUnsorted = t.topic_name === '__unsorted__';
+    const displayName = isUnsorted ? 'Unsorted Inbox' : t.topic_name;
     const st = t.status || 'published';
-    const statusDot = st !== 'published' ? `<span class="status-badge ${st}" style="margin-left:4px;">${st}</span>` : '';
-    return `<div class="topic-item ${editorCurrentTopic && editorCurrentTopic.id === t.id ? 'active' : ''}" onclick="editorLoadTopic('${t.id}')">
-      <span class="name">${escHtml(t.topic_name)}${statusDot}</span>
+    const statusDot = st !== 'published' && !isUnsorted ? `<span class="status-badge ${st}" style="margin-left:4px;">${st}</span>` : '';
+    const unsortedCls = isUnsorted ? ' unsorted' : '';
+    // Hide unsorted if empty
+    if (isUnsorted && t.qa_count === 0) return '';
+    return `<div class="topic-item${unsortedCls} ${editorCurrentTopic && editorCurrentTopic.id === t.id ? 'active' : ''}" onclick="editorLoadTopic('${t.id}')">
+      <span class="name">${escHtml(displayName)}${statusDot}</span>
       <span class="count">${t.qa_count}</span>
     </div>`;
   }).join('');
@@ -1126,7 +1511,9 @@ function renderEditorDetail() {
   const t = editorCurrentTopic;
   if (!t) { el.innerHTML = '<p style="color:#999;text-align:center;margin-top:40px;">Select a topic to view Q&A pairs</p>'; return; }
 
-  const urlHtml = t.original_url ? `<a class="url" href="${escHtml(t.original_url)}" target="_blank">${escHtml(t.original_url)}</a>` : '';
+  const isUnsorted = t.topic_name === '__unsorted__';
+  const displayTopicName = isUnsorted ? 'Unsorted Inbox' : t.topic_name;
+  const urlHtml = t.original_url && !isUnsorted ? `<a class="url" href="${escHtml(t.original_url)}" target="_blank">${escHtml(t.original_url)}</a>` : '';
   const selectedCount = editorSelectedQA.size;
 
   const topicStatus = t.status || 'published';
@@ -1140,7 +1527,7 @@ function renderEditorDetail() {
     <div class="qa-header" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
       <div style="display:flex;flex-direction:column;gap:2px;">
         <span style="font-size:12px;color:#94a3b8;">${escHtml(editorRootLabel)}</span>
-        <h3 style="margin:0;white-space:nowrap;">${escHtml(t.topic_name)}</h3>
+        <h3 style="margin:0;white-space:nowrap;">${escHtml(displayTopicName)}</h3>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           ${urlHtml ? `<span style="font-size:12px;">${urlHtml}</span>` : ''}
           <span style="font-size:13px;color:#888;white-space:nowrap;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
@@ -1150,6 +1537,7 @@ function renderEditorDetail() {
       </div>
       <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;">
         <button class="btn-secondary" onclick="markTopicReviewed('${t.id}')" style="font-size:11px;padding:4px 10px;" title="Mark as reviewed">Mark Reviewed</button>
+        ${!editorShowTree ? `<button onclick="editorStartNewQA()" style="font-size:13px;padding:6px 14px;background:#1565c0;">+ Add Q&A</button>` : ''}
         ${!editorShowTree ? `<button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>` : ''}
         <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Navigator' : 'Show Navigator'}</button>
         <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
@@ -1163,6 +1551,27 @@ function renderEditorDetail() {
     el.scrollTop = 0;
     setTimeout(() => renderEditorMiller(), 0);
     return;
+  }
+
+  // GOV-12: Inline add new QA card
+  if (editorAddingNew) {
+    html += `<div class="qa-card adding" data-qa-id="new">
+      <div class="edit-fields">
+        <label style="font-size:12px;">Question</label>
+        <input type="text" id="new-qa-question" placeholder="Type your question...">
+        <label style="font-size:12px;">Answer</label>
+        <textarea id="new-qa-answer" placeholder="Type the answer..."></textarea>
+        <div class="qa-actions">
+          <button onclick="editorSaveNewQA()" style="background:#2e7d32;">Save</button>
+          <button class="btn-secondary" onclick="editorCancelNewQA()">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Unsorted topic banner
+  if (t.topic_name === '__unsorted__') {
+    html += '<div style="padding:12px;background:#fffde7;border:1px solid #ffe082;border-radius:8px;margin-bottom:12px;font-size:13px;color:#f57f17;">These Q&A pairs haven\'t been assigned to a topic yet. Edit or move them to the right topic.</div>';
   }
 
   html += t.qa_pairs.map(qa => {
@@ -1290,6 +1699,401 @@ async function editorDeleteSelected() {
     await editorLoadTopic(currentId);
     await editorLoadTopics();  // refresh sidebar counts
   } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-12: Floating QA Preview Panel =====
+
+let qaPreviewData = [];    // flat list: [{topic_id, topic_name, qa_id, question, answer_preview, similarity}, ...]
+let qaPreviewIndex = 0;
+let qaPreviewTopicCache = {};  // qa_id → full answer (fetched on demand)
+
+function openQAPreview(topicId, topicName, qaId, question, answerPreview, similarity) {
+  // Build flat list from current search results if not already built
+  // We'll rebuild it each time from the last search results
+  qaPreviewIndex = qaPreviewData.findIndex(d => d.qa_id === qaId);
+  if (qaPreviewIndex === -1) qaPreviewIndex = 0;
+
+  renderQAPreview();
+  document.getElementById('qa-preview-panel').classList.add('open');
+  document.getElementById('qa-preview-backdrop').classList.add('open');
+}
+
+function closeQAPreview() {
+  document.getElementById('qa-preview-panel').classList.remove('open');
+  document.getElementById('qa-preview-backdrop').classList.remove('open');
+}
+
+function qaPreviewPrev() {
+  if (qaPreviewIndex > 0) { qaPreviewIndex--; renderQAPreview(); }
+}
+
+function qaPreviewNext() {
+  if (qaPreviewIndex < qaPreviewData.length - 1) { qaPreviewIndex++; renderQAPreview(); }
+}
+
+async function renderQAPreview() {
+  const item = qaPreviewData[qaPreviewIndex];
+  if (!item) return;
+
+  const simPct = Math.round(item.similarity * 100);
+  const simColor = simPct >= 70 ? '#2e7d32' : simPct >= 40 ? '#e65100' : '#c62828';
+
+  document.getElementById('qa-preview-title').innerHTML = escHtml(item.topic_name) + '<span class="qa-preview-sim" style="background:' + (simPct >= 70 ? '#e8f5e9' : simPct >= 40 ? '#fff3e0' : '#ffebee') + ';color:' + simColor + ';">' + simPct + '%</span>';
+
+  const bodyEl = document.getElementById('qa-preview-body');
+
+  // Show what we have, then try to fetch full answer
+  const q = editorSearchQuery;
+  bodyEl.innerHTML =
+    '<div class="qa-preview-topic">' + escHtml(item.topic_name) + '</div>' +
+    '<div class="qa-preview-q">' + smartHighlight(item.question, q) + '</div>' +
+    '<div class="qa-preview-a" id="qa-preview-answer">' + smartHighlight(item.full_answer || item.answer_preview, q) + (item.full_answer ? '' : '...') + '</div>';
+
+  // Update counter + nav buttons
+  document.getElementById('qa-preview-counter').textContent = (qaPreviewIndex + 1) + ' of ' + qaPreviewData.length;
+  document.getElementById('qa-preview-prev').disabled = qaPreviewIndex === 0;
+  document.getElementById('qa-preview-next').disabled = qaPreviewIndex === qaPreviewData.length - 1;
+
+  // Fetch full answer if not cached
+  if (!item.full_answer) {
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + item.topic_id, { headers: editorFetchHeaders() });
+      if (res.ok) {
+        const topicData = await res.json();
+        editorTopicCache[item.topic_id] = topicData;
+        const qa = topicData.qa_pairs.find(q => q.id === item.qa_id);
+        if (qa) {
+          item.full_answer = qa.answer;
+          // Update if still viewing the same item
+          const answerEl = document.getElementById('qa-preview-answer');
+          if (answerEl && qaPreviewData[qaPreviewIndex] === item) {
+            answerEl.innerHTML = smartHighlight(qa.answer, editorSearchQuery);
+          }
+        }
+      }
+    } catch { /* silent */ }
+  } else {
+    document.getElementById('qa-preview-answer').innerHTML = smartHighlight(item.full_answer, editorSearchQuery);
+  }
+}
+
+function qaPreviewGoToTopic() {
+  const item = qaPreviewData[qaPreviewIndex];
+  if (!item) return;
+  closeQAPreview();
+  editorClearSearch();
+  editorJumpToResult(item.topic_id, item.qa_id);
+}
+
+// ===== GOV-12: Inline Add Q&A =====
+
+function editorStartNewQA() {
+  editorAddingNew = true;
+  editorEditingId = null;
+  document.getElementById('editor-save-status').classList.add('hidden');
+  renderEditorDetail();
+  setTimeout(() => {
+    const el = document.getElementById('new-qa-question');
+    if (el) el.focus();
+  }, 50);
+}
+
+function editorCancelNewQA() {
+  editorAddingNew = false;
+  renderEditorDetail();
+}
+
+async function editorSaveNewQA() {
+  const q = document.getElementById('new-qa-question').value.trim();
+  const a = document.getElementById('new-qa-answer').value.trim();
+  if (!q || !a) { toast('Question and answer cannot be empty', 'error'); return; }
+
+  const btn = document.querySelector('.qa-card.adding button[style*="2e7d32"]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + editorCurrentTopic.id + '/qa-pairs', {
+      method: 'POST',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ question: q, answer: a })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (res.status === 409) { toast('Duplicate QA pair already exists', 'error'); if (btn) { btn.disabled = false; btn.textContent = 'Save'; } return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Save failed');
+
+    editorAddingNew = false;
+    delete editorTopicCache[editorCurrentTopic.id];
+    await editorLoadTopic(editorCurrentTopic.id);
+    await editorLoadTopics();
+    toast('New QA pair created!');
+  } catch (e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
+  }
+}
+
+// ===== GOV-12: Smart Add Modal =====
+
+function openSmartAddModal() {
+  document.getElementById('smart-add-modal').classList.remove('hidden');
+  document.getElementById('smart-add-question').value = '';
+  document.getElementById('smart-add-answer').value = '';
+  document.getElementById('smart-add-suggestions').innerHTML = '';
+  document.getElementById('smart-add-miller').classList.add('hidden');
+  document.getElementById('smart-add-miller').innerHTML = '';
+  const hintEl = document.getElementById('smart-add-hint');
+  if (hintEl) hintEl.style.display = '';
+  smartAddUnsortedTopicId = null;
+  setTimeout(() => document.getElementById('smart-add-question').focus(), 50);
+}
+
+function closeSmartAddModal() {
+  document.getElementById('smart-add-modal').classList.add('hidden');
+}
+
+function smartAddDebounce() {
+  clearTimeout(smartAddTimer);
+  const q = document.getElementById('smart-add-question').value.trim();
+  if (q.length < 2) {
+    document.getElementById('smart-add-suggestions').innerHTML = '';
+    return;
+  }
+  smartAddTimer = setTimeout(() => smartAddFetchSuggestions(), 500);
+}
+
+async function smartAddFetchSuggestions() {
+  const q = document.getElementById('smart-add-question').value.trim();
+  const a = document.getElementById('smart-add-answer').value.trim();
+  if (q.length < 2) return;
+
+  const sugEl = document.getElementById('smart-add-suggestions');
+  sugEl.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:12px;color:var(--text-muted);"><div class="loading-spinner" style="width:16px;height:16px;border-width:2px;"></div> Finding best topics...</div>';
+
+  try {
+    const body = { question: q };
+    if (a) body.answer = a;
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/suggest-topic', {
+      method: 'POST',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify(body)
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Suggestion failed');
+
+    smartAddUnsortedTopicId = data.unsorted_topic_id;
+    renderSmartAddSuggestions(data.suggestions);
+  } catch (e) {
+    sugEl.innerHTML = '<p style="color:#c62828;font-size:13px;">Failed: ' + escHtml(e.message) + '</p>';
+  }
+}
+
+function renderSmartAddSuggestions(suggestions) {
+  const sugEl = document.getElementById('smart-add-suggestions');
+  const hintEl = document.getElementById('smart-add-hint');
+  if (hintEl) hintEl.style.display = 'none';
+  if (!suggestions.length) {
+    sugEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;padding:8px 0;">No matching topics found. Use Browse or save to Unsorted.</p>';
+    return;
+  }
+
+  sugEl.innerHTML = '<label style="margin-bottom:8px;">Suggested Topics</label>' + suggestions.map(s => {
+    const pct = Math.round(s.confidence * 100);
+    const color = pct >= 70 ? '#2e7d32' : pct >= 40 ? '#e65100' : '#c62828';
+    const pathDisplay = s.semantic_path && s.semantic_path !== '__unsorted__' ? s.semantic_path.replace(/^https?:\/\/[^/]+\/?/, '').replace(/\//g, ' / ') : '';
+    const displayName = s.topic_name === '__unsorted__' ? 'Unsorted Inbox' : escHtml(s.topic_name);
+    return `<div class="smart-add-suggestion" onclick="smartAddSelectTopic('${s.topic_id}','${escAttr(s.topic_name)}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="sa-topic">${displayName}</span>
+        <span style="font-size:12px;font-weight:600;color:${color};">${pct}% match</span>
+      </div>
+      ${pathDisplay ? '<div class="sa-path">' + escHtml(pathDisplay) + '</div>' : ''}
+      <div class="sa-match">Best match: "${escHtml(s.top_match_question.length > 80 ? s.top_match_question.substring(0,80) + '...' : s.top_match_question)}"</div>
+      <div class="sa-bar"><div class="sa-fill" style="width:${pct}%;background:${color};"></div></div>
+    </div>`;
+  }).join('');
+}
+
+async function smartAddSelectTopic(topicId, topicName) {
+  const q = document.getElementById('smart-add-question').value.trim();
+  const a = document.getElementById('smart-add-answer').value.trim();
+  if (!q || !a) { toast('Please fill in both question and answer', 'error'); return; }
+
+  // Disable all suggestion cards
+  document.querySelectorAll('.smart-add-suggestion').forEach(el => {
+    el.style.pointerEvents = 'none';
+    el.style.opacity = '0.6';
+  });
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId + '/qa-pairs', {
+      method: 'POST',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ question: q, answer: a })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (res.status === 409) { toast('Duplicate QA pair already exists', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Save failed');
+
+    closeSmartAddModal();
+    // Invalidate + refresh
+    delete editorTopicCache[topicId];
+    await editorLoadTopics();
+    if (editorCurrentTopic && editorCurrentTopic.id === topicId) {
+      await editorLoadTopic(topicId);
+    }
+    const displayName = topicName === '__unsorted__' ? 'Unsorted Inbox' : topicName;
+    toast('QA pair added to "' + displayName + '"!');
+  } catch (e) {
+    toast(e.message, 'error');
+    document.querySelectorAll('.smart-add-suggestion').forEach(el => {
+      el.style.pointerEvents = '';
+      el.style.opacity = '';
+    });
+  }
+}
+
+async function smartAddSaveUnsorted() {
+  const q = document.getElementById('smart-add-question').value.trim();
+  const a = document.getElementById('smart-add-answer').value.trim();
+  if (!q || !a) { toast('Please fill in both question and answer', 'error'); return; }
+
+  // Ensure we have the unsorted topic ID
+  if (!smartAddUnsortedTopicId) {
+    // Trigger a suggestion fetch to get it
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/suggest-topic', {
+        method: 'POST',
+        headers: editorAuthHeaders(),
+        body: JSON.stringify({ question: q })
+      });
+      const data = await res.json();
+      if (res.ok) smartAddUnsortedTopicId = data.unsorted_topic_id;
+    } catch {}
+  }
+
+  if (!smartAddUnsortedTopicId) {
+    toast('Unable to create unsorted inbox. Please try Browse Topics instead.', 'error');
+    return;
+  }
+
+  await smartAddSelectTopic(smartAddUnsortedTopicId, '__unsorted__');
+}
+
+function smartAddShowBrowser() {
+  const container = document.getElementById('smart-add-miller');
+  if (!container.classList.contains('hidden')) {
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+  container.classList.remove('hidden');
+  container.innerHTML = '<div class="smart-add-miller-container" id="smart-add-miller-cols"></div>';
+
+  const millerCols = document.getElementById('smart-add-miller-cols');
+  const treeData = buildTreeTabData(editorTopics);
+
+  let startChildren = treeData.children || [];
+  let startTitle = 'Site';
+  if (startChildren.length === 1) {
+    startTitle = startChildren[0].name;
+    startChildren = startChildren[0].children || [];
+  }
+  startChildren = startChildren.filter(c => !c._isQA);
+  const col = smartAddMillerColumn(startTitle, startChildren, 0, millerCols);
+  millerCols.appendChild(col);
+}
+
+function smartAddMillerColumn(title, items, depth, container) {
+  const col = document.createElement('div');
+  col.className = 'miller-column';
+  col.dataset.depth = depth;
+
+  const header = document.createElement('div');
+  header.className = 'miller-column-header';
+  header.textContent = title + ' (' + items.length + ')';
+  col.appendChild(header);
+
+  const body = document.createElement('div');
+  body.className = 'miller-column-body';
+
+  for (const item of items) {
+    if (item._isQA) continue;
+
+    const row = document.createElement('div');
+    row.className = 'miller-item';
+    row.dataset.name = item.name;
+
+    const icon = document.createElement('span');
+    icon.className = 'mi-icon';
+    if (item._topicId) icon.classList.add('topic');
+    else if (item._isPath) icon.classList.add('path');
+    else icon.classList.add('topic');
+    row.appendChild(icon);
+
+    const label = document.createElement('span');
+    label.className = 'mi-label';
+    label.textContent = item._isPath ? '/' + item.name : item.name;
+    row.appendChild(label);
+
+    if (item._qaCount) {
+      const count = document.createElement('span');
+      count.className = 'mi-count';
+      count.textContent = item._qaCount + ' QA';
+      row.appendChild(count);
+    }
+
+    const nonQaChildren = (item.children || []).filter(c => !c._isQA);
+    if (nonQaChildren.length || item._qaCount) {
+      const chevron = document.createElement('span');
+      chevron.className = 'mi-chevron';
+      chevron.textContent = '\u203A';
+      row.appendChild(chevron);
+    }
+
+    row.addEventListener('click', () => {
+      body.querySelectorAll('.miller-item').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+
+      // Remove deeper columns
+      container.querySelectorAll('.miller-column').forEach(c => {
+        const d = parseInt(c.dataset.depth);
+        if (!isNaN(d) && d > depth) c.remove();
+      });
+
+      if (item._topicId) {
+        // Show select button
+        if (nonQaChildren.length) {
+          const subCol = smartAddMillerColumn(item.name, nonQaChildren, depth + 1, container);
+          container.appendChild(subCol);
+        }
+        // Add a "select" preview column
+        const preview = document.createElement('div');
+        preview.className = 'miller-column';
+        preview.dataset.depth = depth + (nonQaChildren.length ? 2 : 1);
+        const prevBody = document.createElement('div');
+        prevBody.className = 'miller-preview';
+        prevBody.innerHTML =
+          '<h4>' + escapeHtml(item.name) + '</h4>' +
+          '<div class="mp-meta">' + (item._qaCount || 0) + ' QA pairs</div>' +
+          '<button onclick="smartAddSelectTopic(\'' + item._topicId + '\',\'' + escAttr(item.name) + '\')" style="margin-top:12px;font-size:13px;padding:8px 16px;">Add Q&A Here</button>';
+        preview.appendChild(prevBody);
+        container.appendChild(preview);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      } else if (nonQaChildren.length) {
+        const subCol = smartAddMillerColumn(item.name, nonQaChildren, depth + 1, container);
+        container.appendChild(subCol);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      }
+    });
+
+    body.appendChild(row);
+  }
+
+  col.appendChild(body);
+  return col;
 }
 
 // ===== SEMANTIC TREE =====
@@ -1426,6 +2230,29 @@ function editorMillerColumn(title, items, depth, container, path) {
       count.className = 'mi-count';
       count.textContent = item._qaCount + ' QA';
       row.appendChild(count);
+    }
+
+    // Status toggle for topic nodes
+    if (item._topicId && item._status) {
+      const sel = document.createElement('select');
+      sel.className = 'mi-status-select';
+      sel.classList.add(item._status);
+      ['published','draft','archived'].forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+        if (s === item._status) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('click', e => e.stopPropagation());
+      sel.addEventListener('change', async e => {
+        e.stopPropagation();
+        const newStatus = sel.value;
+        await changeTopicStatus(item._topicId, newStatus);
+        item._status = newStatus;
+        sel.className = 'mi-status-select ' + newStatus;
+      });
+      row.appendChild(sel);
     }
 
     const nonQaChildren = (item.children || []).filter(c => !c._isQA);
@@ -1651,6 +2478,7 @@ function buildTreeTabData(topics) {
     current.name = t.topic_name;
     current._topicId = t.id;
     current._qaCount = t.qa_count;
+    current._status = t.status || 'published';
     current._isPath = false;
     // Add QA pair children
     for (let i = 0; i < t.qa_count; i++) {
@@ -2288,7 +3116,7 @@ async function loadFeedbackStats() {
         <div class="fb-stat"><div class="num up">${data.thumbs_up}</div><div class="label">Thumbs Up</div></div>
         <div class="fb-stat"><div class="num down">${data.thumbs_down}</div><div class="label">Thumbs Down</div></div>
         <div class="fb-stat"><div class="num rate">${data.satisfaction_rate}%</div><div class="label">Satisfaction</div></div>
-        <div class="fb-stat"><div class="num" style="color:#333;">${data.total}</div><div class="label">Total Feedback</div></div>
+        <div class="fb-stat"><div class="num" style="color:var(--text-primary);">${data.total}</div><div class="label">Total Feedback</div></div>
       </div>
     `;
   } catch (e) { toast(e.message, 'error'); }

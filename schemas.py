@@ -69,6 +69,38 @@ class RotateKeyResponse(BaseModel):
 
 # ── Admin: Q&A Editor ─────────────────────────────────────────
 
+class QACreateRequest(BaseModel):
+    question: str = Field(..., min_length=1)
+    answer: str = Field(..., min_length=1)
+
+
+class QACreateResponse(BaseModel):
+    message: str
+    qa_pair_id: uuid.UUID
+    topic_id: uuid.UUID
+    combined_hash: str
+    review_status: str
+
+
+class TopicSuggestionRequest(BaseModel):
+    question: str = Field(..., min_length=1)
+    answer: str | None = None
+
+
+class TopicSuggestionItem(BaseModel):
+    topic_id: uuid.UUID
+    topic_name: str
+    semantic_path: str | None
+    confidence: float
+    top_match_question: str
+    top_match_similarity: float
+
+
+class TopicSuggestionResponse(BaseModel):
+    suggestions: list[TopicSuggestionItem]
+    unsorted_topic_id: uuid.UUID
+
+
 class QAEditRequest(BaseModel):
     new_question: str = Field(..., min_length=1)
     new_answer: str = Field(..., min_length=1)
@@ -214,6 +246,19 @@ class PasswordLoginResponse(BaseModel):
 class ChatRequest(BaseModel):
     question: str = Field(..., min_length=1)
     session_id: str | None = None
+    include_sources: bool = False
+
+
+class SourceCandidate(BaseModel):
+    """A source that matched the query, with similarity score."""
+    rank: int
+    qa_id: uuid.UUID
+    topic_id: uuid.UUID
+    question: str
+    answer_preview: str
+    source_topic: str | None = None
+    similarity: float
+    is_selected: bool = False
 
 
 class ChatResponse(BaseModel):
@@ -223,9 +268,9 @@ class ChatResponse(BaseModel):
     source_topic: str | None = None
     source_url: str | None = None
     session_id: str
-    matched_by: str = "v3_gemini_qa"
     matched_qa_id: uuid.UUID | None = None
     matched_topic_id: uuid.UUID | None = None
+    sources: list[SourceCandidate] = []
 
 
 # ── Conversations ───────────────────────────────────────────────
@@ -277,3 +322,25 @@ class SearchResponse(BaseModel):
     query: str
     total_matches: int
     results: list[SearchTopicGroup]
+
+
+# ── Semantic Search ──────────────────────────────────────────
+
+class SemanticMatchItem(BaseModel):
+    qa_id: uuid.UUID
+    question: str
+    answer_preview: str
+    similarity: float
+
+
+class SemanticTopicGroup(BaseModel):
+    topic_id: uuid.UUID
+    topic_name: str
+    confidence: float
+    matches: list[SemanticMatchItem]
+
+
+class SemanticSearchResponse(BaseModel):
+    query: str
+    total_matches: int
+    results: list[SemanticTopicGroup]

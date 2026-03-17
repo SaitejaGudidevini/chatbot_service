@@ -20,6 +20,8 @@ from schemas import (
     ClientCreate,
     ClientListItem,
     ClientResponse,
+    QACreateRequest,
+    QACreateResponse,
     QADeleteRequest,
     QADeleteResponse,
     QAEditRequest,
@@ -31,16 +33,22 @@ from schemas import (
     SearchMatchItem,
     SearchResponse,
     SearchTopicGroup,
+    SemanticMatchItem,
+    SemanticSearchResponse,
+    SemanticTopicGroup,
     TopicDetail,
     TopicListItem,
     TopicReviewResponse,
     TopicStatusRequest,
+    TopicSuggestionItem,
+    TopicSuggestionRequest,
+    TopicSuggestionResponse,
     UploadResponse,
     UploadStartResponse,
     UploadStatusResponse,
 )
 from services import json_ingestion
-from services.embedding import compute_combined_hash, embed_document
+from services.embedding import compute_combined_hash, embed_document, embed_query
 
 logger = logging.getLogger(__name__)
 
@@ -298,6 +306,83 @@ async def search_qa_content(
     )
 
 
+# ── Semantic Search ───────────────────────────────────────────
+
+
+@router.post("/clients/{client_id}/semantic-search", response_model=SemanticSearchResponse)
+async def semantic_search(
+    client_id: uuid.UUID,
+    q: str = Query(..., min_length=2, max_length=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """AI-powered semantic search using embedding similarity."""
+    client = await db.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+
+    try:
+        query_embedding = await embed_query(q)
+    except Exception:
+        logger.exception("Embedding failed for semantic search")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Embedding service failed")
+
+    from sqlalchemy import text as sql_text
+    embedding_str = "[" + ",".join(str(v) for v in query_embedding) + "]"
+    raw = await db.execute(
+        sql_text("""
+            SELECT q.id AS qa_id, q.topic_id, t.topic_name,
+                   q.question, q.answer,
+                   1 - (q.embedding <=> :vec ::vector) AS similarity
+            FROM qa_pairs q
+            JOIN topics t ON q.topic_id = t.id
+            WHERE q.client_id = :cid
+              AND q.is_active = TRUE
+              AND q.embedding IS NOT NULL
+              AND t.is_active = TRUE
+              AND t.topic_name != '__unsorted__'
+            ORDER BY q.embedding <=> :vec ::vector
+            LIMIT 30
+        """),
+        {"cid": str(client_id), "vec": embedding_str},
+    )
+    rows = raw.fetchall()
+
+    # Group by topic
+    topic_groups: dict[str, dict] = {}
+    for row in rows:
+        tid = str(row.topic_id)
+        sim = float(row.similarity)
+        if tid not in topic_groups:
+            topic_groups[tid] = {
+                "topic_id": row.topic_id,
+                "topic_name": row.topic_name,
+                "similarities": [],
+                "matches": [],
+            }
+        topic_groups[tid]["similarities"].append(sim)
+        topic_groups[tid]["matches"].append(SemanticMatchItem(
+            qa_id=row.qa_id,
+            question=row.question,
+            answer_preview=row.answer[:120],
+            similarity=round(sim, 4),
+        ))
+
+    results = []
+    for g in topic_groups.values():
+        avg_sim = sum(g["similarities"]) / len(g["similarities"])
+        results.append(SemanticTopicGroup(
+            topic_id=g["topic_id"],
+            topic_name=g["topic_name"],
+            confidence=round(avg_sim, 4),
+            matches=g["matches"],
+        ))
+
+    results.sort(key=lambda r: r.confidence, reverse=True)
+    total = sum(len(r.matches) for r in results)
+
+    return SemanticSearchResponse(query=q, total_matches=total, results=results)
+
+
 # ── Q&A Editor Endpoints ──────────────────────────────────────
 
 
@@ -454,6 +539,197 @@ async def delete_qa_pairs(
     await db.commit()
     logger.info("Soft-deleted %d QA pairs for client %s", deleted_count, client_id)
     return QADeleteResponse(message="QA pairs deleted", deleted_count=deleted_count)
+
+
+# ── GOV-12: Unsorted Topic Helper ─────────────────────────────
+
+async def _get_or_create_unsorted_topic(db: AsyncSession, client_id: uuid.UUID) -> Topic:
+    """Lazily create or return the '__unsorted__' topic for a client."""
+    stmt = select(Topic).where(
+        and_(Topic.client_id == client_id, Topic.topic_name == "__unsorted__", Topic.is_active.is_(True))
+    )
+    result = await db.execute(stmt)
+    topic = result.scalar_one_or_none()
+    if topic:
+        return topic
+    topic = Topic(
+        client_id=client_id,
+        topic_index=-1,
+        topic_name="__unsorted__",
+        semantic_path="__unsorted__",
+        status="draft",
+    )
+    db.add(topic)
+    await db.flush()
+    return topic
+
+
+# ── GOV-12: Create QA Pair ───────────────────────────────────
+
+
+@router.post(
+    "/clients/{client_id}/topics/{topic_id}/qa-pairs",
+    response_model=QACreateResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_qa_pair(
+    client_id: uuid.UUID,
+    topic_id: uuid.UUID,
+    body: QACreateRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Create a new QA pair in a topic, embed it, and log the action."""
+    # Validate client + topic
+    client = await db.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+    stmt = select(Topic).where(
+        and_(Topic.id == topic_id, Topic.client_id == client_id, Topic.is_active.is_(True))
+    )
+    topic = (await db.execute(stmt)).scalar_one_or_none()
+    if topic is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Topic not found")
+
+    # Duplicate check
+    combined_hash = compute_combined_hash(body.question, body.answer)
+    dup_stmt = select(QAPair.id).where(
+        and_(QAPair.client_id == client_id, QAPair.combined_hash == combined_hash, QAPair.is_active.is_(True))
+    )
+    if (await db.execute(dup_stmt)).scalar_one_or_none():
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Duplicate QA pair already exists")
+
+    # Determine next qa_index
+    max_idx = (await db.execute(
+        select(func.max(QAPair.qa_index)).where(
+            and_(QAPair.topic_id == topic_id, QAPair.is_active.is_(True))
+        )
+    )).scalar()
+    next_idx = (max_idx or 0) + 1
+
+    # Embed
+    try:
+        combined_text = f"{body.question} {body.answer}"
+        embedding = await embed_document(combined_text)
+    except Exception:
+        logger.exception("Embedding failed for new QA pair in topic %s", topic_id)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Embedding service failed -- QA pair not created",
+        )
+
+    qa = QAPair(
+        client_id=client_id,
+        topic_id=topic_id,
+        question=body.question,
+        answer=body.answer,
+        qa_index=next_idx,
+        combined_hash=combined_hash,
+        embedding=embedding,
+        review_status="pending",
+    )
+    db.add(qa)
+
+    await _audit(db, client_id, "qa_create", "qa_pair", str(qa.id), {
+        "question": body.question[:100],
+        "topic_name": topic.topic_name,
+    })
+    await db.commit()
+    logger.info("Created QA pair %s in topic %s", qa.id, topic_id)
+
+    return QACreateResponse(
+        message="QA pair created",
+        qa_pair_id=qa.id,
+        topic_id=topic_id,
+        combined_hash=combined_hash,
+        review_status="pending",
+    )
+
+
+# ── GOV-12: AI-Suggested Topic Placement ─────────────────────
+
+
+@router.post("/clients/{client_id}/suggest-topic", response_model=TopicSuggestionResponse)
+async def suggest_topic(
+    client_id: uuid.UUID,
+    body: TopicSuggestionRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Suggest the best-matching topics for a new QA pair using embedding similarity."""
+    client = await db.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
+
+    # Build query text
+    query_text = body.question
+    if body.answer:
+        query_text += " " + body.answer
+
+    try:
+        query_embedding = await embed_query(query_text)
+    except Exception:
+        logger.exception("Embedding failed for suggest-topic")
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Embedding service failed")
+
+    # pgvector cosine similarity: top 30 nearest QA pairs
+    from sqlalchemy import text as sql_text
+    embedding_str = "[" + ",".join(str(v) for v in query_embedding) + "]"
+    raw = await db.execute(
+        sql_text("""
+            SELECT q.topic_id, t.topic_name, t.semantic_path,
+                   q.question,
+                   1 - (q.embedding <=> :vec ::vector) AS similarity
+            FROM qa_pairs q
+            JOIN topics t ON q.topic_id = t.id
+            WHERE q.client_id = :cid
+              AND q.is_active = TRUE
+              AND q.embedding IS NOT NULL
+              AND t.is_active = TRUE
+              AND t.topic_name != '__unsorted__'
+            ORDER BY q.embedding <=> :vec ::vector
+            LIMIT 30
+        """),
+        {"cid": str(client_id), "vec": embedding_str},
+    )
+    rows = raw.fetchall()
+
+    # Group by topic, compute confidence
+    topic_groups: dict[str, dict] = {}
+    for row in rows:
+        tid = str(row.topic_id)
+        sim = float(row.similarity)
+        if tid not in topic_groups:
+            topic_groups[tid] = {
+                "topic_id": row.topic_id,
+                "topic_name": row.topic_name,
+                "semantic_path": row.semantic_path,
+                "similarities": [],
+                "top_question": row.question,
+                "top_similarity": sim,
+            }
+        topic_groups[tid]["similarities"].append(sim)
+        if sim > topic_groups[tid]["top_similarity"]:
+            topic_groups[tid]["top_similarity"] = sim
+            topic_groups[tid]["top_question"] = row.question
+
+    suggestions = []
+    for g in topic_groups.values():
+        avg_sim = sum(g["similarities"]) / len(g["similarities"])
+        suggestions.append(TopicSuggestionItem(
+            topic_id=g["topic_id"],
+            topic_name=g["topic_name"],
+            semantic_path=g["semantic_path"],
+            confidence=round(avg_sim, 4),
+            top_match_question=g["top_question"],
+            top_match_similarity=round(g["top_similarity"], 4),
+        ))
+
+    suggestions.sort(key=lambda s: s.confidence, reverse=True)
+    suggestions = suggestions[:5]
+
+    unsorted = await _get_or_create_unsorted_topic(db, client_id)
+    await db.commit()
+
+    return TopicSuggestionResponse(suggestions=suggestions, unsorted_topic_id=unsorted.id)
 
 
 # ── GOV-4: Topic Status ──────────────────────────────────────
