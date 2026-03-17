@@ -26,8 +26,8 @@
 
     /* Bubble */
     '.sc-bubble{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;' +
-    'background:#7c3aed;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;' +
-    'justify-content:center;box-shadow:0 4px 14px rgba(124,58,237,.45);z-index:2147483647;transition:transform .2s}' +
+    'background:#E8845C;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;' +
+    'justify-content:center;box-shadow:0 4px 14px rgba(232,132,92,.45);z-index:2147483647;transition:transform .2s}' +
     '.sc-bubble:hover{transform:scale(1.08)}' +
     '.sc-bubble svg{width:28px;height:28px;fill:#fff}' +
 
