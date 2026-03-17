@@ -16,6 +16,7 @@ async def search(
     client_id: uuid.UUID,
     question: str,
     top_k: int = 1,
+    threshold: float = 0.3,
 ) -> list[dict]:
     """Embed user question and find the closest QA pair via pgvector cosine distance."""
     query_embedding = await embed_query(question)
@@ -36,6 +37,7 @@ async def search(
           AND q.embedding IS NOT NULL
           AND t.status = 'published'
           AND q.review_status = 'approved'
+          AND 1 - (q.embedding <=> :query_vec) >= :threshold
         ORDER BY q.embedding <=> :query_vec
         LIMIT :top_k
     """)
@@ -46,6 +48,7 @@ async def search(
             "client_id": str(client_id),
             "query_vec": str(query_embedding),
             "top_k": top_k,
+            "threshold": threshold,
         },
     )
     rows = result.mappings().all()

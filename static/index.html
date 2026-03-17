@@ -355,6 +355,31 @@
   .qa-card.flash-highlight { animation: flashHighlight 1.5s ease-out; }
   @keyframes flashHighlight { 0% { background: #fef08a; border-color: #facc15; } 100% { background: inherit; border-color: inherit; } }
 
+  /* GOV-13: Sources Panel */
+  .sources-panel { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .src-count-link { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .src-count-link.high { background: #e8f5e9; color: #2e7d32; }
+  .src-count-link.medium { background: #fff3e0; color: #e65100; }
+  .src-count-link.low { background: #ffebee; color: #c62828; }
+  .src-count-link:hover { opacity: 0.8; transform: scale(1.1); }
+  .sources-body { display: none; padding: 0; background: var(--bg-card); }
+  .sources-body.open { display: block; }
+  .sources-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .sources-table th { background: var(--bg-stat); padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
+  .sources-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+  .sources-table tr.src-selected { background: var(--bg-hover); }
+  .sources-table tr.src-selected td { color: var(--text-primary); font-weight: 600; }
+  .src-rank { font-weight: 700; color: var(--accent); }
+  .src-answer-preview { color: var(--text-muted); font-size: 10px; }
+  .src-edit-link { color: var(--accent); text-decoration: none; font-size: 10px; }
+  .src-edit-link:hover { text-decoration: underline; }
+  #src-hover-card { display: none; position: fixed; z-index: 300; width: 550px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 14px; font-size: 12px; pointer-events: none; }
+  .src-hover-card h4 { margin: 0 0 6px; font-size: 13px; color: var(--text-primary); }
+  .src-hover-card .src-hover-q { color: var(--text-primary); margin-bottom: 8px; line-height: 1.5; }
+  .src-hover-card .src-hover-a { color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; font-size: 11px; background: var(--bg-stat); padding: 8px; border-radius: 6px; max-height: 150px; overflow-y: auto; }
+  .src-hover-card .src-hover-edit { display: inline-block; padding: 4px 12px; background: var(--accent); color: #fff; border-radius: 6px; font-size: 11px; text-decoration: none; font-weight: 600; }
+  .src-hover-card .src-hover-edit:hover { background: var(--accent-hover); }
+
   /* GOV-12: Smart Add Modal */
   .smart-add-overlay { position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center; }
   .smart-add-overlay.hidden { display:none; }
@@ -837,42 +862,46 @@ async function sendMessage() {
     const res = await fetch(BASE + '/api/v1/chat', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, session_id: getSessionId() })
+      body: JSON.stringify({ question, session_id: getSessionId(), include_sources: true })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'Request failed');
 
     const pct = (data.confidence * 100).toFixed(1);
-    const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.70 ? 'medium' : 'low';
+    const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.50 ? 'medium' : 'low';
     const badge = `<span class="confidence-badge ${tier}">${pct}%</span>`;
     const sourceLink = data.source_url ? `<a href="${data.source_url}" target="_blank" style="color:var(--accent);">Source</a>` : '';
     const editLink = (data.matched_qa_id && data.matched_topic_id) ? `| <a href="#" onclick="navigateToEdit('${data.matched_topic_id}','${data.matched_qa_id}');return false;" style="color:var(--text-faint);font-size:10px;" title="Edit this answer in Editor">&#9998; Edit</a>` : '';
-    const matchedBy = data.matched_by || 'v1';
-    const meta = `${badge} | ${matchedBy} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink}`;
 
-    // Build ranking panel if ranking data present
-    let rankingHtml = '';
-    if (data.ranking && data.ranking.length > 0) {
-      const uid = 'rk-' + Date.now();
-      let rows = data.ranking.map(r => {
-        const cls = r.is_selected ? ' class="selected"' : '';
-        const badgeCls = r.rank === 1 ? 'r1' : r.rank === 2 ? 'r2' : r.rank === 3 ? 'r3' : 'rn';
-        const vs = r.vector_similarity != null ? r.vector_similarity.toFixed(4) : '—';
-        const vr = r.vector_rank != null ? '#' + r.vector_rank : '—';
-        const ts = r.text_score != null ? r.text_score.toFixed(4) : '—';
-        const tr = r.text_rank != null ? '#' + r.text_rank : '—';
-        const ce = r.ce_score != null ? r.ce_score.toFixed(4) : '—';
-        const cr = r.ce_rank != null ? '#' + r.ce_rank : '—';
-        const sel = r.is_selected ? ' <span class="rank-selected-marker">&#10003;</span>' : '';
-        return `<tr${cls}><td><span class="rank-badge ${badgeCls}">${r.rank}</span>${sel}</td><td>${r.source_topic || '—'}</td><td title="${r.question}">${r.question.substring(0, 50)}${r.question.length > 50 ? '...' : ''}</td><td class="rank-score">${vs} (${vr})</td><td class="rank-score">${ts} (${tr})</td><td class="rank-score">${r.rrf_score.toFixed(6)}</td><td class="rank-score" style="color:var(--accent);font-weight:700;">${ce} (${cr})</td></tr>`;
+    // GOV-13: Clickable source count next to edit button
+    let srcCountLink = '';
+    let sourcesHtml = '';
+    if (data.sources && data.sources.length > 0) {
+      const uid = 'src-' + Date.now();
+      const srcCount = data.sources.length;
+      const topScore = data.sources[0].similarity;
+      const srcTier = topScore >= 0.85 ? 'high' : topScore >= 0.50 ? 'medium' : 'low';
+      srcCountLink = `| <a href="#" class="src-count-link ${srcTier}" onclick="document.getElementById('${uid}').classList.toggle('open');return false;" title="View ${srcCount} matching sources">${srcCount}</a>`;
+      let rows = data.sources.map(s => {
+        const cls = s.is_selected ? ' class="src-selected"' : '';
+        const scoreVal = s.similarity.toFixed(4);
+        const scoreTier = s.similarity >= 0.85 ? 'high' : s.similarity >= 0.50 ? 'medium' : 'low';
+        const sel = s.is_selected ? ' &#9733;' : '';
+        const qTrunc = s.question.length > 80 ? s.question.substring(0, 80) + '...' : s.question;
+        const aTrunc = s.answer_preview.length > 60 ? s.answer_preview.substring(0, 60) + '...' : s.answer_preview;
+        const escQ = s.question.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        const escA = s.answer_preview.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        return `<tr${cls} data-src-topic="${s.source_topic || ''}" data-src-q="${escQ}" data-src-a="${escA}" data-src-score="${scoreVal}" data-src-tier="${scoreTier}" data-src-tid="${s.topic_id}" data-src-qaid="${s.qa_id}" onmouseenter="showSrcHover(this,event)" onmouseleave="hideSrcHover()"><td><span class="src-rank">${s.rank}${sel}</span></td><td><span class="confidence-badge ${scoreTier}" style="font-size:10px;">${scoreVal}</span></td><td>${s.source_topic || '—'}</td><td>${qTrunc}</td><td class="src-answer-preview">${aTrunc}</td><td><a href="#" onclick="navigateToEdit('${s.topic_id}','${s.qa_id}');return false;" class="src-edit-link">&#9998; Edit</a></td></tr>`;
       }).join('');
-      rankingHtml = `<div class="ranking-panel"><div class="ranking-toggle" onclick="const b=document.getElementById('${uid}');b.classList.toggle('open');this.querySelector('.arrow').classList.toggle('open')"><span class="arrow">&#9654;</span> Ranking breakdown (${data.ranking.length} candidates)</div><div class="ranking-body" id="${uid}"><table class="ranking-table"><thead><tr><th>#</th><th>Topic</th><th>Question</th><th>Vector</th><th>Text</th><th>RRF</th><th>Cross-Encoder</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      sourcesHtml = `<div class="sources-panel"><div class="sources-body" id="${uid}"><table class="sources-table"><thead><tr><th>#</th><th>Score</th><th>Topic</th><th>Question</th><th>Answer</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
     }
+
+    const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink} ${srcCountLink}`;
 
     let disclaimer = '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
     const feedbackHtml = data.conversation_id ? `<div class="chat-feedback" data-conv-id="${data.conversation_id}"><button class="chat-fb-btn" onclick="chatFeedback(this,1)" title="Helpful">&#128077;</button><button class="chat-fb-btn" onclick="chatFeedback(this,-1)" title="Not helpful">&#128078;</button></div>` : '';
 
-    appendMsg(data.answer, 'bot', meta, rankingHtml + disclaimer + feedbackHtml);
+    appendMsg(data.answer, 'bot', meta, sourcesHtml + disclaimer + feedbackHtml);
   } catch (e) {
     appendMsg('Error: ' + e.message, 'bot');
   }
@@ -1068,6 +1097,37 @@ async function pollUploadStatus(jobId, adminKey) {
 }
 
 // ===== NAVIGATE CHAT → EDITOR =====
+
+// GOV-13: Source hover card
+(function() {
+  const card = document.createElement('div');
+  card.id = 'src-hover-card';
+  document.body.appendChild(card);
+})();
+
+function showSrcHover(tr, e) {
+  const card = document.getElementById('src-hover-card');
+  const topic = tr.dataset.srcTopic;
+  const q = tr.dataset.srcQ;
+  const a = tr.dataset.srcA;
+  const score = tr.dataset.srcScore;
+  const tier = tr.dataset.srcTier;
+  const tid = tr.dataset.srcTid;
+  const qaid = tr.dataset.srcQaid;
+  card.innerHTML = `<h4 style="margin:0 0 6px;font-size:13px;color:var(--text-primary);">${topic} <span class="confidence-badge ${tier}" style="font-size:10px;">${score}</span></h4><div style="color:var(--text-primary);margin-bottom:8px;line-height:1.5;"><strong>Q:</strong> ${q}</div><div style="color:var(--text-secondary);line-height:1.5;font-size:11px;background:var(--bg-stat);padding:8px;border-radius:6px;max-height:150px;overflow-y:auto;"><strong>A:</strong> ${a}</div>`;
+  const rect = tr.getBoundingClientRect();
+  let top = rect.top;
+  if (top + card.offsetHeight > window.innerHeight) top = window.innerHeight - card.offsetHeight - 10;
+  if (top < 10) top = 10;
+  let left = rect.right + 16;
+  card.style.top = top + 'px';
+  card.style.left = left + 'px';
+  card.style.display = 'block';
+}
+
+function hideSrcHover() {
+  document.getElementById('src-hover-card').style.display = 'none';
+}
 
 function navigateToEdit(topicId, qaId) {
   // Ensure editor has credentials from localStorage

@@ -246,6 +246,19 @@ class PasswordLoginResponse(BaseModel):
 class ChatRequest(BaseModel):
     question: str = Field(..., min_length=1)
     session_id: str | None = None
+    include_sources: bool = False
+
+
+class SourceCandidate(BaseModel):
+    """A source that matched the query, with similarity score."""
+    rank: int
+    qa_id: uuid.UUID
+    topic_id: uuid.UUID
+    question: str
+    answer_preview: str
+    source_topic: str | None = None
+    similarity: float
+    is_selected: bool = False
 
 
 class ChatResponse(BaseModel):
@@ -257,6 +270,7 @@ class ChatResponse(BaseModel):
     session_id: str
     matched_qa_id: uuid.UUID | None = None
     matched_topic_id: uuid.UUID | None = None
+    sources: list[SourceCandidate] = []
 
 
 # ── Conversations ───────────────────────────────────────────────

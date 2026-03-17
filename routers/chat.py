@@ -22,6 +22,7 @@ from schemas import (
     HealthResponse,
     PasswordLoginRequest,
     PasswordLoginResponse,
+    SourceCandidate,
 )
 from services import search as search_service
 
@@ -68,15 +69,37 @@ async def chat(
     """Answer a user question using pgvector similarity search."""
     session_id = body.session_id or str(uuid.uuid4())
 
-    results = await search_service.search(db, client.id, body.question, top_k=1)
+    top_k = 5 if body.include_sources else 1
+    results = await search_service.search(
+        db, client.id, body.question,
+        top_k=top_k,
+        threshold=settings.default_similarity_threshold,
+    )
 
     if not results:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No QA data found for this client. Upload a JSON file first.",
+            detail="No matching answers found above the confidence threshold.",
         )
 
     best = results[0]
+
+    # Build sources list for admin visibility (GOV-13)
+    sources = []
+    if body.include_sources:
+        sources = [
+            SourceCandidate(
+                rank=i + 1,
+                qa_id=r["qa_id"],
+                topic_id=r["topic_id"],
+                question=r["question"],
+                answer_preview=r["answer"],
+                source_topic=r["source_topic"],
+                similarity=round(r["similarity"], 4),
+                is_selected=(i == 0),
+            )
+            for i, r in enumerate(results)
+        ]
 
     # Persist conversation turn
     conv = Conversation(
@@ -103,6 +126,7 @@ async def chat(
         session_id=session_id,
         matched_qa_id=best["qa_id"],
         matched_topic_id=best["topic_id"],
+        sources=sources,
     )
 
 
