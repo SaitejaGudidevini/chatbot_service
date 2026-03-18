@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starship Chatbot — Architecture</title>
+<style>
+  body { margin: 0; }
+  .markmap { position: relative; }
+  .markmap > svg { width: 100%; height: 100vh; }
+</style>
+</head>
+<body>
+
+<div class="markmap">
+  <script type="text/template">
+# Starship Chatbot Service
+
+## FastAPI App (main.py)
+- CORS Middleware (allow all origins)
+- Lifespan (startup/shutdown)
+- Static Files Mount (/static)
+- GET / → Admin Dashboard
+
+## Authentication (auth.py)
+- **Admin Auth**
+  - Bearer token vs ADMIN_API_KEY env var
+  - Full access: clients, uploads, editing
+- **Client Auth**
+  - Bearer token (sk-...) → DB lookup
+  - Chat access only
+
+## Config (config.py)
+- DATABASE_URL (PostgreSQL)
+- GEMINI_API_KEY
+- ADMIN_API_KEY
+- Embedding: gemini-embedding-001, dim=3072
+- Search: threshold=0.3, top_k=1
+
+## Database
+- PostgreSQL + asyncpg
+- pgvector extension
+- Alembic migrations
+- Hosted on Railway
+
+## Models (models.py)
+### Client
+- id (UUID)
+- name (unique)
+- api_key (sk-...)
+- is_active
+- active_version
+
+### Topic
+- id (UUID)
+- client_id → Client
+- topic_name, semantic_path
+- original_url
+- is_active (soft delete)
+
+### QAPair
+- id (UUID)
+- client_id → Client
+- topic_id → Topic
+- question, answer
+- embedding (Vector 3072)
+- combined_hash
+- is_active (soft delete)
+
+### Conversation
+- id (UUID)
+- client_id → Client
+- session_id
+- user_question, bot_answer
+- confidence, source_topic, source_url
+
+## Chat Router (/api/v1)
+- **POST /chat** → embed → pgvector search → answer
+- **GET /conversations/{session_id}** → history
+- **GET /verify-key** → validate client key
+- **GET /health** → DB check
+
+## Admin Router (/api/v1/admin)
+- **POST /clients** → create + generate sk- key
+- **GET /clients** → list all
+- **POST /clients/{id}/upload** → JSON ingestion
+- **POST /clients/{id}/rotate-key**
+- **GET /clients/{id}/topics** → list with counts
+- **GET /clients/{id}/topics/{id}** → detail
+- **PUT /clients/{id}/qa-pairs/{id}** → edit + re-embed
+- **POST /clients/{id}/qa-pairs/delete** → soft delete
+
+## Services
+### Embedding (embedding.py)
+- Gemini embedding-001 API
+- compute_combined_hash()
+- embed_document() → Vector(3072)
+
+### Search (search.py)
+- pgvector cosine similarity
+- Returns: answer, confidence, source
+
+### JSON Ingestion (json_ingestion.py)
+- Parse uploaded JSON
+- Diff: new / unchanged / removed
+- Embed new pairs via Gemini
+- Version tracking
+
+## Admin Dashboard (index.html)
+- **Chat Tab** → test chatbot
+- **Admin Tab** → create clients, upload JSON
+- **Editor Tab** → edit/delete QA pairs
+- **Settings Tab** → API keys, health check
+
+## Embeddable Widget (widget.js)
+- Shadow DOM (style isolation)
+- data-client-key attribute
+- Auto-detects baseUrl from script src
+- Session via sessionStorage
+- Purple bubble (bottom-right, 56px)
+- Chat window (380x520px)
+- Mobile full-screen (under 440px)
+
+## Data Flows
+- **Upload:** JSON → parse → Gemini embed → PostgreSQL
+- **Chat:** question → embed → cosine search → best match
+- **Widget:** script tag → POST /api/v1/chat → display
+  </script>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/markmap-autoloader@latest"></script>
+</body>
+</html>

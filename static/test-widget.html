@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Widget Test Page</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 800px; margin: 60px auto; padding: 0 20px; color: #333; background: #f9fafb; }
+  h1 { color: #1a1a2e; margin-bottom: 8px; }
+  p { line-height: 1.6; color: #555; }
+  .version-picker { margin: 24px 0; padding: 20px; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; }
+  .version-picker h3 { margin-bottom: 12px; color: #1a1a2e; font-size: 16px; }
+  .version-btns { display: flex; gap: 0; border-radius: 8px; overflow: hidden; border: 1px solid #d1d5db; display: inline-flex; }
+  .version-btns button { padding: 10px 20px; border: none; background: #fff; cursor: pointer; font-size: 14px; font-weight: 600; color: #666; border-right: 1px solid #d1d5db; transition: all .2s; }
+  .version-btns button:last-child { border-right: none; }
+  .version-btns button.active { background: #7c3aed; color: #fff; }
+  .version-btns button:not(.active):hover { background: #f3f4f6; }
+  .version-desc { margin-top: 10px; font-size: 13px; color: #888; }
+  .reload-note { margin-top: 8px; font-size: 12px; color: #f59e0b; font-weight: 500; display: none; }
+  ul { margin: 16px 0; padding-left: 24px; }
+  li { margin-bottom: 8px; color: #555; }
+  .test-questions { margin: 24px 0; padding: 20px; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; }
+  .test-questions h3 { margin-bottom: 12px; color: #1a1a2e; font-size: 16px; }
+  .test-q { padding: 8px 12px; margin: 4px 0; background: #f8f7ff; border-radius: 8px; cursor: pointer; font-size: 14px; color: #333; transition: background .15s; }
+  .test-q:hover { background: #ede9fe; }
+  .test-q .turn { font-size: 11px; color: #7c3aed; font-weight: 600; margin-right: 6px; }
+</style>
+</head>
+<body>
+  <h1>Starship Chat Widget — Test Page</h1>
+  <p>Click the purple bubble in the bottom-right corner to open the chat widget.</p>
+
+  <div class="version-picker">
+    <h3>RAG Mode</h3>
+    <div class="version-btns" id="version-btns">
+      <button data-v="v1">v1 Retrieval</button>
+      <button data-v="v2">v2 Gemini History</button>
+      <button data-v="v3" class="active">v3 Knowledge Graph</button>
+    </div>
+    <div class="version-desc" id="version-desc">In-memory KG with relevance filtering for conversational context</div>
+    <div class="reload-note" id="reload-note">Page will reload to apply the new version...</div>
+  </div>
+
+  <div class="test-questions">
+    <h3>Test Conversation (try these in order)</h3>
+    <div class="test-q" onclick="copyQ(this)"><span class="turn">1</span> Tell me about Christine Drury</div>
+    <div class="test-q" onclick="copyQ(this)"><span class="turn">2</span> What is her role at Syra Health?</div>
+    <div class="test-q" onclick="copyQ(this)"><span class="turn">3</span> What foundation did she create?</div>
+    <div class="test-q" onclick="copyQ(this)"><span class="turn">4</span> What condition does it address?</div>
+    <div class="test-q" onclick="copyQ(this)"><span class="turn">5</span> Tell me about Travis Somerville</div>
+    <div class="test-q" onclick="copyQ(this)"><span class="turn">6</span> Going back to the first person, what was she featured in?</div>
+    <div class="test-q" onclick="copyQ(this)"><span class="turn">7</span> Do Christine and Travis work at the same company?</div>
+  </div>
+
+  <ul>
+    <li><strong>GOV-3 Citations:</strong> Each bot response shows the topic name and a "View source" link.</li>
+    <li><strong>GOV-6 Feedback:</strong> Thumbs up/down buttons appear below each bot response.</li>
+    <li><strong>v3 KG:</strong> Conversational memory via in-memory knowledge graph with relevance filtering.</li>
+  </ul>
+
+<script>
+  var DESCRIPTIONS = {
+    v1: 'Returns best matching QA pair verbatim (no LLM generation)',
+    v2: 'Generative RAG with Gemini chat history for multi-turn memory',
+    v3: 'In-memory KG with relevance filtering for conversational context'
+  };
+
+  // Read current version from URL param or default to v3
+  var params = new URLSearchParams(window.location.search);
+  var currentVersion = params.get('v') || 'v3';
+
+  // Highlight active button
+  document.querySelectorAll('#version-btns button').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.v === currentVersion);
+    btn.addEventListener('click', function() {
+      if (this.dataset.v === currentVersion) return;
+      document.getElementById('reload-note').style.display = 'block';
+      setTimeout(function() {
+        window.location.search = '?v=' + btn.dataset.v;
+      }, 300);
+    });
+  });
+
+  document.getElementById('version-desc').textContent = DESCRIPTIONS[currentVersion];
+
+  function copyQ(el) {
+    var text = el.textContent.replace(/^\d+\s*/, '');
+    navigator.clipboard.writeText(text).catch(function(){});
+    el.style.background = '#c8e6c9';
+    setTimeout(function() { el.style.background = ''; }, 500);
+  }
+</script>
+<script>
+  // Inject the widget script dynamically with the correct api version
+  (function() {
+    var s = document.createElement('script');
+    s.src = '/static/widget.js';
+    s.setAttribute('data-client-key', 'sk-Asvup_pA8C6Z64rzzduy54puhgvpvB0mV7I8nYwn6EE');
+    s.setAttribute('data-api-version', currentVersion);
+    document.body.appendChild(s);
+  })();
+</script>
+</body>
+</html>
