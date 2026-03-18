@@ -12,6 +12,7 @@ from sqlalchemy import and_, desc, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth import get_admin_auth
+from config import settings
 from database import async_session, get_db
 from models import AuditLog, Client, QAPair, Topic
 from schemas import (
@@ -27,6 +28,10 @@ from schemas import (
     QAEditRequest,
     QAEditResponse,
     QAPairItem,
+    BulkArchiveRequest,
+    BulkArchiveResponse,
+    QABulkReviewRequest,
+    QABulkReviewResponse,
     QAReviewRequest,
     QAReviewResponse,
     RotateKeyResponse,
@@ -328,7 +333,29 @@ async def semantic_search(
 
     from sqlalchemy import text as sql_text
     embedding_str = "[" + ",".join(str(v) for v in query_embedding) + "]"
-    raw = await db.execute(
+    pattern = f"%{q}%"
+    RRF_K = 60  # Standard RRF constant
+
+    # ── Keyword search: ILIKE on question + answer ──
+    kw_raw = await db.execute(
+        sql_text("""
+            SELECT q.id AS qa_id, q.topic_id, t.topic_name,
+                   q.question, q.answer
+            FROM qa_pairs q
+            JOIN topics t ON q.topic_id = t.id
+            WHERE q.client_id = :cid
+              AND q.is_active = TRUE
+              AND t.is_active = TRUE
+              AND t.topic_name != '__unsorted__'
+              AND (q.question ILIKE :pattern OR q.answer ILIKE :pattern)
+            ORDER BY q.question ILIKE :pattern DESC, q.qa_index
+        """),
+        {"cid": str(client_id), "pattern": pattern},
+    )
+    kw_rows = kw_raw.fetchall()
+
+    # ── Semantic search: pgvector nearest neighbors ──
+    sem_raw = await db.execute(
         sql_text("""
             SELECT q.id AS qa_id, q.topic_id, t.topic_name,
                    q.question, q.answer,
@@ -341,46 +368,133 @@ async def semantic_search(
               AND t.is_active = TRUE
               AND t.topic_name != '__unsorted__'
             ORDER BY q.embedding <=> :vec ::vector
-            LIMIT 30
+            LIMIT 200
         """),
         {"cid": str(client_id), "vec": embedding_str},
     )
-    rows = raw.fetchall()
+    sem_rows = sem_raw.fetchall()
 
-    # Group by topic
+    # ── RRF: Build rank maps ──
+    kw_rank = {str(r.qa_id): i + 1 for i, r in enumerate(kw_rows)}
+    sem_rank = {str(r.qa_id): i + 1 for i, r in enumerate(sem_rows)}
+
+    # Collect all candidate QA data
+    qa_data: dict[str, object] = {}
+    for r in kw_rows:
+        qa_data[str(r.qa_id)] = r
+    for r in sem_rows:
+        qid = str(r.qa_id)
+        if qid not in qa_data:
+            qa_data[qid] = r
+
+    # Compute RRF fused score for each candidate
+    # Items not ranked by a method get rank = large number (weak contribution)
+    NO_RANK = len(kw_rows) + len(sem_rows) + 100
+    fused: list[tuple[str, float]] = []
+    for qid in qa_data:
+        kr = kw_rank.get(qid, NO_RANK)
+        sr = sem_rank.get(qid, NO_RANK)
+        score = 1.0 / (RRF_K + kr) + 1.0 / (RRF_K + sr)
+        fused.append((qid, score))
+
+    fused.sort(key=lambda x: x[1], reverse=True)
+
+    # ── Relative score cutoff: drop below 60% of top score ──
+    if not fused:
+        return SemanticSearchResponse(query=q, total_matches=0, results=[])
+
+    top_score = fused[0][1]
+    cutoff = top_score * 0.60
+    fused = [(qid, s) for qid, s in fused if s >= cutoff]
+
+    # ── Build response grouped by topic ──
+    # Normalize fused scores to 0-1 range for display
+    max_score = fused[0][1] if fused else 1.0
+    min_score = fused[-1][1] if fused else 0.0
+    score_range = max_score - min_score if max_score != min_score else 1.0
+
     topic_groups: dict[str, dict] = {}
-    for row in rows:
+    for qid, score in fused:
+        row = qa_data[qid]
         tid = str(row.topic_id)
-        sim = float(row.similarity)
+        display_sim = round(0.5 + 0.5 * (score - min_score) / score_range, 4)
         if tid not in topic_groups:
             topic_groups[tid] = {
                 "topic_id": row.topic_id,
                 "topic_name": row.topic_name,
-                "similarities": [],
+                "scores": [],
                 "matches": [],
             }
-        topic_groups[tid]["similarities"].append(sim)
+        topic_groups[tid]["scores"].append(display_sim)
         topic_groups[tid]["matches"].append(SemanticMatchItem(
             qa_id=row.qa_id,
             question=row.question,
             answer_preview=row.answer[:120],
-            similarity=round(sim, 4),
+            similarity=display_sim,
         ))
 
     results = []
     for g in topic_groups.values():
-        avg_sim = sum(g["similarities"]) / len(g["similarities"])
+        avg_score = sum(g["scores"]) / len(g["scores"])
         results.append(SemanticTopicGroup(
             topic_id=g["topic_id"],
             topic_name=g["topic_name"],
-            confidence=round(avg_sim, 4),
+            confidence=round(avg_score, 4),
             matches=g["matches"],
         ))
 
     results.sort(key=lambda r: r.confidence, reverse=True)
     total = sum(len(r.matches) for r in results)
 
-    return SemanticSearchResponse(query=q, total_matches=total, results=results)
+    # ── Smart highlight: fuzzy-match query words to result words ──
+    highlight_terms = _extract_highlight_terms(q, [qa_data[qid].question for qid, _ in fused[:15]])
+
+    return SemanticSearchResponse(
+        query=q, total_matches=total, highlight_terms=highlight_terms, results=results,
+    )
+
+
+def _levenshtein(s1: str, s2: str) -> int:
+    if len(s1) < len(s2):
+        return _levenshtein(s2, s1)
+    if len(s2) == 0:
+        return len(s1)
+    prev = list(range(len(s2) + 1))
+    for i, c1 in enumerate(s1):
+        curr = [i + 1]
+        for j, c2 in enumerate(s2):
+            curr.append(min(prev[j + 1] + 1, curr[j] + 1, prev[j] + (c1 != c2)))
+        prev = curr
+    return prev[-1]
+
+
+def _extract_highlight_terms(query: str, result_questions: list[str]) -> list[str]:
+    """Find the best matching words in results for each query word using edit distance."""
+    import re as _re
+    query_words = set(w.lower() for w in _re.findall(r"[a-zA-Z]{4,}", query))
+
+    # Build word map from results (lowercase -> best original case, prefer capitalized)
+    result_word_map: dict[str, str] = {}
+    for q in result_questions:
+        for w in _re.findall(r"[a-zA-Z]{4,}", q):
+            wl = w.lower()
+            if wl not in result_word_map or (w[0].isupper() and not result_word_map[wl][0].isupper()):
+                result_word_map[wl] = w
+
+    highlights: set[str] = set()
+    for qw in query_words:
+        best_match = None
+        best_dist = float("inf")
+        for rw_lower, rw_orig in result_word_map.items():
+            dist = _levenshtein(qw, rw_lower)
+            max_dist = max(1, int(max(len(qw), len(rw_lower)) * 0.3))
+            if dist <= max_dist and dist < best_dist:
+                best_dist = dist
+                best_match = rw_lower
+        if best_match:
+            highlights.add(result_word_map[best_match])
+
+    return sorted(highlights)
 
 
 # ── Q&A Editor Endpoints ──────────────────────────────────────
@@ -670,23 +784,28 @@ async def suggest_topic(
         logger.exception("Embedding failed for suggest-topic")
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Embedding service failed")
 
-    # pgvector cosine similarity: top 30 nearest QA pairs
+    # pgvector cosine similarity: all matches above threshold
     from sqlalchemy import text as sql_text
     embedding_str = "[" + ",".join(str(v) for v in query_embedding) + "]"
     raw = await db.execute(
         sql_text("""
-            SELECT q.topic_id, t.topic_name, t.semantic_path,
-                   q.question,
-                   1 - (q.embedding <=> :vec ::vector) AS similarity
-            FROM qa_pairs q
-            JOIN topics t ON q.topic_id = t.id
-            WHERE q.client_id = :cid
-              AND q.is_active = TRUE
-              AND q.embedding IS NOT NULL
-              AND t.is_active = TRUE
-              AND t.topic_name != '__unsorted__'
-            ORDER BY q.embedding <=> :vec ::vector
-            LIMIT 30
+            SELECT topic_id, topic_name, semantic_path, question, similarity
+            FROM (
+                SELECT q.topic_id, t.topic_name, t.semantic_path,
+                       q.question,
+                       1 - (q.embedding <=> :vec ::vector) AS similarity
+                FROM qa_pairs q
+                JOIN topics t ON q.topic_id = t.id
+                WHERE q.client_id = :cid
+                  AND q.is_active = TRUE
+                  AND q.embedding IS NOT NULL
+                  AND t.is_active = TRUE
+                  AND t.topic_name != '__unsorted__'
+                ORDER BY q.embedding <=> :vec ::vector
+                LIMIT 500
+            ) ranked
+            WHERE similarity >= 0.55
+            ORDER BY similarity DESC
         """),
         {"cid": str(client_id), "vec": embedding_str},
     )
@@ -826,6 +945,113 @@ async def update_qa_review_status(
         qa_pair_id=qa_pair_id,
         review_status=body.review_status,
     )
+
+
+@router.patch("/clients/{client_id}/qa-pairs/bulk-review", response_model=QABulkReviewResponse)
+async def bulk_update_qa_review_status(
+    client_id: uuid.UUID,
+    body: QABulkReviewRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Bulk-change review status for multiple QA pairs."""
+    stmt = (
+        update(QAPair)
+        .where(
+            and_(
+                QAPair.id.in_(body.qa_pair_ids),
+                QAPair.client_id == client_id,
+                QAPair.is_active.is_(True),
+            )
+        )
+        .values(review_status=body.review_status)
+    )
+    result = await db.execute(stmt)
+    updated_count = result.rowcount
+
+    if updated_count == 0:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No matching active QA pairs found",
+        )
+
+    await _audit(db, client_id, "qa_bulk_review", "qa_pair", ",".join(str(i) for i in body.qa_pair_ids), {
+        "count": updated_count,
+        "new_status": body.review_status,
+    })
+
+    await db.commit()
+    logger.info("Bulk-reviewed %d QA pairs to '%s' for client %s", updated_count, body.review_status, client_id)
+    return QABulkReviewResponse(
+        message=f"{updated_count} QA pairs changed to {body.review_status}",
+        updated_count=updated_count,
+        review_status=body.review_status,
+    )
+
+
+@router.post("/clients/{client_id}/bulk-archive", response_model=BulkArchiveResponse)
+async def bulk_archive(
+    client_id: uuid.UUID,
+    body: BulkArchiveRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Archive topics (status='archived') and soft-delete QA pairs (is_active=False) in one call."""
+    if not body.topic_ids and not body.qa_pair_ids:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No items to archive")
+
+    topics_archived = 0
+    qa_archived = 0
+
+    # Archive topics
+    if body.topic_ids:
+        result = await db.execute(
+            update(Topic)
+            .where(
+                and_(
+                    Topic.id.in_(body.topic_ids),
+                    Topic.client_id == client_id,
+                    Topic.is_active.is_(True),
+                    Topic.status != "archived",
+                )
+            )
+            .values(status="archived")
+        )
+        topics_archived = result.rowcount
+
+    # Soft-delete individual QA pairs
+    if body.qa_pair_ids:
+        result = await db.execute(
+            update(QAPair)
+            .where(
+                and_(
+                    QAPair.id.in_(body.qa_pair_ids),
+                    QAPair.client_id == client_id,
+                    QAPair.is_active.is_(True),
+                )
+            )
+            .values(is_active=False)
+        )
+        qa_archived = result.rowcount
+
+    if topics_archived == 0 and qa_archived == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No matching items found")
+
+    await _audit(db, client_id, "bulk_archive", "mixed", "", {
+        "topics_archived": topics_archived,
+        "topic_ids": [str(i) for i in body.topic_ids],
+        "qa_archived": qa_archived,
+        "qa_pair_ids": [str(i) for i in body.qa_pair_ids],
+    })
+
+    await db.commit()
+    parts = []
+    if topics_archived:
+        parts.append(f"{topics_archived} topic{'s' if topics_archived != 1 else ''}")
+    if qa_archived:
+        parts.append(f"{qa_archived} QA pair{'s' if qa_archived != 1 else ''}")
+    msg = " and ".join(parts) + " archived"
+
+    logger.info("Bulk archived %d topics, %d QA pairs for client %s", topics_archived, qa_archived, client_id)
+    return BulkArchiveResponse(message=msg, topics_archived=topics_archived, qa_pairs_archived=qa_archived)
 
 
 # ── GOV-5: Audit Log ────────────────────────────────────────
