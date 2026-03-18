@@ -188,6 +188,28 @@ class QAReviewResponse(BaseModel):
     review_status: str
 
 
+class QABulkReviewRequest(BaseModel):
+    qa_pair_ids: list[uuid.UUID] = Field(..., min_length=1)
+    review_status: str = Field(..., pattern=r"^(approved|pending|rejected)$")
+
+
+class QABulkReviewResponse(BaseModel):
+    message: str
+    updated_count: int
+    review_status: str
+
+
+class BulkArchiveRequest(BaseModel):
+    topic_ids: list[uuid.UUID] = []
+    qa_pair_ids: list[uuid.UUID] = []
+
+
+class BulkArchiveResponse(BaseModel):
+    message: str
+    topics_archived: int
+    qa_pairs_archived: int
+
+
 # ── GOV-5: Audit Log ──────────────────────────────────────────
 
 class AuditLogItem(BaseModel):
@@ -343,4 +365,5 @@ class SemanticTopicGroup(BaseModel):
 class SemanticSearchResponse(BaseModel):
     query: str
     total_matches: int
+    highlight_terms: list[str] = []
     results: list[SemanticTopicGroup]
