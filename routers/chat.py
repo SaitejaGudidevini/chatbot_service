@@ -25,6 +25,8 @@ from schemas import (
     SourceCandidate,
 )
 from services import search as search_service
+from services.llm_reranker import rerank as llm_rerank
+from services.search_hyde import search_with_rephrase
 
 logger = logging.getLogger(__name__)
 
@@ -66,20 +68,60 @@ async def chat(
     client: Client = Depends(get_client_from_api_key),
     db: AsyncSession = Depends(get_db),
 ):
-    """Answer a user question using pgvector similarity search."""
+    """Three-tier retrieval: cosine+LLM rerank → rephrase+LLM rerank → fallback."""
+    # Capture plain values before any DB ops that might expire the ORM object
+    client_id = client.id
     session_id = body.session_id or str(uuid.uuid4())
 
     top_k = 5 if body.include_sources else 1
-    results = await search_service.search(
-        db, client.id, body.question,
-        top_k=top_k,
+    matched_by = "cosine"
+
+    # Tier 1: pgvector top 10 → LLM reranker picks the best
+    candidates = await search_service.search(
+        db, client_id, body.question,
+        top_k=10,
         threshold=settings.default_similarity_threshold,
     )
+    if candidates:
+        results = await llm_rerank(body.question, candidates)
+        results = results[:top_k]
+    else:
+        results = []
 
+    # Tier 2: Rephrase → pgvector top 10 → LLM reranker picks the best
     if not results:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No matching answers found above the confidence threshold.",
+        logger.info("Tier 1 (cosine+rerank) miss for: %s — trying rephrase", body.question[:80])
+        candidates = await search_with_rephrase(
+            db, client_id, body.question,
+            top_k=10,
+            threshold=settings.default_similarity_threshold,
+        )
+        if candidates:
+            results = await llm_rerank(body.question, candidates)
+            results = results[:top_k]
+            if results:
+                matched_by = "rephrase"
+
+    # Tier 3: Fallback answer
+    if not results:
+        logger.info("Tier 2 (rephrase+rerank) miss for: %s — returning fallback", body.question[:80])
+        conv = Conversation(
+            client_id=client_id,
+            session_id=session_id,
+            user_question=body.question,
+            bot_answer=settings.fallback_answer,
+            confidence=0.0,
+            matched_by="fallback",
+        )
+        db.add(conv)
+        await db.commit()
+        await db.refresh(conv)
+        return ChatResponse(
+            answer=settings.fallback_answer,
+            confidence=0.0,
+            conversation_id=conv.id,
+            session_id=session_id,
+            sources=[],
         )
 
     best = results[0]
@@ -103,12 +145,12 @@ async def chat(
 
     # Persist conversation turn
     conv = Conversation(
-        client_id=client.id,
+        client_id=client_id,
         session_id=session_id,
         user_question=body.question,
         bot_answer=best["answer"],
         confidence=best["similarity"],
-        matched_by="v3_gemini_qa",
+        matched_by=matched_by,
         source_topic=best["source_topic"],
         source_url=best["source_url"],
         matched_qa_id=best["qa_id"],

@@ -534,7 +534,10 @@
   <div id="editor-main">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
       <h3 style="color:var(--text-primary);">Q&A Editor</h3>
-      <button onclick="openSmartAddModal()" style="font-size:13px;padding:6px 14px;">+ New Q&A</button>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="editor-archived-btn" onclick="toggleArchivedView()" style="font-size:13px;padding:6px 14px;background:var(--bg-stat);border:1px solid var(--border);color:var(--text-secondary);border-radius:6px;cursor:pointer;">Archived</button>
+        <button onclick="openSmartAddModal()" style="font-size:13px;padding:6px 14px;">+ New Q&A</button>
+      </div>
     </div>
     <div id="editor-save-status" class="hidden save-indicator" style="margin-bottom:12px;"></div>
     <div id="editor-search-bar" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;">
@@ -715,8 +718,12 @@ async function dashboardLogin() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: pw })
     });
+    if (!res.ok) {
+      let errMsg = 'Login failed';
+      try { const errData = await res.json(); errMsg = errData.detail || errMsg; } catch (_) { errMsg = `Server error (${res.status})`; }
+      throw new Error(errMsg);
+    }
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Login failed');
 
     // Store everything
     localStorage.setItem('client_key', data.client_api_key);
@@ -864,8 +871,12 @@ async function sendMessage() {
       headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ question, session_id: getSessionId(), include_sources: true })
     });
+    if (!res.ok) {
+      let errMsg = 'Request failed';
+      try { const errData = await res.json(); errMsg = errData.detail || errMsg; } catch (_) { errMsg = `Server error (${res.status})`; }
+      throw new Error(errMsg);
+    }
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Request failed');
 
     const pct = (data.confidence * 100).toFixed(1);
     const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.50 ? 'medium' : 'low';
@@ -1356,6 +1367,7 @@ function renderSearchResults(data) {
   html += '<span id="search-selected-count" style="font-size:12px;color:#888;"></span>';
   html += '<div style="margin-left:auto;display:flex;gap:6px;">';
   html += '<button id="search-bulk-archive-btn" onclick="searchBulkArchive()" style="display:none;padding:4px 12px;font-size:12px;background:#c62828;color:#fff;border:none;border-radius:6px;cursor:pointer;">Archive Selected</button>';
+  html += '<button onclick="searchArchiveAll()" style="padding:4px 14px;font-size:12px;background:#b71c1c;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Archive All ' + data.total_matches + ' Matches</button>';
   html += '</div></div>';
 
   html += '<div style="padding:0 0 8px 0;">';
@@ -1365,7 +1377,8 @@ function renderSearchResults(data) {
     html += '<div class="search-result-group" style="margin-bottom:16px;">';
     html += '<div class="group-header" style="display:flex;justify-content:space-between;align-items:center;">';
     html += '<span style="display:flex;align-items:center;gap:8px;"><input type="checkbox" class="search-group-cb" data-topic-id="' + group.topic_id + '" onchange="searchToggleGroup(this)" onclick="event.stopPropagation()"> <span onclick="this.closest(\'.group-header\').nextElementSibling.style.display=this.closest(\'.group-header\').nextElementSibling.style.display===\'none\'?\'block\':\'none\'" style="cursor:pointer;">' + escHtml(group.topic_name) + '</span> <span style="font-size:11px;color:' + color + ';font-weight:600;">' + pct + '% match</span></span>';
-    html += '<span style="font-size:12px;color:#888;font-weight:400;">' + group.matches.length + ' QA pair' + (group.matches.length !== 1 ? 's' : '') + '</span>';
+    html += '<span style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#888;font-weight:400;">' + group.matches.length + ' QA pair' + (group.matches.length !== 1 ? 's' : '') + '</span>';
+    html += '<button onclick="event.stopPropagation();searchArchiveGroup(\'' + group.topic_id + '\',\'' + escAttr(group.topic_name) + '\',' + group.matches.length + ')" title="Archive ' + group.matches.length + ' matches in this topic" style="padding:2px 6px;background:rgba(198,40,40,0.1);border:1px solid rgba(198,40,40,0.25);border-radius:4px;cursor:pointer;display:flex;align-items:center;line-height:1;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></span>';
     html += '</div>';
     html += '<div>';
     for (const m of group.matches) {
@@ -1436,33 +1449,79 @@ function searchUpdateSelection() {
 }
 
 async function searchBulkArchive() {
-  // Collect selected topic IDs (from group checkboxes)
-  const topicIds = Array.from(document.querySelectorAll('.search-group-cb:checked')).map(cb => cb.dataset.topicId);
-  // Collect selected QA pair IDs (only those whose topic is NOT fully selected)
-  const qaIds = Array.from(document.querySelectorAll('.search-qa-cb:checked'))
-    .filter(cb => !topicIds.includes(cb.dataset.topicId))
-    .map(cb => cb.dataset.qaId);
+  // Collect ALL checked QA pair IDs (including those under checked topic groups)
+  const qaIds = Array.from(document.querySelectorAll('.search-qa-cb:checked')).map(cb => cb.dataset.qaId);
 
-  if (topicIds.length === 0 && qaIds.length === 0) return;
+  if (qaIds.length === 0) return;
 
-  let msg = 'Are you sure you want to archive';
-  const parts = [];
-  if (topicIds.length > 0) parts.push(topicIds.length + ' topic' + (topicIds.length !== 1 ? 's' : '') + ' (all their QA pairs will be hidden from chat)');
-  if (qaIds.length > 0) parts.push(qaIds.length + ' individual QA pair' + (qaIds.length !== 1 ? 's' : ''));
-  msg += ' ' + parts.join(' and ') + '?';
+  let msg = 'Are you sure you want to archive ' + qaIds.length + ' QA pair' + (qaIds.length !== 1 ? 's' : '') + '?';
   if (!confirm(msg)) return;
 
   try {
     const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
       method: 'POST',
       headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic_ids: topicIds, qa_pair_ids: qaIds })
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: qaIds })
     });
     if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
     if (!res.ok) throw new Error('Archive failed');
     const data = await res.json();
     toast(data.message, 'success');
     // Re-run the search to refresh results
+    const q = document.getElementById('editor-search-input').value.trim();
+    if (q.length >= 2) editorSearch(q);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function searchArchiveAll() {
+  // Collect ALL QA pair IDs from search results (no checkbox needed)
+  const allQaCbs = document.querySelectorAll('.search-qa-cb');
+  const qaIds = Array.from(allQaCbs).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+
+  // Build grouped summary for confirmation
+  const groups = document.querySelectorAll('.search-result-group');
+  let summary = '';
+  groups.forEach(g => {
+    const name = g.querySelector('.group-header span span[onclick]');
+    const count = g.querySelectorAll('.search-qa-cb').length;
+    if (name) summary += '\n  - ' + name.textContent + ': ' + count + ' QA pair' + (count !== 1 ? 's' : '');
+  });
+
+  if (!confirm('Archive ALL ' + qaIds.length + ' matches for "' + editorSearchQuery + '"?\n' + summary + '\n\nThey will be hidden from chat but can be restored later.')) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: qaIds })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Archive failed');
+    const data = await res.json();
+    toast(data.message, 'success');
+    const q = document.getElementById('editor-search-input').value.trim();
+    if (q.length >= 2) editorSearch(q);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function searchArchiveGroup(topicId, topicName, matchCount) {
+  // Collect QA pair IDs only from this topic group
+  const qaIds = Array.from(document.querySelectorAll('.search-qa-cb[data-topic-id="' + topicId + '"]')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+
+  if (!confirm('Archive ' + qaIds.length + ' matching QA pair' + (qaIds.length !== 1 ? 's' : '') + ' from "' + topicName + '"?\n\nOther topics are not affected.')) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: qaIds })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Archive failed');
+    const data = await res.json();
+    toast(data.message, 'success');
     const q = document.getElementById('editor-search-input').value.trim();
     if (q.length >= 2) editorSearch(q);
   } catch (e) { toast(e.message, 'error'); }
@@ -1483,6 +1542,220 @@ function editorClearSearch() {
       renderEditorDetail();
     }
   }
+}
+
+// ===== GOV-17: ARCHIVED ITEMS VIEW =====
+
+let archivedViewActive = false;
+
+async function showTopicArchived(topicId, topicName) {
+  archivedViewActive = true;
+  const btn = document.getElementById('editor-archived-btn');
+  btn.style.background = '#c62828';
+  btn.style.color = '#fff';
+  btn.style.borderColor = '#c62828';
+  btn.textContent = 'Back to Editor';
+  document.getElementById('editor-search-bar').style.display = 'none';
+  document.querySelector('.editor-layout').style.gridTemplateColumns = '1fr';
+  await loadArchivedItems(topicName);
+}
+
+async function toggleArchivedView() {
+  if (archivedViewActive) {
+    exitArchivedView();
+    return;
+  }
+  archivedViewActive = true;
+  const btn = document.getElementById('editor-archived-btn');
+  btn.style.background = '#c62828';
+  btn.style.color = '#fff';
+  btn.style.borderColor = '#c62828';
+  btn.textContent = 'Back to Editor';
+
+  // Hide search bar and expand detail panel to full width
+  document.getElementById('editor-search-bar').style.display = 'none';
+  document.querySelector('.editor-layout').style.gridTemplateColumns = '1fr';
+
+  // Load archived items
+  await loadArchivedItems('');
+}
+
+async function exitArchivedView() {
+  archivedViewActive = false;
+  const btn = document.getElementById('editor-archived-btn');
+  btn.style.background = 'var(--bg-stat)';
+  btn.style.color = 'var(--text-secondary)';
+  btn.style.borderColor = 'var(--border)';
+  btn.textContent = 'Archived';
+
+  document.getElementById('editor-search-bar').style.display = '';
+  document.getElementById('editor-topics').style.display = '';
+  document.querySelector('.editor-layout').style.gridTemplateColumns = '280px 1fr';
+
+  // Invalidate cache and reload — archived items may have been restored
+  if (editorCurrentTopic) {
+    delete editorTopicCache[editorCurrentTopic.id];
+    await editorLoadTopic(editorCurrentTopic.id);
+  }
+  await editorLoadTopics();
+}
+
+async function loadArchivedItems(query) {
+  const topicsEl = document.getElementById('editor-topics');
+  const detailEl = document.getElementById('editor-detail');
+  topicsEl.style.display = 'none';
+
+  try {
+    const url = BASE + '/api/v1/admin/clients/' + editorClientId + '/archived' + (query ? '?q=' + encodeURIComponent(query) : '');
+    const res = await fetch(url, { headers: editorAuthHeaders() });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Failed to load archived items');
+    const data = await res.json();
+    renderArchivedItems(data, query);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderArchivedItems(data, query) {
+  const detailEl = document.getElementById('editor-detail');
+
+  // Search bar for archived items
+  let html = '<div style="margin-bottom:12px;">';
+  html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">';
+  html += '<input id="archived-search-input" type="text" placeholder="Search archived items..." value="' + escAttr(query || '') + '" style="flex:1;padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;" onkeyup="if(event.key===\'Enter\')loadArchivedItems(this.value)">';
+  html += '<button onclick="loadArchivedItems(document.getElementById(\'archived-search-input\').value)" style="padding:6px 14px;font-size:13px;">Search</button>';
+  html += '</div>';
+
+  if (data.total === 0) {
+    html += '<div style="text-align:center;padding:40px 0;">';
+    html += '<div style="font-size:48px;margin-bottom:12px;opacity:0.3;">&#128465;</div>';
+    html += '<div style="color:var(--text-secondary);font-size:15px;">' + (query ? 'No archived items matching "' + escHtml(query) + '"' : 'No archived items') + '</div>';
+    html += '<div style="color:var(--text-secondary);font-size:12px;margin-top:4px;">Items you archive from search results will appear here</div>';
+    html += '</div>';
+    detailEl.innerHTML = html + '</div>';
+    return;
+  }
+
+  // Bulk toolbar
+  html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg-stat);border-radius:8px;margin-bottom:12px;">';
+  html += '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="checkbox" id="archived-select-all" onchange="archivedToggleSelectAll(this.checked)"> Select All</label>';
+  html += '<span id="archived-selected-count" style="font-size:12px;color:#888;"></span>';
+  html += '<span style="font-size:12px;color:var(--text-secondary);">' + data.total + ' archived item' + (data.total !== 1 ? 's' : '') + '</span>';
+  html += '<div style="margin-left:auto;display:flex;gap:6px;">';
+  html += '<button id="archived-restore-btn" onclick="archivedBulkRestore()" style="display:none;padding:4px 14px;font-size:12px;background:#2e7d32;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Restore Selected</button>';
+  html += '<button id="archived-restore-all-btn" onclick="archivedRestoreAll()" style="padding:4px 14px;font-size:12px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Restore All ' + data.total + '</button>';
+  html += '</div></div>';
+
+  // Group by topic
+  const groups = {};
+  for (const item of data.items) {
+    if (!groups[item.topic_id]) groups[item.topic_id] = { topic_name: item.topic_name, items: [] };
+    groups[item.topic_id].items.push(item);
+  }
+
+  for (const [topicId, group] of Object.entries(groups)) {
+    html += '<div style="margin-bottom:16px;">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">';
+    html += '<span style="display:flex;align-items:center;gap:8px;">';
+    html += '<input type="checkbox" class="archived-group-cb" data-topic-id="' + topicId + '" onchange="archivedToggleGroup(this)">';
+    html += '<span style="font-weight:600;color:var(--text-primary);font-size:14px;">' + escHtml(group.topic_name) + '</span>';
+    html += '</span>';
+    html += '<span style="display:flex;align-items:center;gap:8px;">';
+    html += '<span style="font-size:12px;color:#888;">' + group.items.length + ' QA pair' + (group.items.length !== 1 ? 's' : '') + '</span>';
+    html += '<button onclick="archivedRestoreGroup(\'' + topicId + '\',\'' + escAttr(group.topic_name) + '\')" style="padding:2px 8px;font-size:11px;background:#2e7d32;color:#fff;border:none;border-radius:4px;cursor:pointer;">Restore</button>';
+    html += '</span></div>';
+
+    for (const item of group.items) {
+      html += '<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0 6px 24px;border-bottom:1px solid var(--border);">';
+      html += '<input type="checkbox" class="archived-qa-cb" data-qa-id="' + item.id + '" data-topic-id="' + topicId + '" onchange="archivedUpdateSelection()" style="margin-top:3px;flex-shrink:0;">';
+      html += '<div style="flex:1;min-width:0;">';
+      html += '<div style="font-weight:600;font-size:13px;color:var(--text-primary);">' + escHtml(item.question) + '</div>';
+      html += '<div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">' + escHtml(item.answer.substring(0, 120)) + (item.answer.length > 120 ? '...' : '') + '</div>';
+      html += '</div>';
+      html += '<button onclick="archivedRestoreSingle(\'' + item.id + '\')" style="padding:2px 8px;font-size:11px;background:#2e7d32;color:#fff;border:none;border-radius:4px;cursor:pointer;flex-shrink:0;white-space:nowrap;">Restore</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+
+  html += '</div>';
+  detailEl.innerHTML = html;
+  detailEl.scrollTop = 0;
+}
+
+function archivedToggleSelectAll(checked) {
+  document.querySelectorAll('.archived-qa-cb').forEach(cb => cb.checked = checked);
+  document.querySelectorAll('.archived-group-cb').forEach(cb => cb.checked = checked);
+  archivedUpdateSelection();
+}
+
+function archivedToggleGroup(groupCb) {
+  const topicId = groupCb.dataset.topicId;
+  document.querySelectorAll('.archived-qa-cb[data-topic-id="' + topicId + '"]').forEach(cb => cb.checked = groupCb.checked);
+  archivedUpdateSelection();
+}
+
+function archivedUpdateSelection() {
+  const all = document.querySelectorAll('.archived-qa-cb');
+  const checked = document.querySelectorAll('.archived-qa-cb:checked');
+  const count = checked.length;
+
+  const countEl = document.getElementById('archived-selected-count');
+  countEl.textContent = count > 0 ? count + ' selected' : '';
+  document.getElementById('archived-restore-btn').style.display = count > 0 ? '' : 'none';
+
+  const selectAllCb = document.getElementById('archived-select-all');
+  selectAllCb.checked = all.length > 0 && count === all.length;
+  selectAllCb.indeterminate = count > 0 && count < all.length;
+
+  document.querySelectorAll('.archived-group-cb').forEach(gcb => {
+    const tid = gcb.dataset.topicId;
+    const groupAll = document.querySelectorAll('.archived-qa-cb[data-topic-id="' + tid + '"]');
+    const groupChecked = document.querySelectorAll('.archived-qa-cb[data-topic-id="' + tid + '"]:checked');
+    gcb.checked = groupAll.length > 0 && groupChecked.length === groupAll.length;
+    gcb.indeterminate = groupChecked.length > 0 && groupChecked.length < groupAll.length;
+  });
+}
+
+async function archivedCallRestore(qaIds) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-restore', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ qa_pair_ids: qaIds })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Restore failed');
+    const data = await res.json();
+    toast(data.message, 'success');
+    // Reload archived view
+    const q = document.getElementById('archived-search-input')?.value || '';
+    await loadArchivedItems(q);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function archivedBulkRestore() {
+  const qaIds = Array.from(document.querySelectorAll('.archived-qa-cb:checked')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+  if (!confirm('Restore ' + qaIds.length + ' QA pair' + (qaIds.length !== 1 ? 's' : '') + '? They will become visible in chat again.')) return;
+  await archivedCallRestore(qaIds);
+}
+
+async function archivedRestoreAll() {
+  const qaIds = Array.from(document.querySelectorAll('.archived-qa-cb')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+  if (!confirm('Restore ALL ' + qaIds.length + ' archived QA pairs? They will become visible in chat again.')) return;
+  await archivedCallRestore(qaIds);
+}
+
+async function archivedRestoreGroup(topicId, topicName) {
+  const qaIds = Array.from(document.querySelectorAll('.archived-qa-cb[data-topic-id="' + topicId + '"]')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+  if (!confirm('Restore ' + qaIds.length + ' QA pair' + (qaIds.length !== 1 ? 's' : '') + ' from "' + topicName + '"?')) return;
+  await archivedCallRestore(qaIds);
+}
+
+async function archivedRestoreSingle(qaId) {
+  await archivedCallRestore([qaId]);
 }
 
 async function editorJumpToResult(topicId, qaId) {
@@ -1588,9 +1861,10 @@ function renderEditorTopics() {
     const unsortedCls = isUnsorted ? ' unsorted' : '';
     // Hide unsorted if empty
     if (isUnsorted && t.qa_count === 0) return '';
+    const archivedBadge = t.archived_count > 0 ? `<span style="font-size:10px;color:#ef5350;margin-left:4px;" title="${t.archived_count} archived">🗑${t.archived_count}</span>` : '';
     return `<div class="topic-item${unsortedCls} ${editorCurrentTopic && editorCurrentTopic.id === t.id ? 'active' : ''}" onclick="editorLoadTopic('${t.id}')">
       <span class="name">${escHtml(displayName)}${statusDot}</span>
-      <span class="count">${t.qa_count}</span>
+      <span class="count">${t.qa_count}${archivedBadge}</span>
     </div>`;
   }).join('');
 }
@@ -1626,6 +1900,7 @@ function renderEditorDetail() {
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
           ${urlHtml ? `<span style="font-size:12px;">${urlHtml}</span>` : ''}
           <span style="font-size:13px;color:#888;white-space:nowrap;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
+          ${t.archived_count > 0 ? `<span onclick="showTopicArchived('${t.id}','${escAttr(displayTopicName)}')" style="font-size:12px;color:#ef5350;cursor:pointer;padding:2px 8px;background:rgba(239,83,80,0.1);border-radius:4px;white-space:nowrap;" title="View archived QA pairs from this topic">🗑 ${t.archived_count} archived</span>` : ''}
           ${statusSelectHtml}
           ${freshnessLabel(t.reviewed_at)}
         </div>
@@ -1633,6 +1908,7 @@ function renderEditorDetail() {
       <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;">
         <button class="btn-secondary" onclick="markTopicReviewed('${t.id}')" style="font-size:11px;padding:4px 10px;" title="Mark as reviewed">Mark Reviewed</button>
         ${!editorShowTree ? `<button onclick="editorStartNewQA()" style="font-size:13px;padding:6px 14px;background:#1565c0;">+ Add Q&A</button>` : ''}
+        ${!editorShowTree ? `<button onclick="editorArchiveSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;background:#c62828;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Archive (${selectedCount})</button>` : ''}
         ${!editorShowTree ? `<button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>` : ''}
         <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Navigator' : 'Show Navigator'}</button>
         <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
@@ -1667,6 +1943,19 @@ function renderEditorDetail() {
   // Unsorted topic banner
   if (t.topic_name === '__unsorted__') {
     html += '<div style="padding:12px;background:#fffde7;border:1px solid #ffe082;border-radius:8px;margin-bottom:12px;font-size:13px;color:#f57f17;">These Q&A pairs haven\'t been assigned to a topic yet. Edit or move them to the right topic.</div>';
+  }
+
+  // Empty topic with archived items — show clear explanation + restore action
+  if (t.qa_pairs.length === 0 && t.archived_count > 0) {
+    const dn = isUnsorted ? 'Unsorted Inbox' : displayTopicName;
+    html += `<div style="text-align:center;padding:48px 24px;">
+      <div style="font-size:48px;margin-bottom:12px;opacity:0.3;">&#128465;</div>
+      <div style="font-size:15px;color:var(--text-primary);font-weight:600;margin-bottom:6px;">All Q&A pairs in this topic have been archived</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">${t.archived_count} archived item${t.archived_count !== 1 ? 's' : ''} from "${escHtml(dn)}"</div>
+      <button onclick="showTopicArchived('${t.id}','${escAttr(dn)}')" style="padding:8px 20px;font-size:13px;background:#1565c0;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">View & Restore Archived Items</button>
+    </div>`;
+  } else if (t.qa_pairs.length === 0) {
+    html += '<div style="text-align:center;padding:48px 24px;color:var(--text-secondary);font-size:14px;">No Q&A pairs in this topic yet. Click "+ Add Q&A" to create one.</div>';
   }
 
   html += t.qa_pairs.map(qa => {
@@ -1793,6 +2082,30 @@ async function editorDeleteSelected() {
     delete editorTopicCache[currentId];
     await editorLoadTopic(currentId);
     await editorLoadTopics();  // refresh sidebar counts
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function editorArchiveSelected() {
+  const ids = Array.from(editorSelectedQA);
+  if (ids.length === 0) return;
+  if (!confirm('Archive ' + ids.length + ' Q&A pair' + (ids.length !== 1 ? 's' : '') + '? They will be hidden from chat but can be restored later.')) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: ids })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Archive failed');
+
+    editorSelectedQA.clear();
+    toast(data.message, 'success');
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+    await editorLoadTopics();
   } catch (e) { toast(e.message, 'error'); }
 }
 

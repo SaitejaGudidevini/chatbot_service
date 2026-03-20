@@ -14,8 +14,11 @@ class Settings(BaseSettings):
     embedding_max_chars: int = 2000
 
     # Chat defaults
-    default_similarity_threshold: float = 0.3
+    default_similarity_threshold: float = 0.55
     default_top_k: int = 1
+
+    # Fallback answer when no QA pair meets the confidence threshold
+    fallback_answer: str = "As a chatbot, I'm made to answer the questions available in my database. I don't have enough information to answer that question confidently. Could you try rephrasing or asking something more specific?"
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "extra": "ignore"}
 

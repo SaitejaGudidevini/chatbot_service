@@ -117,6 +117,7 @@ class TopicListItem(BaseModel):
     semantic_path: str | None
     original_url: str | None
     qa_count: int
+    archived_count: int = 0
     status: str = "published"
     reviewed_at: datetime | None = None
 
@@ -144,6 +145,7 @@ class TopicDetail(BaseModel):
     original_url: str | None
     status: str = "published"
     reviewed_at: datetime | None = None
+    archived_count: int = 0
     qa_pairs: list[QAPairItem]
 
     model_config = {"from_attributes": True}
@@ -367,3 +369,29 @@ class SemanticSearchResponse(BaseModel):
     total_matches: int
     highlight_terms: list[str] = []
     results: list[SemanticTopicGroup]
+
+
+# ── GOV-17: Archived Items ─────────────────────────────────────
+
+class ArchivedQAPairItem(BaseModel):
+    id: uuid.UUID
+    question: str
+    answer: str
+    topic_id: uuid.UUID
+    topic_name: str
+
+    model_config = {"from_attributes": True}
+
+
+class ArchivedItemsResponse(BaseModel):
+    total: int
+    items: list[ArchivedQAPairItem]
+
+
+class BulkRestoreRequest(BaseModel):
+    qa_pair_ids: list[uuid.UUID] = Field(..., min_length=1)
+
+
+class BulkRestoreResponse(BaseModel):
+    message: str
+    restored_count: int
