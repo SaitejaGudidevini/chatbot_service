@@ -28,8 +28,12 @@ from schemas import (
     QAEditRequest,
     QAEditResponse,
     QAPairItem,
+    ArchivedItemsResponse,
+    ArchivedQAPairItem,
     BulkArchiveRequest,
     BulkArchiveResponse,
+    BulkRestoreRequest,
+    BulkRestoreResponse,
     QABulkReviewRequest,
     QABulkReviewResponse,
     QAReviewRequest,
@@ -507,6 +511,8 @@ async def list_topics(client_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
     if client is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Client not found")
 
+    active_qa = func.count(QAPair.id).filter(QAPair.is_active.is_(True)).label("qa_count")
+    archived_qa = func.count(QAPair.id).filter(QAPair.is_active.is_(False)).label("archived_count")
     stmt = (
         select(
             Topic.id,
@@ -516,12 +522,10 @@ async def list_topics(client_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
             Topic.original_url,
             Topic.status,
             Topic.reviewed_at,
-            func.count(QAPair.id).label("qa_count"),
+            active_qa,
+            archived_qa,
         )
-        .outerjoin(
-            QAPair,
-            and_(QAPair.topic_id == Topic.id, QAPair.is_active.is_(True)),
-        )
+        .outerjoin(QAPair, QAPair.topic_id == Topic.id)
         .where(and_(Topic.client_id == client_id, Topic.is_active.is_(True)))
         .group_by(Topic.id)
         .order_by(Topic.topic_index)
@@ -551,6 +555,12 @@ async def get_topic_detail(
     qa_result = await db.execute(qa_stmt)
     qa_pairs = [QAPairItem.model_validate(row) for row in qa_result.scalars().all()]
 
+    archived_result = await db.execute(
+        select(func.count(QAPair.id))
+        .where(and_(QAPair.topic_id == topic_id, QAPair.is_active.is_(False)))
+    )
+    archived_count = archived_result.scalar() or 0
+
     return TopicDetail(
         id=topic.id,
         topic_index=topic.topic_index,
@@ -559,6 +569,7 @@ async def get_topic_detail(
         original_url=topic.original_url,
         status=topic.status,
         reviewed_at=topic.reviewed_at,
+        archived_count=archived_count,
         qa_pairs=qa_pairs,
     )
 
@@ -1009,7 +1020,6 @@ async def bulk_archive(
                 and_(
                     Topic.id.in_(body.topic_ids),
                     Topic.client_id == client_id,
-                    Topic.is_active.is_(True),
                     Topic.status != "archived",
                 )
             )
@@ -1052,6 +1062,84 @@ async def bulk_archive(
 
     logger.info("Bulk archived %d topics, %d QA pairs for client %s", topics_archived, qa_archived, client_id)
     return BulkArchiveResponse(message=msg, topics_archived=topics_archived, qa_pairs_archived=qa_archived)
+
+
+# ── GOV-17: Archived Items View & Restore ────────────────────
+
+
+@router.get("/clients/{client_id}/archived", response_model=ArchivedItemsResponse)
+async def get_archived_items(
+    client_id: uuid.UUID,
+    q: str = Query("", max_length=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """List all archived (soft-deleted) QA pairs, grouped with their topic name."""
+    stmt = (
+        select(
+            QAPair.id,
+            QAPair.question,
+            QAPair.answer,
+            QAPair.topic_id,
+            Topic.topic_name,
+        )
+        .join(Topic, QAPair.topic_id == Topic.id)
+        .where(
+            and_(
+                QAPair.client_id == client_id,
+                QAPair.is_active.is_(False),
+            )
+        )
+        .order_by(Topic.topic_name, QAPair.qa_index)
+    )
+
+    if q.strip():
+        like = f"%{q.strip()}%"
+        stmt = stmt.where(
+            or_(QAPair.question.ilike(like), QAPair.answer.ilike(like))
+        )
+
+    result = await db.execute(stmt)
+    items = [ArchivedQAPairItem.model_validate(row._mapping) for row in result.all()]
+    return ArchivedItemsResponse(total=len(items), items=items)
+
+
+@router.post("/clients/{client_id}/bulk-restore", response_model=BulkRestoreResponse)
+async def bulk_restore(
+    client_id: uuid.UUID,
+    body: BulkRestoreRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Restore archived QA pairs by setting is_active=True."""
+    result = await db.execute(
+        update(QAPair)
+        .where(
+            and_(
+                QAPair.client_id == client_id,
+                QAPair.id.in_(body.qa_pair_ids),
+                QAPair.is_active.is_(False),
+            )
+        )
+        .values(is_active=True)
+    )
+    restored = result.rowcount
+
+    if restored > 0:
+        await db.execute(
+            AuditLog.__table__.insert().values(
+                client_id=client_id,
+                action="bulk_restore",
+                entity_type="qa_pair",
+                entity_id=str(body.qa_pair_ids[0])[:36],
+                details=f"Restored {restored} QA pairs",
+            )
+        )
+
+    await db.commit()
+    logger.info("Restored %d QA pairs for client %s", restored, client_id)
+    return BulkRestoreResponse(
+        message=f"{restored} QA pair{'s' if restored != 1 else ''} restored",
+        restored_count=restored,
+    )
 
 
 # ── GOV-5: Audit Log ────────────────────────────────────────

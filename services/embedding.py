@@ -144,19 +144,52 @@ async def embed_documents_batch(texts: list[str]) -> list[list[float]]:
     return embeddings
 
 
-async def embed_query(text: str) -> list[float]:
-    """Embed a user query using Gemini (retrieval_query task)."""
+async def embed_query(text: str, db=None) -> list[float]:
+    """Embed a user query using Gemini (retrieval_query task).
+
+    Cache layers:
+    1. In-memory LRU (fast, lost on restart)
+    2. PostgreSQL embedding_cache table (persistent, shared across workers)
+    3. Gemini API (slow, ~500ms)
+    """
     global _query_hits, _query_misses
 
+    # Layer 1: In-memory cache
     cached = _cache_get(_query_cache, _query_cache_lock, text)
     if cached is not None:
         _query_hits += 1
-        logger.debug("embed_query cache HIT (size=%d)", len(_query_cache))
+        logger.debug("embed_query cache HIT memory (size=%d)", len(_query_cache))
         return cached
+
+    # Layer 2: PostgreSQL cache
+    cache_key = hashlib.md5(text.encode("utf-8")).hexdigest()
+    if db is not None:
+        try:
+            from sqlalchemy import text as sql_text
+            row = (await db.execute(
+                sql_text("SELECT embedding FROM embedding_cache WHERE question_hash = :h"),
+                {"h": cache_key},
+            )).fetchone()
+            if row and row[0]:
+                raw = row[0]
+                if isinstance(raw, list):
+                    embedding = raw
+                elif isinstance(raw, str):
+                    import json as _json
+                    embedding = _json.loads(raw)
+                else:
+                    embedding = list(raw)
+                _query_hits += 1
+                _cache_put(_query_cache, _query_cache_lock, text, embedding)
+                logger.debug("embed_query cache HIT postgres")
+                return embedding
+        except Exception:
+            await db.rollback()  # Reset transaction state
 
     _query_misses += 1
     logger.debug("embed_query cache MISS (size=%d)", len(_query_cache))
 
+    # Layer 3: Gemini API
     _configure_genai()
     result = await asyncio.to_thread(
         genai.embed_content,
@@ -166,5 +199,22 @@ async def embed_query(text: str) -> list[float]:
     )
     embedding = result["embedding"]
 
+    # Store in both caches
     _cache_put(_query_cache, _query_cache_lock, text, embedding)
+
+    if db is not None:
+        try:
+            import json as _json
+            from sqlalchemy import text as sql_text
+            await db.execute(
+                sql_text("""
+                    INSERT INTO embedding_cache (question_hash, question_text, embedding)
+                    VALUES (:h, :t, :e::jsonb)
+                    ON CONFLICT (question_hash) DO NOTHING
+                """),
+                {"h": cache_key, "t": text[:500], "e": _json.dumps(embedding)},
+            )
+        except Exception:
+            await db.rollback()  # Reset transaction state
+
     return embedding

@@ -19,26 +19,30 @@ async def search(
     threshold: float = 0.3,
 ) -> list[dict]:
     """Embed user question and find the closest QA pair via pgvector cosine distance."""
-    query_embedding = await embed_query(question)
+    query_embedding = await embed_query(question, db=db)
 
     sql = text("""
-        SELECT
-            q.id,
-            q.topic_id,
-            q.question,
-            q.answer,
-            t.topic_name AS source_topic,
-            t.original_url AS source_url,
-            1 - (q.embedding <=> :query_vec) AS similarity
-        FROM qa_pairs q
-        JOIN topics t ON q.topic_id = t.id
-        WHERE q.client_id = :client_id
-          AND q.is_active = TRUE
-          AND q.embedding IS NOT NULL
+        WITH candidates AS (
+            SELECT q.id, q.topic_id, q.question, q.answer,
+                   1 - (q.embedding <=> :query_vec) AS similarity
+            FROM qa_pairs q
+            WHERE q.client_id = :client_id
+              AND q.is_active = TRUE
+              AND q.embedding IS NOT NULL
+              AND q.review_status = 'approved'
+            ORDER BY q.embedding <=> :query_vec
+            LIMIT 100
+        )
+        SELECT c.id, c.topic_id, c.question, c.answer,
+               t.topic_name AS source_topic,
+               t.original_url AS source_url,
+               c.similarity
+        FROM candidates c
+        JOIN topics t ON c.topic_id = t.id
+        WHERE t.is_active = TRUE
           AND t.status = 'published'
-          AND q.review_status = 'approved'
-          AND 1 - (q.embedding <=> :query_vec) >= :threshold
-        ORDER BY q.embedding <=> :query_vec
+          AND c.similarity >= :threshold
+        ORDER BY c.similarity DESC
         LIMIT :top_k
     """)
 
