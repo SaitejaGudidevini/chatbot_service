@@ -1,0 +1,3715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Starship Chatbot Service</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script type="text/javascript" src="https://www.bugherd.com/sidebarv2.js?apikey=fuqj236qcngkziacw3sdzg" async="true"></script>
+<style>
+  /* ── Theme Variables ─────────────────────────────────── */
+  :root {
+    --bg-primary: #f5f5f5;
+    --bg-card: #fff;
+    --bg-chat: #fafafa;
+    --bg-input: #fff;
+    --bg-hover: #f8f7ff;
+    --bg-stat: #f8f7ff;
+    --bg-code: #f8fafc;
+    --text-primary: #333;
+    --text-secondary: #555;
+    --text-muted: #888;
+    --text-faint: #999;
+    --border-color: #eee;
+    --border-light: #ddd;
+    --border-card: rgba(0,0,0,.06);
+    --accent: #6c63ff;
+    --accent-hover: #5a52d5;
+    --tab-bg: #1a1a2e;
+    --tab-text: #aaa;
+    --tab-active: #fff;
+    --msg-bot-bg: #fff;
+    --msg-bot-border: #eee;
+    --miller-bg: #fff;
+    --miller-header: #f8fafc;
+    --miller-border: #e2e8f0;
+    --miller-hover: #f1f5f9;
+    --miller-selected: #ede9fe;
+    --shadow-card: 0 2px 8px rgba(0,0,0,.06);
+    --shadow-login: 0 4px 24px rgba(0,0,0,.1);
+  }
+
+  [data-theme="dark"] {
+    --bg-primary: #121212;
+    --bg-card: #1e1e1e;
+    --bg-chat: #181818;
+    --bg-input: #2a2a2a;
+    --bg-hover: #2a2a3e;
+    --bg-stat: #252538;
+    --bg-code: #1a1a2e;
+    --text-primary: #e0e0e0;
+    --text-secondary: #b0b0b0;
+    --text-muted: #888;
+    --text-faint: #666;
+    --border-color: #333;
+    --border-light: #444;
+    --border-card: rgba(255,255,255,.06);
+    --accent: #7c73ff;
+    --accent-hover: #6c63ff;
+    --tab-bg: #0d0d1a;
+    --tab-text: #777;
+    --tab-active: #e0e0e0;
+    --msg-bot-bg: #1e1e1e;
+    --msg-bot-border: #333;
+    --miller-bg: #1e1e1e;
+    --miller-header: #161625;
+    --miller-border: #333;
+    --miller-hover: #252538;
+    --miller-selected: #2a2a4e;
+    --shadow-card: 0 2px 8px rgba(0,0,0,.3);
+    --shadow-login: 0 4px 24px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-primary); color: var(--text-primary); transition: background .3s, color .3s; }
+
+  /* Login screen */
+  .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .login-card { background: var(--bg-card); border-radius: 16px; padding: 40px 32px; box-shadow: var(--shadow-login); width: 100%; max-width: 380px; text-align: center; }
+  .login-card h2 { color: var(--text-primary); margin-bottom: 6px; }
+  .login-card .subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+
+  /* Tabs */
+  .tabs { display: flex; background: var(--tab-bg); align-items: center; position: sticky; top: 0; z-index: 50; }
+  .tab { padding: 14px 28px; color: var(--tab-text); cursor: pointer; border-bottom: 3px solid transparent; transition: all .2s; }
+  .tab:hover { color: var(--tab-active); }
+  .tab.active { color: var(--tab-active); border-bottom-color: var(--accent); }
+  .tab-spacer { flex: 1; }
+  .tab-logout { padding: 8px 16px; color: var(--tab-text); cursor: pointer; font-size: 13px; margin-right: 12px; transition: color .2s; }
+  .tab-logout:hover { color: #ff6b6b; }
+  .tab-content { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  /* Theme toggle */
+  .theme-toggle { padding: 6px 12px; cursor: pointer; font-size: 16px; color: var(--tab-text); transition: color .2s; margin-right: 4px; user-select: none; border: none; background: none; border-radius: 6px; }
+  .theme-toggle:hover { color: var(--tab-active); background: rgba(255,255,255,.1); }
+  #tab-editor.active { max-width: 100%; padding: 24px 16px; }
+  #tab-tree.active { max-width: 100%; padding: 24px 16px; }
+
+  /* Cards */
+  .card { background: var(--bg-card); border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+  .card h3 { margin-bottom: 16px; color: var(--text-primary); }
+
+  /* Forms */
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-secondary); }
+  input[type=text], input[type=password] { width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; margin-bottom: 12px; background: var(--bg-input); color: var(--text-primary); }
+  input:focus { outline: none; border-color: var(--accent); }
+  textarea { background: var(--bg-input); color: var(--text-primary); }
+  button { padding: 10px 20px; background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background .2s; }
+  button:hover { background: var(--accent-hover); }
+  button:disabled { background: #555; cursor: not-allowed; }
+  [data-theme="light"] button:disabled, :root:not([data-theme="dark"]) button:disabled { background: #ccc; }
+  .btn-secondary { background: var(--border-color); color: var(--text-primary); }
+  .btn-secondary:hover { background: var(--border-light); }
+  .btn-danger { background: #e74c3c; }
+  .btn-danger:hover { background: #c0392b; }
+
+  /* Chat */
+  .chat-container { height: 500px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--bg-chat); }
+  .msg { max-width: 80%; margin-bottom: 12px; padding: 12px 16px; border-radius: 16px; line-height: 1.5; font-size: 14px; }
+  .msg.user { background: var(--accent); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+  .msg.bot { background: var(--msg-bot-bg); border: 1px solid var(--msg-bot-border); border-bottom-left-radius: 4px; color: var(--text-primary); }
+  .msg .meta { font-size: 11px; color: var(--text-faint); margin-top: 6px; }
+  .msg .meta a[title="Edit this answer in Editor"] { opacity: 0.4; transition: opacity .2s; }
+  .msg .meta a[title="Edit this answer in Editor"]:hover { opacity: 1; color: var(--accent); }
+  .msg.user .meta { color: rgba(255,255,255,.7); }
+
+  /* Confidence badges */
+  .confidence-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .confidence-badge.high { background: #e8f5e9; color: #2e7d32; }
+  .confidence-badge.medium { background: #fff3e0; color: #e65100; }
+  .confidence-badge.low { background: #ffebee; color: #c62828; }
+
+  /* Confidence disclaimers */
+  .confidence-warning { margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4; }
+  .confidence-warning.medium { background: #fffde7; border: 1px solid #fff9c4; color: #f57f17; }
+  .confidence-warning.low { background: #fce4ec; border: 1px solid #f8bbd0; color: #c62828; }
+
+  /* Healthcare disclaimer */
+  .healthcare-disclaimer { font-size: 11px; color: #999; font-style: italic; margin-top: 6px; }
+  .chat-input { display: flex; gap: 8px; }
+  .chat-input input { flex: 1; margin-bottom: 0; background: var(--bg-input); color: var(--text-primary); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+  th { font-weight: 600; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+  td { color: var(--text-primary); }
+  .mono { font-family: 'SF Mono', Monaco, monospace; font-size: 12px; color: var(--accent); }
+
+  /* Status */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge.ok { background: #e8f5e9; color: #2e7d32; }
+  .badge.warn { background: #fff3e0; color: #e65100; }
+
+  /* Upload */
+  .upload-area { border: 2px dashed var(--border-light); border-radius: 12px; padding: 32px; text-align: center; color: var(--text-faint); margin-bottom: 16px; cursor: pointer; transition: border-color .2s; }
+  .upload-area:hover { border-color: var(--accent); }
+  .upload-area.active { border-color: var(--accent); background: var(--bg-hover); }
+  #upload-file-name { margin-top: 8px; font-weight: 600; color: var(--text-primary); }
+
+  .row { display: flex; gap: 16px; align-items: flex-end; }
+  .row > * { flex: 1; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .stat-box { text-align: center; padding: 16px; background: var(--bg-stat); border-radius: 8px; }
+  .stat-box .num { font-size: 28px; font-weight: 700; color: var(--accent); }
+  .stat-box .label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .hidden { display: none; }
+  .toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 20px; border-radius: 8px; color: #fff; font-size: 14px; z-index: 100; animation: slideIn .3s; }
+  .toast.success { background: #2e7d32; }
+  .toast.error { background: #c62828; }
+  @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  /* Editor */
+  .editor-layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; height: calc(100vh - 120px); transition: grid-template-columns .3s ease; }
+  .editor-layout.sidebar-collapsed { grid-template-columns: 40px 1fr; gap: 0; }
+  .editor-layout.sidebar-collapsed .topic-list { padding: 0; overflow: hidden; }
+  .editor-layout.sidebar-collapsed .topic-list .topic-list-content { display: none; }
+  .sidebar-toggle { display: flex; align-items: center; justify-content: center; width: 100%; padding: 10px 0; cursor: pointer; color: var(--text-muted); border: none; background: var(--bg-card); transition: color .2s; position: sticky; top: 0; z-index: 12; flex-shrink: 0; }
+  .sidebar-toggle:hover { color: var(--accent); background: var(--bg-card); }
+  .sidebar-toggle svg { width: 20px; height: 20px; }
+  .editor-layout:not(.sidebar-collapsed) .sidebar-toggle { justify-content: flex-end; padding: 6px 10px; }
+  .topic-list { overflow-y: auto; }
+  .topic-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; transition: all .15s; display: flex; align-items: center; gap: 12px; }
+  .topic-item:hover { background: var(--bg-hover); }
+  .topic-item.active { background: var(--bg-hover); border-color: var(--accent); }
+  .topic-item .name { font-weight: 600; font-size: 14px; flex: 1; min-width: 0; line-height: 1.4; }
+  .topic-item .count { font-size: 12px; color: var(--text-faint); flex-shrink: 0; min-width: 28px; text-align: center; padding: 2px 8px; background: var(--bg-stat); border-radius: 10px; font-weight: 800; }
+  .qa-list { overflow-y: auto; display: flex; flex-direction: column; }
+  .qa-header-sticky { position: sticky; top: 0; z-index: 10; background: var(--bg-card); padding-bottom: 12px; border-bottom: 1px solid var(--border-color); margin-bottom: 12px; flex-shrink: 0; }
+  .qa-items-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+  .qa-card { padding: 14px; margin-bottom: 8px; border: 2px solid var(--border-color); border-radius: 10px; transition: all .15s; }
+  .qa-card:hover { border-color: var(--border-light); }
+  .qa-card.selected { border-color: var(--accent); background: var(--bg-hover); }
+  .qa-card.editing { border-color: #2e7d32; background: #f1f8e9; }
+  .qa-card .q { font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+  .qa-card .a { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .qa-card .bucket-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; background: #e3f2fd; color: #1565c0; border-radius: 10px; font-size: 11px; }
+  .qa-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .qa-actions button { padding: 4px 12px; font-size: 12px; }
+  .qa-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .qa-header h3 { margin: 0; }
+  .qa-header .url { font-size: 12px; color: #6c63ff; text-decoration: none; display: block; margin-top: 4px; }
+  .qa-header .url:hover { text-decoration: underline; }
+  .editor-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .edit-fields textarea, .edit-fields input[type=text] { width: 100%; margin-bottom: 8px; }
+  .edit-fields textarea { height: 100px; resize: vertical; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; font-family: inherit; }
+  .save-indicator { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .save-indicator.re-embedded { background: #e8f5e9; color: #2e7d32; }
+  .save-indicator.unchanged { background: #fff3e0; color: #e65100; }
+  .qa-checkbox { margin-right: 10px; cursor: pointer; width: 16px; height: 16px; accent-color: #6c63ff; }
+  .qa-row { display: flex; align-items: flex-start; }
+  .qa-row .qa-content { flex: 1; }
+  .btn-edit { background: var(--bg-primary); color: var(--text-primary); padding: 4px 10px; font-size: 12px; border: 1px solid var(--border-light); }
+  .btn-edit:hover { background: var(--bg-hover); }
+
+  /* Semantic Tree */
+  .btn-tree { background: #2e7d32; }
+  .btn-tree:hover { background: #1b5e20; }
+  .tree-container { position: relative; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-chat); overflow: hidden; height: calc(100vh - 200px); }
+  .tree-container svg { display: block; cursor: grab; }
+  .tree-container svg:active { cursor: grabbing; }
+  .tree-hint { text-align: center; font-size: 11px; color: var(--text-faint); padding: 6px; border-top: 1px solid var(--border-color); background: var(--bg-card); }
+  .tree-container .tree-link { fill: none; stroke: #94a3b8; stroke-opacity: 0.8; stroke-width: 2px; }
+  .tree-container .tree-node { cursor: pointer; }
+  .tree-container .tree-node circle { stroke: #fff; stroke-width: 2px; }
+  .tree-container .tree-node:hover circle { filter: brightness(1.2); }
+  .tree-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tree-tooltip { position: absolute; background: #1a1a2e; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 12px; z-index: 100; pointer-events: none; opacity: 0; transition: opacity 0.2s; max-width: 350px; line-height: 1.4; white-space: pre-wrap; }
+
+  /* Editor inline tree (unchanged) */
+  .tree-container .node circle { fill: #94a3b8; stroke: #cbd5e1; stroke-width: 1.5px; }
+  .tree-container .node text { font: 11px -apple-system, BlinkMacSystemFont, sans-serif; fill: #475569; }
+  .tree-container .node:hover circle { fill: #64748b; stroke: #475569; }
+  .tree-container .node:hover text { fill: #1e293b; }
+  .tree-container .node-selected { fill: #ef4444 !important; stroke: #dc2626 !important; stroke-width: 3px !important; }
+  .tree-container .node-selected-ring { fill: none; stroke: #ef4444; stroke-width: 2px; opacity: 0.6; animation: pulse-ring 1.5s ease-out infinite; }
+  @keyframes pulse-ring { 0% { r: 12; opacity: 0.8; } 100% { r: 24; opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-spinner { width:24px;height:24px;border:3px solid #334155;border-top-color:#818cf8;border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto; }
+  .tree-container .text-selected { font-weight: 700 !important; fill: #dc2626 !important; font-size: 13px !important; }
+  .tree-container .link { fill: none; stroke: #cbd5e1; stroke-opacity: 0.6; stroke-width: 1.5px; }
+  .tree-container .node--internal circle { fill: #64748b; }
+  .tree-container .node--leaf circle { fill: #94a3b8; }
+
+  /* View toggle */
+  .view-toggle { display: inline-flex; border: 1px solid var(--border-light); border-radius: 8px; overflow: hidden; margin-left: 16px; }
+  .view-toggle button { border: none; background: var(--bg-card); padding: 6px 16px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--text-secondary); transition: all 0.2s; }
+  .view-toggle button.active { background: var(--tab-bg); color: var(--tab-active); }
+  .view-toggle button:not(.active):hover { background: var(--bg-hover); }
+
+  /* Miller Columns */
+  .miller-container { display: flex; border: 1px solid var(--miller-border); border-radius: 12px; background: var(--miller-bg); height: calc(100vh - 200px); overflow-x: auto; overflow-y: hidden; }
+  .miller-container::-webkit-scrollbar { height: 8px; }
+  .miller-container::-webkit-scrollbar-track { background: var(--bg-primary); border-radius: 0 0 12px 12px; }
+  .miller-container::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+  .miller-container::-webkit-scrollbar-thumb:hover { background: #64748b; }
+  .miller-column { min-width: 260px; flex: 1 0 260px; border-right: 1px solid var(--miller-border); display: flex; flex-direction: column; overflow: hidden; }
+  .miller-column:last-child { border-right: none; }
+  .miller-column-header { padding: 10px 14px; background: var(--miller-header); border-bottom: 1px solid var(--miller-border); font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; }
+  .miller-column-body { overflow-y: auto; flex: 1; }
+  .miller-item { padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border-color); transition: background 0.15s; font-size: 13px; color: var(--text-primary); }
+  .miller-item:hover { background: var(--miller-hover); }
+  .miller-item.selected { background: var(--miller-selected); color: var(--text-primary); font-weight: 500; }
+  .miller-item .mi-icon { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .miller-item .mi-icon.root { background: #1a1a2e; }
+  .miller-item .mi-icon.topic { background: #6c63ff; }
+  .miller-item .mi-icon.path { background: #3b82f6; }
+  .miller-item .mi-icon.qa { background: #94a3b8; }
+  .miller-item .mi-label { flex: 1; line-height: 1.3; }
+  .miller-item .mi-count { font-size: 11px; color: #94a3b8; flex-shrink: 0; }
+  .miller-item .mi-chevron { color: #cbd5e1; font-size: 14px; flex-shrink: 0; }
+  .miller-preview { padding: 20px; overflow-y: auto; flex: 1; }
+  .miller-preview h4 { margin: 0 0 6px; color: var(--text-primary); font-size: 15px; }
+  .miller-preview .mp-meta { font-size: 11px; color: var(--text-faint); margin-bottom: 16px; }
+  .miller-preview .mp-question { background: var(--bg-code); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 12px; font-size: 13px; color: var(--text-primary); font-weight: 500; }
+  .miller-preview .mp-answer { font-size: 13px; color: var(--text-secondary); line-height: 1.6; white-space: pre-wrap; }
+  .miller-preview .mp-edit-link { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: none; }
+  .miller-preview .mp-edit-link:hover { text-decoration: underline; }
+  .miller-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-faint); font-size: 13px; }
+
+  /* GOV: Status badges */
+  .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .status-badge.published { background: #e8f5e9; color: #2e7d32; }
+  .status-badge.draft { background: #fff3e0; color: #e65100; }
+  .status-badge.archived { background: #eceff1; color: #607d8b; }
+
+  /* GOV: Review status */
+  .review-badge { display: inline-block; padding: 2px 6px; border-radius: 8px; font-size: 10px; font-weight: 600; }
+  .review-badge.approved { background: #e8f5e9; color: #2e7d32; }
+  .review-badge.pending { background: #fff8e1; color: #f57f17; }
+  .review-badge.rejected { background: #ffebee; color: #c62828; }
+
+  /* GOV: Freshness */
+  .freshness-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 8px; border-radius: 8px; }
+  .freshness-tag.fresh { color: #2e7d32; background: #e8f5e9; }
+  .freshness-tag.stale { color: #e65100; background: #fff3e0; }
+  .freshness-tag.critical { color: #c62828; background: #ffebee; }
+
+  /* GOV: Feedback buttons in dashboard chat */
+  .chat-feedback { display: flex; gap: 4px; margin-top: 4px; }
+  .chat-fb-btn { background: none; border: 1px solid var(--border-color); border-radius: 6px; padding: 2px 8px; cursor: pointer; font-size: 13px; color: var(--text-faint); transition: all .15s; }
+  .chat-fb-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .chat-fb-btn.fb-active-up { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
+  .chat-fb-btn.fb-active-down { background: #ffebee; border-color: #c62828; color: #c62828; }
+
+  /* GOV: Audit log */
+  .audit-entry { padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+  .audit-entry:last-child { border-bottom: none; }
+  .audit-action { font-weight: 600; color: var(--text-primary); }
+  .audit-time { font-size: 11px; color: var(--text-faint); }
+  .audit-detail { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* GOV: Feedback stats */
+  .feedback-stats { display: flex; gap: 16px; margin-top: 12px; }
+  .fb-stat { text-align: center; padding: 12px 20px; background: var(--bg-stat); border-radius: 8px; }
+  .fb-stat .num { font-size: 24px; font-weight: 700; }
+  .fb-stat .label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .fb-stat .num.up { color: #2e7d32; }
+  .fb-stat .num.down { color: #c62828; }
+  .fb-stat .num.rate { color: #6c63ff; }
+
+  /* GOV: Status dropdown */
+  .status-select { padding: 3px 8px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 11px; background: var(--bg-input); color: var(--text-primary); cursor: pointer; }
+  .mi-status-select { padding: 1px 2px; border: 1px solid var(--border-light); border-radius: 3px; font-size: 9px; cursor: pointer; flex-shrink: 0; font-weight: 600; letter-spacing: 0.2px; }
+  .mi-status-select.published { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+  .mi-status-select.draft { background: #fff3e0; color: #e65100; border-color: #ffcc80; }
+  .mi-status-select.archived { background: #eceff1; color: #607d8b; border-color: #b0bec5; }
+  .review-select { padding: 2px 6px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 10px; background: var(--bg-input); color: var(--text-primary); cursor: pointer; font-weight: 600; }
+  .review-select.rs-approved { background: #e8f5e9; color: #2e7d32; border-color: #a5d6a7; }
+  .review-select.rs-pending { background: #fff8e1; color: #f57f17; border-color: #ffe082; }
+  .review-select.rs-rejected { background: #ffebee; color: #c62828; border-color: #ef9a9a; }
+  .qa-card.rejected { border-color: #ef9a9a; background: #fff5f5; opacity: 0.7; }
+  .qa-card.pending { border-color: #ffe082; background: #fffdf5; }
+
+  /* Global Search */
+  .search-result-group { margin-bottom: 12px; }
+  .search-result-group .group-header { font-weight: 600; padding: 8px 12px; background: var(--bg-stat); border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .search-result-group .group-header:hover { background: var(--bg-hover); }
+  .search-result-item { padding: 8px 12px; border-left: 3px solid var(--border-color); margin: 4px 0 4px 12px; cursor: pointer; border-radius: 0 8px 8px 0; }
+  .search-result-item:hover { background: var(--bg-hover); border-left-color: var(--accent); }
+  .search-highlight { background: #fef08a; padding: 1px 2px; border-radius: 2px; color: #333; }
+  .search-highlight.pattern-highlight { background: #fff176; padding: 2px 4px; border-radius: 4px; font-weight: 600; box-shadow: 0 0 0 1px #f9a825; }
+
+  /* Ranking panel */
+  .ranking-panel { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .ranking-toggle { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-stat); cursor: pointer; user-select: none; color: var(--accent); font-weight: 600; font-size: 11px; }
+  .ranking-toggle:hover { background: var(--bg-hover); }
+  .ranking-toggle .arrow { transition: transform .2s; font-size: 10px; }
+  .ranking-toggle .arrow.open { transform: rotate(90deg); }
+  .ranking-body { display: none; padding: 0; background: var(--bg-card); }
+  .ranking-body.open { display: block; }
+  .ranking-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .ranking-table th { background: var(--bg-stat); padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
+  .ranking-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+  .ranking-table tr.selected { background: var(--bg-hover); }
+  .ranking-table tr.selected td { color: var(--text-primary); font-weight: 600; }
+  .rank-badge { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 50%; font-size: 10px; font-weight: 700; }
+  .rank-badge.r1 { background: #e8f5e9; color: #2e7d32; }
+  .rank-badge.r2 { background: #fff3e0; color: #e65100; }
+  .rank-badge.r3 { background: #fce4ec; color: #c62828; }
+  .rank-badge.rn { background: var(--bg-stat); color: var(--text-muted); }
+  .rank-score { font-family: 'SF Mono', Monaco, monospace; font-size: 11px; }
+  .rank-selected-marker { color: #2e7d32; font-weight: 700; }
+  .qa-card.flash-highlight { animation: flashHighlight 1.5s ease-out; }
+  @keyframes flashHighlight { 0% { background: #fef08a; border-color: #facc15; } 100% { background: inherit; border-color: inherit; } }
+
+  /* GOV-13: Sources Panel */
+  .sources-panel { margin-top: 8px; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; font-size: 12px; }
+  .src-count-link { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .src-count-link.high { background: #e8f5e9; color: #2e7d32; }
+  .src-count-link.medium { background: #fff3e0; color: #e65100; }
+  .src-count-link.low { background: #ffebee; color: #c62828; }
+  .src-count-link:hover { opacity: 0.8; transform: scale(1.1); }
+  .sources-body { display: none; padding: 0; background: var(--bg-card); }
+  .sources-body.open { display: block; }
+  .sources-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .sources-table th { background: var(--bg-stat); padding: 6px 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); border-bottom: 1px solid var(--border-color); }
+  .sources-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+  .sources-table tr.src-selected { background: var(--bg-hover); }
+  .sources-table tr.src-selected td { color: var(--text-primary); font-weight: 600; }
+  .src-rank { font-weight: 700; color: var(--accent); }
+  .src-answer-preview { color: var(--text-muted); font-size: 10px; }
+  .src-edit-link { color: var(--accent); text-decoration: none; font-size: 10px; }
+  .src-edit-link:hover { text-decoration: underline; }
+  #src-hover-card { display: none; position: fixed; z-index: 300; width: 550px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); padding: 14px; font-size: 12px; pointer-events: none; }
+  .src-hover-card h4 { margin: 0 0 6px; font-size: 13px; color: var(--text-primary); }
+  .src-hover-card .src-hover-q { color: var(--text-primary); margin-bottom: 8px; line-height: 1.5; }
+  .src-hover-card .src-hover-a { color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; font-size: 11px; background: var(--bg-stat); padding: 8px; border-radius: 6px; max-height: 150px; overflow-y: auto; }
+  .src-hover-card .src-hover-edit { display: inline-block; padding: 4px 12px; background: var(--accent); color: #fff; border-radius: 6px; font-size: 11px; text-decoration: none; font-weight: 600; }
+  .src-hover-card .src-hover-edit:hover { background: var(--accent-hover); }
+
+  /* GOV-12: Smart Add Modal */
+  .smart-add-overlay { position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center; }
+  .smart-add-overlay.hidden { display:none; }
+  .smart-add-dialog { background:var(--bg-card);border-radius:16px;width:90%;max-width:680px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.2); }
+  .smart-add-header { display:flex;justify-content:space-between;align-items:center;padding:20px 24px 12px;border-bottom:1px solid var(--border-color); }
+  .smart-add-header h3 { margin:0; }
+  .smart-add-body { padding:16px 24px 24px; }
+  .smart-add-suggestion { padding:12px;border:2px solid var(--border-color);border-radius:10px;cursor:pointer;margin-bottom:8px;transition:all .15s; }
+  .smart-add-suggestion:hover { border-color:var(--accent);background:var(--bg-hover); }
+  .smart-add-suggestion .sa-topic { font-weight:600;font-size:14px; }
+  .smart-add-suggestion .sa-path { font-size:12px;color:var(--text-faint);margin-top:2px; }
+  .smart-add-suggestion .sa-match { font-size:12px;color:var(--text-secondary);margin-top:4px;font-style:italic; }
+  .smart-add-suggestion .sa-bar { height:4px;border-radius:2px;background:var(--border-color);margin-top:6px; }
+  .smart-add-suggestion .sa-fill { height:100%;border-radius:2px;transition:width .3s; }
+
+  /* GOV-12: Unsorted topic styling */
+  .topic-item.unsorted { border-left:3px dashed #f57f17;background:#fffde7; }
+  [data-theme="dark"] .topic-item.unsorted { border-left:3px dashed #f57f17;background:#2a2a1e; }
+
+  /* GOV-12: Inline add card */
+  .qa-card.adding { border-color:#1565c0;background:#e3f2fd; }
+  [data-theme="dark"] .qa-card.adding { border-color:#42a5f5;background:#1a2a3e; }
+
+  /* GOV-12: Smart Add Miller */
+  .smart-add-miller-container { display:flex;border:1px solid var(--miller-border);border-radius:10px;background:var(--miller-bg);height:280px;overflow-x:auto;overflow-y:hidden;margin-top:12px; }
+  .smart-add-miller-container .miller-column { min-width:220px;flex:1 0 220px; }
+
+  /* GOV-12: Floating QA Preview Panel */
+  .qa-preview-panel { position:fixed;top:0;right:-480px;width:460px;height:100vh;background:var(--bg-card);box-shadow:-4px 0 24px rgba(0,0,0,.15);z-index:150;transition:right .3s ease;display:flex;flex-direction:column;border-left:1px solid var(--border-color); }
+  .qa-preview-panel.open { right:0; }
+  .qa-preview-header { display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border-color);flex-shrink:0; }
+  .qa-preview-header h4 { margin:0;font-size:15px; }
+  .qa-preview-body { flex:1;overflow-y:auto;padding:20px; }
+  .qa-preview-topic { font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px; }
+  .qa-preview-q { font-weight:600;font-size:14px;line-height:1.5;margin-bottom:12px;color:var(--text-primary); }
+  .qa-preview-a { font-size:13px;line-height:1.7;color:var(--text-secondary);white-space:pre-wrap; }
+  .qa-preview-nav { display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid var(--border-color);flex-shrink:0;background:var(--bg-stat); }
+  .qa-preview-nav button { font-size:12px;padding:6px 14px; }
+  .qa-preview-counter { font-size:12px;color:var(--text-muted); }
+  .qa-preview-sim { display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-left:8px; }
+  .qa-preview-backdrop { position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.2);z-index:140;opacity:0;transition:opacity .3s;pointer-events:none; }
+  .qa-preview-backdrop.open { opacity:1;pointer-events:auto; }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <h2>Starship Chatbot</h2>
+    <p class="subtitle">Enter your password to continue</p>
+    <div id="login-error" class="hidden" style="padding:8px 12px;background:#fdecea;color:#c62828;border-radius:8px;margin-bottom:12px;font-size:13px;"></div>
+    <input type="password" id="login-password" placeholder="Password" onkeydown="if(event.key==='Enter')dashboardLogin()">
+    <button onclick="dashboardLogin()" id="btn-login" style="width:100%;">Sign In</button>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD (hidden until login) ===== -->
+<div id="dashboard" class="hidden">
+
+<div class="tabs">
+  <div class="tab active" data-tab="chat">Chat</div>
+  <div class="tab" data-tab="admin">Admin</div>
+  <div class="tab" data-tab="editor">Editor</div>
+  <div class="tab" data-tab="tree">Browse</div>
+  <div class="tab" data-tab="settings">Settings</div>
+  <div class="tab-spacer"></div>
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode" id="theme-toggle-btn">🌙</button>
+  <div class="tab-logout" onclick="dashboardLogout()">Logout</div>
+</div>
+
+<!-- ===== CHAT TAB ===== -->
+<div id="tab-chat" class="tab-content active">
+  <div class="card">
+    <div class="chat-container" id="chat-messages">
+      <div class="msg bot">Hello! Ask me anything.</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chat-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button onclick="sendMessage()" id="btn-send">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN TAB ===== -->
+<div id="tab-admin" class="tab-content">
+  <!-- Create Client -->
+  <div class="card">
+    <h3>Create Client</h3>
+    <div class="row">
+      <div>
+        <label>Client Name</label>
+        <input type="text" id="new-client-name" placeholder="e.g. Syra Health">
+      </div>
+      <div style="flex:0">
+        <button onclick="createClient()">Create</button>
+      </div>
+    </div>
+    <div id="new-client-result" class="hidden" style="margin-top:12px; padding:12px; background:#f8f7ff; border-radius:8px;">
+      <p><b>Client API Key:</b> <span id="new-client-key" class="mono"></span></p>
+      <p style="font-size:12px; color:#999; margin-top:4px;">Save this key! It won't be shown again.</p>
+    </div>
+  </div>
+
+  <!-- Client List -->
+  <div class="card">
+    <h3>Clients</h3>
+    <button onclick="loadClients()" class="btn-secondary" style="margin-bottom:12px;">Refresh</button>
+    <table>
+      <thead><tr><th>Name</th><th>ID</th><th>Version</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="clients-table"><tr><td colspan="5" style="color:#999">Click Refresh to load</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- Upload JSON -->
+  <div class="card">
+    <h3>Upload JSON</h3>
+    <div class="row" style="margin-bottom:12px">
+      <div>
+        <label>Client ID</label>
+        <input type="text" id="upload-client-id" placeholder="UUID from client list">
+      </div>
+    </div>
+    <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+      <input type="file" id="file-input" accept=".json" style="position:absolute;opacity:0;pointer-events:none;" onchange="handleFile(this)">
+      <p>Click to select JSON file or drag &amp; drop</p>
+      <p id="upload-file-name"></p>
+    </div>
+    <button onclick="uploadFile()" id="btn-upload">Upload &amp; Embed</button>
+    <div id="upload-progress" class="hidden" style="margin: 16px 0;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span id="upload-phase" style="font-size:14px;color:var(--text-primary);font-weight:600;">Starting...</span>
+        <span id="upload-pct" style="font-size:14px;color:#6c63ff;font-weight:600;">0%</span>
+      </div>
+      <div style="width:100%;height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden;">
+        <div id="upload-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#6c63ff,#a78bfa);border-radius:6px;transition:width .3s ease;"></div>
+      </div>
+      <p id="upload-detail" style="font-size:12px;color:#666;margin-top:6px;"></p>
+    </div>
+    <div id="upload-stats" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num" id="stat-total">0</div><div class="label">Total QA Pairs</div></div>
+        <div class="stat-box"><div class="num" id="stat-new">0</div><div class="label">New (Embedded)</div></div>
+        <div class="stat-box"><div class="num" id="stat-unchanged">0</div><div class="label">Unchanged</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EDITOR TAB ===== -->
+<div id="tab-editor" class="tab-content">
+  <div id="editor-main">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <h3 style="color:var(--text-primary);margin:0;">Q&A Editor</h3>
+        <button id="editor-archived-btn" onclick="toggleArchivedView()" style="font-size:13px;padding:6px 14px;background:var(--bg-stat);border:1px solid var(--border);color:var(--text-secondary);border-radius:6px;cursor:pointer;">Archived</button>
+      </div>
+      <div id="editor-search-bar" style="display:flex;gap:8px;align-items:center;flex:1;">
+        <input id="editor-search-input" type="text" placeholder="AI Search — type naturally to find related topics &amp; Q&A..." style="flex:1;padding:8px 14px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;margin-bottom:0;">
+        <span id="editor-search-count" style="font-size:12px;color:#999;white-space:nowrap;"></span>
+        <button id="editor-search-clear" class="btn-secondary" style="display:none;padding:6px 14px;font-size:13px;" onclick="editorClearSearch()">Clear</button>
+      </div>
+      <button onclick="openSmartAddModal()" style="font-size:13px;padding:6px 14px;flex-shrink:0;">+ New Q&A</button>
+    </div>
+    <div id="editor-save-status" class="hidden save-indicator" style="margin-bottom:12px;"></div>
+    <div class="editor-layout sidebar-collapsed" id="editor-layout">
+      <div class="card topic-list" id="editor-topics" style="margin-bottom:0;">
+        <button class="sidebar-toggle" id="sidebar-toggle" onclick="toggleEditorSidebar()" title="Toggle topic list">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <div class="topic-list-content">
+          <p style="color:#999;font-size:13px;">Loading topics...</p>
+        </div>
+      </div>
+      <div class="card qa-list" id="editor-detail" style="margin-bottom:0;">
+        <p style="color:#999;text-align:center;margin-top:40px;">Select a topic to view Q&A pairs</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOV-12: Smart Add Modal -->
+  <div id="smart-add-modal" class="smart-add-overlay hidden">
+    <div class="smart-add-dialog">
+      <div class="smart-add-header">
+        <h3>Add New Q&A Pair</h3>
+        <button onclick="closeSmartAddModal()" class="btn-secondary" style="padding:4px 12px;">&times;</button>
+      </div>
+      <div class="smart-add-body">
+        <label>Question</label>
+        <input type="text" id="smart-add-question" placeholder="Type your question to find matching topics..." oninput="smartAddDebounce()">
+        <label>Answer</label>
+        <textarea id="smart-add-answer" placeholder="Type the answer..." style="height:80px;resize:vertical;width:100%;padding:8px 12px;border:1px solid var(--border-light);border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:4px;"></textarea>
+        <div id="smart-add-hint" style="font-size:12px;color:var(--text-faint);margin-bottom:12px;padding:8px 12px;background:var(--bg-stat);border-radius:8px;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:16px;">&#128269;</span> Type a question above — AI will suggest the best topics to place your Q&A pair
+        </div>
+        <div id="smart-add-suggestions"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:12px;color:var(--text-faint);">Or choose manually:</span>
+          <button id="smart-add-browse-btn" class="btn-secondary" onclick="smartAddShowBrowser()" style="font-size:13px;">Browse Topics</button>
+          <button id="smart-add-unsorted-btn" class="btn-secondary" onclick="smartAddSaveUnsorted()" style="font-size:13px;">Save to Unsorted</button>
+        </div>
+        <div id="smart-add-miller" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TREE TAB ===== -->
+<div id="tab-tree" class="tab-content">
+  <div class="card">
+    <div style="margin-bottom:16px;">
+      <h3 style="color:var(--text-primary);margin:0;">Site Structure</h3>
+      <p style="color:#888;font-size:13px;margin-top:4px;">Browse all topics from crawled site hierarchy</p>
+    </div>
+
+    <div id="tree-view-miller">
+      <div id="miller-columns" class="miller-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS TAB ===== -->
+<div id="tab-settings" class="tab-content">
+  <div class="card">
+    <h3>API Keys</h3>
+    <label>Admin API Key (for managing clients &amp; uploads)</label>
+    <input type="password" id="admin-key" placeholder="Your ADMIN_API_KEY" value="">
+    <label>Client API Key (for chat — the sk-... key)</label>
+    <input type="password" id="client-key" placeholder="sk-...">
+    <label>Session ID (optional)</label>
+    <input type="text" id="session-id" placeholder="Leave blank for auto-generated" value="web-ui-1">
+    <button onclick="saveSettings()" id="btn-save-settings">Save &amp; Verify</button>
+    <div id="settings-status" style="margin-top:12px;"></div>
+  </div>
+  <div class="card">
+    <h3>Health Check</h3>
+    <button onclick="checkHealth()" class="btn-secondary">Check</button>
+    <div id="health-result" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- GOV-6: Feedback Stats -->
+  <div class="card">
+    <h3>Chat Feedback</h3>
+    <button onclick="loadFeedbackStats()" class="btn-secondary" style="margin-bottom:12px;">Refresh Stats</button>
+    <div id="feedback-stats"></div>
+  </div>
+
+  <!-- GOV-5: Audit Log -->
+  <div class="card">
+    <h3>Audit Log</h3>
+    <button onclick="loadAuditLog()" class="btn-secondary" style="margin-bottom:12px;">Refresh</button>
+    <div id="audit-log"><p style="color:#999;font-size:13px;">Click Refresh to load</p></div>
+    <div id="audit-pagination" style="margin-top:8px;display:flex;gap:8px;justify-content:center;"></div>
+  </div>
+</div>
+
+<!-- GOV-12: Floating QA Preview Panel -->
+<div id="qa-preview-backdrop" class="qa-preview-backdrop" onclick="closeQAPreview()"></div>
+<div id="qa-preview-panel" class="qa-preview-panel">
+  <div class="qa-preview-header">
+    <h4 id="qa-preview-title">Q&A Preview</h4>
+    <button class="btn-secondary" onclick="closeQAPreview()" style="padding:4px 12px;">&times;</button>
+  </div>
+  <div class="qa-preview-body" id="qa-preview-body"></div>
+  <div class="qa-preview-nav">
+    <button class="btn-secondary" onclick="qaPreviewPrev()" id="qa-preview-prev">&larr; Prev</button>
+    <span class="qa-preview-counter" id="qa-preview-counter"></span>
+    <button class="btn-secondary" onclick="qaPreviewNext()" id="qa-preview-next">Next &rarr;</button>
+  </div>
+  <div style="padding:12px 20px;border-top:1px solid var(--border-color);">
+    <button onclick="qaPreviewGoToTopic()" style="width:100%;font-size:13px;padding:10px;">Go to Topic Page</button>
+  </div>
+</div>
+
+</div><!-- end #dashboard -->
+
+<script>
+const BASE = window.location.origin;
+
+// --- State ---
+function getAdminKey() { return localStorage.getItem('admin_key') || ''; }
+function getClientKey() { return localStorage.getItem('client_key') || ''; }
+function getClientId() { return localStorage.getItem('client_id') || ''; }
+function getSessionId() { return localStorage.getItem('session_id') || 'web-ui-1'; }
+function isLoggedIn() { return !!getClientKey() && !!getAdminKey(); }
+
+// --- Theme ---
+function getTheme() { return localStorage.getItem('theme') || 'dark'; }
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const next = getTheme() === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', next);
+  applyTheme(next);
+}
+// Apply saved theme immediately
+applyTheme(getTheme());
+
+// --- Sidebar Toggle ---
+function toggleEditorSidebar() {
+  const layout = document.getElementById('editor-layout');
+  layout.classList.toggle('sidebar-collapsed');
+}
+
+// --- Toast ---
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// --- Copy to clipboard (works on HTTP too) ---
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast('ID copied!'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('ID copied!');
+  }
+}
+
+// ===== DASHBOARD LOGIN / LOGOUT =====
+
+async function dashboardLogin() {
+  const pw = document.getElementById('login-password').value;
+  if (!pw) return;
+  const btn = document.getElementById('btn-login');
+  const errEl = document.getElementById('login-error');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  errEl.classList.add('hidden');
+
+  try {
+    const res = await fetch(BASE + '/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    if (!res.ok) {
+      let errMsg = 'Login failed';
+      try { const errData = await res.json(); errMsg = errData.detail || errMsg; } catch (_) { errMsg = `Server error (${res.status})`; }
+      throw new Error(errMsg);
+    }
+    const data = await res.json();
+
+    // Store everything
+    localStorage.setItem('client_key', data.client_api_key);
+    localStorage.setItem('admin_key', data.admin_api_key);
+    localStorage.setItem('client_id', data.client_id);
+
+    showDashboard();
+    toast('Welcome, ' + data.client_name + '!');
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.remove('hidden');
+  }
+  btn.disabled = false; btn.textContent = 'Sign In';
+}
+
+function showDashboard() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+
+  // Pre-fill Settings
+  document.getElementById('admin-key').value = getAdminKey();
+  document.getElementById('client-key').value = getClientKey();
+  document.getElementById('session-id').value = getSessionId();
+
+  // Pre-fill Upload client ID
+  document.getElementById('upload-client-id').value = getClientId();
+
+  // Auto-connect Editor
+  editorAutoConnect();
+  editorInitSearch();
+}
+
+function dashboardLogout() {
+  localStorage.removeItem('client_key');
+  localStorage.removeItem('admin_key');
+  localStorage.removeItem('client_id');
+  localStorage.removeItem('session_id');
+  editorClientId = ''; editorApiKey = '';
+  editorTopics = []; editorCurrentTopic = null;
+  editorSelectedQA.clear(); editorEditingId = null; editorAddingNew = false;
+  treeTabRendered = false; treeRoot = null; treeQACache = {};
+
+  document.getElementById('dashboard').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').classList.add('hidden');
+}
+
+// --- Tab switching ---
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'tree' && !millerRendered) {
+      if (!editorTopics.length && editorClientId && editorApiKey) {
+        fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics', { headers: { 'Authorization': 'Bearer ' + editorApiKey } })
+          .then(r => r.ok ? r.json() : [])
+          .then(data => { editorTopics = data; renderMillerColumns(); })
+          .catch(() => {});
+      } else if (editorTopics.length) {
+        renderMillerColumns();
+      }
+    }
+  });
+});
+
+// ===== SETTINGS =====
+
+async function saveSettings() {
+  const adminKey = document.getElementById('admin-key').value.trim();
+  const clientKey = document.getElementById('client-key').value.trim();
+  const sessionId = document.getElementById('session-id').value.trim() || 'web-ui-1';
+  const statusEl = document.getElementById('settings-status');
+  const btn = document.getElementById('btn-save-settings');
+
+  btn.disabled = true; btn.textContent = 'Verifying...';
+  statusEl.innerHTML = '';
+  let results = [];
+
+  if (adminKey) {
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/clients', { headers: { 'Authorization': 'Bearer ' + adminKey } });
+      if (res.ok) {
+        results.push('<span class="badge ok">Admin Key: Valid</span>');
+        localStorage.setItem('admin_key', adminKey);
+      } else {
+        results.push('<span class="badge warn">Admin Key: Invalid</span>');
+      }
+    } catch {
+      results.push('<span class="badge warn">Admin Key: Connection failed</span>');
+    }
+  } else {
+    localStorage.removeItem('admin_key');
+  }
+
+  if (clientKey) {
+    try {
+      const res = await fetch(BASE + '/api/v1/verify-key', { headers: { 'Authorization': 'Bearer ' + clientKey } });
+      if (res.ok) {
+        const data = await res.json();
+        results.push('<span class="badge ok">Client Key: Valid (' + data.client_name + ')</span>');
+        localStorage.setItem('client_key', clientKey);
+      } else {
+        results.push('<span class="badge warn">Client Key: Invalid</span>');
+      }
+    } catch {
+      results.push('<span class="badge warn">Client Key: Connection failed</span>');
+    }
+  } else {
+    localStorage.removeItem('client_key');
+  }
+
+  localStorage.setItem('session_id', sessionId);
+  statusEl.innerHTML = results.join(' &nbsp; ');
+  btn.disabled = false; btn.textContent = 'Save & Verify';
+
+  if (results.every(r => r.includes('ok'))) {
+    toast('Settings saved — all keys verified!');
+  } else if (results.some(r => r.includes('warn'))) {
+    toast('Some keys are invalid — check the status below', 'error');
+  } else {
+    toast('Settings saved!');
+  }
+}
+
+// ===== CHAT =====
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const key = getClientKey();
+  if (!key) { toast('Session expired — please refresh', 'error'); return; }
+
+  appendMsg(question, 'user');
+  input.value = '';
+  document.getElementById('btn-send').disabled = true;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/chat', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, session_id: getSessionId(), include_sources: true })
+    });
+    if (!res.ok) {
+      let errMsg = 'Request failed';
+      try { const errData = await res.json(); errMsg = errData.detail || errMsg; } catch (_) { errMsg = `Server error (${res.status})`; }
+      throw new Error(errMsg);
+    }
+    const data = await res.json();
+
+    const pct = (data.confidence * 100).toFixed(1);
+    const tier = data.confidence >= 0.85 ? 'high' : data.confidence >= 0.50 ? 'medium' : 'low';
+    const badge = `<span class="confidence-badge ${tier}">${pct}%</span>`;
+    const sourceLink = data.source_url ? `<a href="${data.source_url}" target="_blank" style="color:var(--accent);">Source</a>` : '';
+    const editLink = (data.matched_qa_id && data.matched_topic_id) ? `| <a href="#" onclick="navigateToEdit('${data.matched_topic_id}','${data.matched_qa_id}');return false;" style="color:var(--text-faint);font-size:10px;" title="Edit this answer in Editor">&#9998; Edit</a>` : '';
+
+    // GOV-13: Clickable source count next to edit button
+    let srcCountLink = '';
+    let sourcesHtml = '';
+    if (data.sources && data.sources.length > 0) {
+      const uid = 'src-' + Date.now();
+      const srcCount = data.sources.length;
+      const topScore = data.sources[0].similarity;
+      const srcTier = topScore >= 0.85 ? 'high' : topScore >= 0.50 ? 'medium' : 'low';
+      srcCountLink = `| <a href="#" class="src-count-link ${srcTier}" onclick="document.getElementById('${uid}').classList.toggle('open');return false;" title="View ${srcCount} matching sources">${srcCount}</a>`;
+      let rows = data.sources.map(s => {
+        const cls = s.is_selected ? ' class="src-selected"' : '';
+        const scoreVal = s.similarity.toFixed(4);
+        const scoreTier = s.similarity >= 0.85 ? 'high' : s.similarity >= 0.50 ? 'medium' : 'low';
+        const sel = s.is_selected ? ' &#9733;' : '';
+        const qTrunc = s.question.length > 80 ? s.question.substring(0, 80) + '...' : s.question;
+        const aTrunc = s.answer_preview.length > 60 ? s.answer_preview.substring(0, 60) + '...' : s.answer_preview;
+        const escQ = s.question.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        const escA = s.answer_preview.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+        return `<tr${cls} data-src-topic="${s.source_topic || ''}" data-src-q="${escQ}" data-src-a="${escA}" data-src-score="${scoreVal}" data-src-tier="${scoreTier}" data-src-tid="${s.topic_id}" data-src-qaid="${s.qa_id}" onmouseenter="showSrcHover(this,event)" onmouseleave="hideSrcHover()"><td><span class="src-rank">${s.rank}${sel}</span></td><td><span class="confidence-badge ${scoreTier}" style="font-size:10px;">${scoreVal}</span></td><td>${s.source_topic || '—'}</td><td>${qTrunc}</td><td class="src-answer-preview">${aTrunc}</td><td><a href="#" onclick="navigateToEdit('${s.topic_id}','${s.qa_id}');return false;" class="src-edit-link">&#9998; Edit</a></td></tr>`;
+      }).join('');
+      sourcesHtml = `<div class="sources-panel"><div class="sources-body" id="${uid}"><table class="sources-table"><thead><tr><th>#</th><th>Score</th><th>Topic</th><th>Question</th><th>Answer</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    }
+
+    const meta = `${badge} | Topic: ${data.source_topic || 'N/A'} ${sourceLink ? '| ' + sourceLink : ''} ${editLink} ${srcCountLink}`;
+
+    let disclaimer = '<div class="healthcare-disclaimer">This is general information only and not professional medical advice.</div>';
+    const feedbackHtml = data.conversation_id ? `<div class="chat-feedback" data-conv-id="${data.conversation_id}"><button class="chat-fb-btn" onclick="chatFeedback(this,1)" title="Helpful">&#128077;</button><button class="chat-fb-btn" onclick="chatFeedback(this,-1)" title="Not helpful">&#128078;</button></div>` : '';
+
+    appendMsg(data.answer, 'bot', meta, sourcesHtml + disclaimer + feedbackHtml);
+  } catch (e) {
+    appendMsg('Error: ' + e.message, 'bot');
+  }
+  document.getElementById('btn-send').disabled = false;
+}
+
+function linkify(text) {
+  return text.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" style="color:#6c63ff;text-decoration:underline;">$1</a>');
+}
+
+function appendMsg(text, role, meta = '', disclaimer = '') {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = linkify(text) + (meta ? '<div class="meta">' + meta + '</div>' : '') + disclaimer;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+// ===== ADMIN =====
+
+async function createClient() {
+  const name = document.getElementById('new-client-name').value.trim();
+  if (!name) return;
+  const key = getAdminKey();
+  if (!key) { toast('Admin key not configured', 'error'); return; }
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Failed');
+
+    document.getElementById('new-client-key').textContent = data.api_key;
+    document.getElementById('new-client-result').classList.remove('hidden');
+    toast('Client created!');
+    loadClients();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function loadClients() {
+  const key = getAdminKey();
+  if (!key) { toast('Admin key not configured', 'error'); return; }
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients', {
+      headers: { 'Authorization': 'Bearer ' + key }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Failed');
+
+    const tbody = document.getElementById('clients-table');
+    if (data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="color:#999">No clients yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(c => `<tr>
+      <td><b>${c.name}</b></td>
+      <td class="mono">${c.id.substring(0, 8)}...</td>
+      <td>v${c.active_version}</td>
+      <td><span class="badge ${c.is_active ? 'ok' : 'warn'}">${c.is_active ? 'Active' : 'Inactive'}</span></td>
+      <td><button class="btn-secondary" onclick="copyText('${c.id}')" style="padding:4px 12px;font-size:12px;">Copy ID</button></td>
+    </tr>`).join('');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// --- Admin: Upload ---
+let selectedFile = null;
+
+function handleFile(input) {
+  selectedFile = input.files[0];
+  document.getElementById('upload-file-name').textContent = selectedFile ? selectedFile.name : '';
+  document.getElementById('upload-area').classList.toggle('active', !!selectedFile);
+}
+
+// Drag and drop
+const uploadArea = document.getElementById('upload-area');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('active'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('active'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (file && file.name.endsWith('.json')) {
+    selectedFile = file;
+    document.getElementById('upload-file-name').textContent = file.name;
+  }
+});
+
+async function uploadFile() {
+  const clientId = document.getElementById('upload-client-id').value.trim();
+  if (!clientId) { toast('Enter a Client ID', 'error'); return; }
+  if (!selectedFile) { toast('Select a JSON file', 'error'); return; }
+  const key = getAdminKey();
+  if (!key) { toast('Admin key not configured', 'error'); return; }
+
+  const btn = document.getElementById('btn-upload');
+  btn.disabled = true;
+  btn.textContent = 'Uploading...';
+
+  // Show progress bar, hide old stats
+  const progressDiv = document.getElementById('upload-progress');
+  progressDiv.classList.remove('hidden');
+  document.getElementById('upload-stats').classList.add('hidden');
+  const bar = document.getElementById('upload-bar');
+  bar.style.width = '0%';
+  bar.style.background = 'linear-gradient(90deg,#6c63ff,#a78bfa)';
+  document.getElementById('upload-phase').textContent = 'Uploading file...';
+  document.getElementById('upload-pct').textContent = '0%';
+  document.getElementById('upload-detail').textContent = '';
+
+  try {
+    const form = new FormData();
+    form.append('file', selectedFile);
+
+    // Step 1: Start the upload — returns job_id immediately
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + clientId + '/upload', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + key },
+      body: form
+    });
+    const startData = await res.json();
+    if (!res.ok) throw new Error(startData.detail || 'Upload failed');
+
+    const jobId = startData.job_id;
+
+    // Step 2: Poll for progress
+    await pollUploadStatus(jobId, key);
+
+  } catch (e) {
+    toast(e.message, 'error');
+    progressDiv.classList.add('hidden');
+  }
+  btn.disabled = false;
+  btn.textContent = 'Upload & Embed';
+}
+
+async function pollUploadStatus(jobId, adminKey) {
+  const bar = document.getElementById('upload-bar');
+  const phase = document.getElementById('upload-phase');
+  const pct = document.getElementById('upload-pct');
+  const detail = document.getElementById('upload-detail');
+  const progressDiv = document.getElementById('upload-progress');
+
+  while (true) {
+    await new Promise(r => setTimeout(r, 800));
+
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/upload-status/' + jobId, {
+        headers: { 'Authorization': 'Bearer ' + adminKey }
+      });
+      if (!res.ok) { toast('Failed to check upload status', 'error'); break; }
+      const data = await res.json();
+
+      bar.style.width = data.progress + '%';
+      phase.textContent = data.phase;
+      pct.textContent = data.progress + '%';
+      detail.textContent = data.detail || '';
+
+      if (data.status === 'complete') {
+        bar.style.background = 'linear-gradient(90deg, #22c55e, #4ade80)';
+        phase.textContent = 'Upload complete!';
+        if (data.result) {
+          document.getElementById('stat-total').textContent = data.result.qa_pairs_total;
+          document.getElementById('stat-new').textContent = data.result.qa_pairs_new;
+          document.getElementById('stat-unchanged').textContent = data.result.qa_pairs_unchanged;
+          document.getElementById('upload-stats').classList.remove('hidden');
+          toast('Upload complete! v' + data.result.version);
+        }
+        loadClients();
+        break;
+      }
+
+      if (data.status === 'failed') {
+        bar.style.width = '100%';
+        bar.style.background = 'linear-gradient(90deg, #ef4444, #f87171)';
+        phase.textContent = 'Upload failed';
+        detail.textContent = data.error || 'Unknown error';
+        toast(data.error || 'Upload failed', 'error');
+        break;
+      }
+    } catch (e) {
+      toast('Status poll error: ' + e.message, 'error');
+      break;
+    }
+  }
+}
+
+// ===== NAVIGATE CHAT → EDITOR =====
+
+// GOV-13: Source hover card
+(function() {
+  const card = document.createElement('div');
+  card.id = 'src-hover-card';
+  document.body.appendChild(card);
+})();
+
+function showSrcHover(tr, e) {
+  const card = document.getElementById('src-hover-card');
+  const topic = tr.dataset.srcTopic;
+  const q = tr.dataset.srcQ;
+  const a = tr.dataset.srcA;
+  const score = tr.dataset.srcScore;
+  const tier = tr.dataset.srcTier;
+  const tid = tr.dataset.srcTid;
+  const qaid = tr.dataset.srcQaid;
+  card.innerHTML = `<h4 style="margin:0 0 6px;font-size:13px;color:var(--text-primary);">${topic} <span class="confidence-badge ${tier}" style="font-size:10px;">${score}</span></h4><div style="color:var(--text-primary);margin-bottom:8px;line-height:1.5;"><strong>Q:</strong> ${q}</div><div style="color:var(--text-secondary);line-height:1.5;font-size:11px;background:var(--bg-stat);padding:8px;border-radius:6px;max-height:150px;overflow-y:auto;"><strong>A:</strong> ${a}</div>`;
+  const rect = tr.getBoundingClientRect();
+  let top = rect.top;
+  if (top + card.offsetHeight > window.innerHeight) top = window.innerHeight - card.offsetHeight - 10;
+  if (top < 10) top = 10;
+  let left = rect.right + 16;
+  card.style.top = top + 'px';
+  card.style.left = left + 'px';
+  card.style.display = 'block';
+}
+
+function hideSrcHover() {
+  document.getElementById('src-hover-card').style.display = 'none';
+}
+
+function navigateToEdit(topicId, qaId) {
+  // Ensure editor has credentials from localStorage
+  if (!editorClientId) editorClientId = getClientId();
+  if (!editorApiKey) editorApiKey = getAdminKey();
+
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelector('[data-tab="editor"]').classList.add('active');
+  document.getElementById('tab-editor').classList.add('active');
+  editorLoadTopicAndEdit(topicId, qaId);
+}
+
+async function editorLoadTopicAndEdit(topicId, qaId) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Failed to load topic');
+    editorCurrentTopic = await res.json();
+    editorSelectedQA.clear();
+    editorEditingId = qaId;
+    document.getElementById('editor-save-status').classList.add('hidden');
+    renderEditorTopics();
+    renderEditorDetail();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== EDITOR =====
+
+let editorClientId = '';
+let editorApiKey = '';
+let editorTopics = [];
+let editorTopicCache = {};  // topicId → TopicDetail with qa_pairs
+let editorCurrentTopic = null;
+let editorSelectedQA = new Set();
+let editorEditingId = null;
+let editorShowTree = false;
+let editorRootLabel = 'Home';
+let editorSearchTimer = null;
+let editorSearchActive = false;
+let editorPreviousDetailHtml = '';
+let editorSearchQuery = '';
+let editorHighlightTerms = [];
+let editorAddingNew = false;
+let smartAddTimer = null;
+let smartAddUnsortedTopicId = null;
+
+function editorAuthHeaders() {
+  return { 'Authorization': 'Bearer ' + editorApiKey, 'Content-Type': 'application/json' };
+}
+
+function editorFetchHeaders() {
+  return { 'Authorization': 'Bearer ' + editorApiKey };
+}
+
+async function editorAutoConnect() {
+  const cid = getClientId();
+  const key = getAdminKey();
+  if (!cid || !key) return;
+
+  editorClientId = cid;
+  editorApiKey = key;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + cid + '/topics', { headers: { 'Authorization': 'Bearer ' + key } });
+    if (!res.ok) return;
+    editorTopics = await res.json();
+    renderEditorTopics();
+    treeTabRendered = false;
+  } catch { /* silent */ }
+}
+
+// ===== EDITOR GLOBAL SEARCH =====
+
+// Semantic word groups: if query contains a key, also highlight patterns from its group
+const _semanticGroups = {
+  contact: { words: ['phone', 'email', 'tel', 'call', 'reach', 'address', 'fax', 'mobile', 'cell'], patterns: [/[\w.-]+@[\w.-]+\.\w{2,}/gi, /\+?[\d\s().-]{7,20}/g, /\(\d{3}\)\s*\d{3}[-.]\d{4}/g] },
+  email: { words: ['email', 'mail', 'e-mail'], patterns: [/[\w.-]+@[\w.-]+\.\w{2,}/gi] },
+  phone: { words: ['phone', 'tel', 'call', 'mobile', 'cell', 'fax'], patterns: [/\+?[\d\s().-]{7,20}/g, /\(\d{3}\)\s*\d{3}[-.]\d{4}/g] },
+  website: { words: ['website', 'url', 'link', 'site', 'web'], patterns: [/https?:\/\/[^\s<]+/gi] },
+  price: { words: ['price', 'cost', 'fee', 'charge', 'rate', 'salary', 'pay', 'amount'], patterns: [/\$[\d,]+(?:\.\d{2})?/g, /\d+(?:,\d{3})*(?:\.\d{2})?\s*(?:dollars|USD)/gi] },
+  date: { words: ['date', 'when', 'deadline', 'schedule', 'time'], patterns: [/\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t)?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s*\d{4})?\b/gi, /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g] },
+  number: { words: ['number', 'count', 'total', 'quantity', 'how many'], patterns: [/\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b/g] },
+};
+
+function smartHighlight(text, query, highlightTerms) {
+  if (!query || !text) return escHtml(text);
+  const safe = escHtml(text);
+  // Use backend highlight terms if available, otherwise fall back to raw query words
+  const queryWords = (highlightTerms && highlightTerms.length > 0)
+    ? highlightTerms.map(w => w.toLowerCase())
+    : query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+
+  // Collect all ranges to highlight
+  let ranges = [];
+
+  // 1. Highlight query/discovered words
+  for (const word of queryWords) {
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('(?<![\\w])(' + escaped + ')(?![\\w])', 'gi');
+    let match;
+    while ((match = re.exec(safe)) !== null) {
+      ranges.push({ start: match.index, end: match.index + match[0].length, type: 'word' });
+    }
+  }
+
+  // 2. Detect semantic patterns based on query words
+  for (const [key, group] of Object.entries(_semanticGroups)) {
+    const triggered = queryWords.some(w => key.includes(w) || w.includes(key) || group.words.some(gw => gw.includes(w) || w.includes(gw)));
+    if (triggered) {
+      for (const pattern of group.patterns) {
+        const re = new RegExp(pattern.source, pattern.flags);
+        let match;
+        while ((match = re.exec(safe)) !== null) {
+          if (match[0].trim().length >= 3) {
+            ranges.push({ start: match.index, end: match.index + match[0].length, type: 'pattern' });
+          }
+        }
+      }
+    }
+  }
+
+  if (ranges.length === 0) return safe;
+
+  // Merge overlapping ranges
+  ranges.sort((a, b) => a.start - b.start || b.end - a.end);
+  const merged = [ranges[0]];
+  for (let i = 1; i < ranges.length; i++) {
+    const last = merged[merged.length - 1];
+    if (ranges[i].start <= last.end) {
+      last.end = Math.max(last.end, ranges[i].end);
+      if (ranges[i].type === 'pattern') last.type = 'pattern';
+    } else {
+      merged.push({ ...ranges[i] });
+    }
+  }
+
+  // Build highlighted string
+  let result = '';
+  let pos = 0;
+  for (const r of merged) {
+    result += safe.substring(pos, r.start);
+    const cls = r.type === 'pattern' ? 'search-highlight pattern-highlight' : 'search-highlight';
+    result += '<span class="' + cls + '">' + safe.substring(r.start, r.end) + '</span>';
+    pos = r.end;
+  }
+  result += safe.substring(pos);
+  return result;
+}
+
+function editorInitSearch() {
+  const input = document.getElementById('editor-search-input');
+  if (!input) return;
+  input.addEventListener('input', function() {
+    clearTimeout(editorSearchTimer);
+    const q = this.value.trim();
+    if (q.length < 2) {
+      if (editorSearchActive) editorClearSearch();
+      document.getElementById('editor-search-count').textContent = '';
+      document.getElementById('editor-search-clear').style.display = 'none';
+      return;
+    }
+    document.getElementById('editor-search-clear').style.display = '';
+    editorSearchTimer = setTimeout(() => editorSearch(q), 500);
+  });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { this.value = ''; editorClearSearch(); }
+  });
+}
+
+async function editorSearch(query) {
+  if (!editorClientId) return;
+  const countEl = document.getElementById('editor-search-count');
+  countEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;"><span class="loading-spinner" style="width:14px;height:14px;border-width:2px;"></span> AI searching...</span>';
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/semantic-search?q=' + encodeURIComponent(query), {
+      method: 'POST',
+      headers: editorAuthHeaders()
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Search failed');
+    const data = await res.json();
+    renderSearchResults(data);
+  } catch (e) { toast(e.message, 'error'); countEl.textContent = ''; }
+}
+
+function renderSearchResults(data) {
+  const detailEl = document.getElementById('editor-detail');
+  if (!editorSearchActive) {
+    editorPreviousDetailHtml = detailEl.innerHTML;
+    editorSearchActive = true;
+  }
+  const countEl = document.getElementById('editor-search-count');
+
+  editorSearchQuery = data.query;
+  editorHighlightTerms = data.highlight_terms || [];
+
+  if (data.total_matches === 0) {
+    countEl.textContent = 'No matches';
+    detailEl.innerHTML = '<p style="color:#999;text-align:center;margin-top:40px;">No semantic matches found for "' + escHtml(data.query) + '"</p>';
+    return;
+  }
+
+  const topicCount = data.results.length;
+  countEl.textContent = data.total_matches + ' match' + (data.total_matches !== 1 ? 'es' : '') + ' across ' + topicCount + ' topic' + (topicCount !== 1 ? 's' : '');
+
+  // Build flat preview data for the sliding panel
+  qaPreviewData = [];
+  for (const group of data.results) {
+    for (const m of group.matches) {
+      qaPreviewData.push({
+        topic_id: group.topic_id,
+        topic_name: group.topic_name,
+        qa_id: m.qa_id,
+        question: m.question,
+        answer_preview: m.answer_preview,
+        similarity: m.similarity,
+        full_answer: null,
+      });
+    }
+  }
+
+  // Bulk action toolbar
+  let html = '<div id="search-bulk-toolbar" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg-stat);border-radius:8px;margin-bottom:12px;position:sticky;top:0;z-index:5;">';
+  html += '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="checkbox" id="search-select-all" onchange="searchToggleSelectAll(this.checked)"> Select All</label>';
+  html += '<span id="search-selected-count" style="font-size:12px;color:#888;"></span>';
+  html += '<div style="margin-left:auto;display:flex;gap:6px;">';
+  html += '<button id="search-bulk-archive-btn" onclick="searchBulkArchive()" style="display:none;padding:4px 12px;font-size:12px;background:#c62828;color:#fff;border:none;border-radius:6px;cursor:pointer;">Archive Selected</button>';
+  html += '<button onclick="searchArchiveAll()" style="padding:4px 14px;font-size:12px;background:#b71c1c;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Archive All ' + data.total_matches + ' Matches</button>';
+  html += '</div></div>';
+
+  html += '<div style="padding:0 0 8px 0;">';
+  for (const group of data.results) {
+    const pct = Math.round(group.confidence * 100);
+    const color = pct >= 70 ? '#2e7d32' : pct >= 40 ? '#e65100' : '#c62828';
+    html += '<div class="search-result-group" style="margin-bottom:16px;">';
+    html += '<div class="group-header" style="display:flex;justify-content:space-between;align-items:center;">';
+    html += '<span style="display:flex;align-items:center;gap:8px;"><input type="checkbox" class="search-group-cb" data-topic-id="' + group.topic_id + '" onchange="searchToggleGroup(this)" onclick="event.stopPropagation()"> <span onclick="this.closest(\'.group-header\').nextElementSibling.style.display=this.closest(\'.group-header\').nextElementSibling.style.display===\'none\'?\'block\':\'none\'" style="cursor:pointer;">' + escHtml(group.topic_name) + '</span> <span style="font-size:11px;color:' + color + ';font-weight:600;">' + pct + '% match</span></span>';
+    html += '<span style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:#888;font-weight:400;">' + group.matches.length + ' QA pair' + (group.matches.length !== 1 ? 's' : '') + '</span>';
+    html += '<button onclick="event.stopPropagation();searchArchiveGroup(\'' + group.topic_id + '\',\'' + escAttr(group.topic_name) + '\',' + group.matches.length + ')" title="Archive ' + group.matches.length + ' matches in this topic" style="padding:2px 6px;background:rgba(198,40,40,0.1);border:1px solid rgba(198,40,40,0.25);border-radius:4px;cursor:pointer;display:flex;align-items:center;line-height:1;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c62828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button></span>';
+    html += '</div>';
+    html += '<div>';
+    for (const m of group.matches) {
+      const simPct = Math.round(m.similarity * 100);
+      const simColor = simPct >= 70 ? '#2e7d32' : simPct >= 40 ? '#e65100' : '#c62828';
+      html += '<div class="search-result-item" style="display:flex;align-items:flex-start;gap:8px;">';
+      html += '<input type="checkbox" class="search-qa-cb" data-qa-id="' + m.qa_id + '" data-topic-id="' + group.topic_id + '" onchange="searchUpdateSelection()" onclick="event.stopPropagation()" style="margin-top:3px;flex-shrink:0;">';
+      html += '<div style="flex:1;min-width:0;cursor:pointer;" onclick="openQAPreview(\'' + group.topic_id + '\',\'' + escAttr(group.topic_name) + '\',\'' + m.qa_id + '\',\'' + escAttr(m.question) + '\',\'' + escAttr(m.answer_preview) + '\',' + m.similarity + ')">';
+      html += '<div style="font-weight:600;font-size:13px;">' + smartHighlight(m.question, data.query, editorHighlightTerms) + '</div>';
+      html += '<div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">' + smartHighlight(m.answer_preview, data.query, editorHighlightTerms) + '</div>';
+      html += '</div>';
+      html += '<span style="font-size:11px;color:' + simColor + ';font-weight:600;white-space:nowrap;flex-shrink:0;">' + simPct + '%</span>';
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  html += '</div>';
+  detailEl.innerHTML = html;
+  detailEl.scrollTop = 0;
+}
+
+// ===== SEARCH BULK ACTIONS =====
+
+function searchToggleSelectAll(checked) {
+  document.querySelectorAll('.search-qa-cb').forEach(cb => cb.checked = checked);
+  document.querySelectorAll('.search-group-cb').forEach(cb => cb.checked = checked);
+  searchUpdateSelection();
+}
+
+function searchToggleGroup(groupCb) {
+  const topicId = groupCb.dataset.topicId;
+  document.querySelectorAll('.search-qa-cb[data-topic-id="' + topicId + '"]').forEach(cb => cb.checked = groupCb.checked);
+  searchUpdateSelection();
+}
+
+function searchUpdateSelection() {
+  const all = document.querySelectorAll('.search-qa-cb');
+  const checked = document.querySelectorAll('.search-qa-cb:checked');
+  const count = checked.length;
+
+  // Count selected groups (topics) vs individual QA pairs
+  const groupCheckedCbs = document.querySelectorAll('.search-group-cb:checked');
+  const topicCount = groupCheckedCbs.length;
+  const qaOnlyCount = count;
+
+  const countEl = document.getElementById('search-selected-count');
+  let label = '';
+  if (topicCount > 0 && qaOnlyCount > 0) label = topicCount + ' topic' + (topicCount !== 1 ? 's' : '') + ', ' + qaOnlyCount + ' QA pairs selected';
+  else if (topicCount > 0) label = topicCount + ' topic' + (topicCount !== 1 ? 's' : '') + ' selected';
+  else if (qaOnlyCount > 0) label = qaOnlyCount + ' QA pair' + (qaOnlyCount !== 1 ? 's' : '') + ' selected';
+  countEl.textContent = label;
+
+  const anySelected = topicCount > 0 || qaOnlyCount > 0;
+  document.getElementById('search-bulk-archive-btn').style.display = anySelected ? '' : 'none';
+
+  const selectAllCb = document.getElementById('search-select-all');
+  selectAllCb.checked = all.length > 0 && count === all.length;
+  selectAllCb.indeterminate = count > 0 && count < all.length;
+
+  // Sync group checkboxes
+  document.querySelectorAll('.search-group-cb').forEach(gcb => {
+    const tid = gcb.dataset.topicId;
+    const groupAll = document.querySelectorAll('.search-qa-cb[data-topic-id="' + tid + '"]');
+    const groupChecked = document.querySelectorAll('.search-qa-cb[data-topic-id="' + tid + '"]:checked');
+    gcb.checked = groupAll.length > 0 && groupChecked.length === groupAll.length;
+    gcb.indeterminate = groupChecked.length > 0 && groupChecked.length < groupAll.length;
+  });
+}
+
+async function searchBulkArchive() {
+  // Collect ALL checked QA pair IDs (including those under checked topic groups)
+  const qaIds = Array.from(document.querySelectorAll('.search-qa-cb:checked')).map(cb => cb.dataset.qaId);
+
+  if (qaIds.length === 0) return;
+
+  let msg = 'Are you sure you want to archive ' + qaIds.length + ' QA pair' + (qaIds.length !== 1 ? 's' : '') + '?';
+  if (!confirm(msg)) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: qaIds })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Archive failed');
+    const data = await res.json();
+    toast(data.message, 'success');
+    // Re-run the search to refresh results
+    const q = document.getElementById('editor-search-input').value.trim();
+    if (q.length >= 2) editorSearch(q);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function searchArchiveAll() {
+  // Collect ALL QA pair IDs from search results (no checkbox needed)
+  const allQaCbs = document.querySelectorAll('.search-qa-cb');
+  const qaIds = Array.from(allQaCbs).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+
+  // Build grouped summary for confirmation
+  const groups = document.querySelectorAll('.search-result-group');
+  let summary = '';
+  groups.forEach(g => {
+    const name = g.querySelector('.group-header span span[onclick]');
+    const count = g.querySelectorAll('.search-qa-cb').length;
+    if (name) summary += '\n  - ' + name.textContent + ': ' + count + ' QA pair' + (count !== 1 ? 's' : '');
+  });
+
+  if (!confirm('Archive ALL ' + qaIds.length + ' matches for "' + editorSearchQuery + '"?\n' + summary + '\n\nThey will be hidden from chat but can be restored later.')) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: qaIds })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Archive failed');
+    const data = await res.json();
+    toast(data.message, 'success');
+    const q = document.getElementById('editor-search-input').value.trim();
+    if (q.length >= 2) editorSearch(q);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function searchArchiveGroup(topicId, topicName, matchCount) {
+  // Collect QA pair IDs only from this topic group
+  const qaIds = Array.from(document.querySelectorAll('.search-qa-cb[data-topic-id="' + topicId + '"]')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+
+  if (!confirm('Archive ' + qaIds.length + ' matching QA pair' + (qaIds.length !== 1 ? 's' : '') + ' from "' + topicName + '"?\n\nOther topics are not affected.')) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: qaIds })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Archive failed');
+    const data = await res.json();
+    toast(data.message, 'success');
+    const q = document.getElementById('editor-search-input').value.trim();
+    if (q.length >= 2) editorSearch(q);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function editorClearSearch() {
+  const input = document.getElementById('editor-search-input');
+  input.value = '';
+  document.getElementById('editor-search-count').textContent = '';
+  document.getElementById('editor-search-clear').style.display = 'none';
+  if (editorSearchActive) {
+    editorSearchActive = false;
+    const detailEl = document.getElementById('editor-detail');
+    if (editorPreviousDetailHtml) {
+      detailEl.innerHTML = editorPreviousDetailHtml;
+      editorPreviousDetailHtml = '';
+    } else {
+      renderEditorDetail();
+    }
+  }
+}
+
+// ===== GOV-17: ARCHIVED ITEMS VIEW =====
+
+let archivedViewActive = false;
+
+async function showTopicArchived(topicId, topicName) {
+  archivedViewActive = true;
+  const btn = document.getElementById('editor-archived-btn');
+  btn.style.background = '#c62828';
+  btn.style.color = '#fff';
+  btn.style.borderColor = '#c62828';
+  btn.textContent = 'Back to Editor';
+  document.getElementById('editor-search-bar').style.display = 'none';
+  document.querySelector('.editor-layout').style.gridTemplateColumns = '1fr';
+  await loadArchivedItems(topicName);
+}
+
+async function toggleArchivedView() {
+  if (archivedViewActive) {
+    exitArchivedView();
+    return;
+  }
+  archivedViewActive = true;
+  const btn = document.getElementById('editor-archived-btn');
+  btn.style.background = '#c62828';
+  btn.style.color = '#fff';
+  btn.style.borderColor = '#c62828';
+  btn.textContent = 'Back to Editor';
+
+  // Hide search bar and expand detail panel to full width
+  document.getElementById('editor-search-bar').style.display = 'none';
+  document.querySelector('.editor-layout').style.gridTemplateColumns = '1fr';
+
+  // Load archived items
+  await loadArchivedItems('');
+}
+
+async function exitArchivedView() {
+  archivedViewActive = false;
+  const btn = document.getElementById('editor-archived-btn');
+  btn.style.background = 'var(--bg-stat)';
+  btn.style.color = 'var(--text-secondary)';
+  btn.style.borderColor = 'var(--border)';
+  btn.textContent = 'Archived';
+
+  document.getElementById('editor-search-bar').style.display = '';
+  document.getElementById('editor-topics').style.display = '';
+  document.querySelector('.editor-layout').style.gridTemplateColumns = '280px 1fr';
+
+  // Invalidate cache and reload — archived items may have been restored
+  if (editorCurrentTopic) {
+    delete editorTopicCache[editorCurrentTopic.id];
+    await editorLoadTopic(editorCurrentTopic.id);
+  }
+  await editorLoadTopics();
+}
+
+async function loadArchivedItems(query) {
+  const topicsEl = document.getElementById('editor-topics');
+  const detailEl = document.getElementById('editor-detail');
+  topicsEl.style.display = 'none';
+
+  try {
+    const url = BASE + '/api/v1/admin/clients/' + editorClientId + '/archived' + (query ? '?q=' + encodeURIComponent(query) : '');
+    const res = await fetch(url, { headers: editorAuthHeaders() });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Failed to load archived items');
+    const data = await res.json();
+    renderArchivedItems(data, query);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function renderArchivedItems(data, query) {
+  const detailEl = document.getElementById('editor-detail');
+
+  // Search bar for archived items
+  let html = '<div style="margin-bottom:12px;">';
+  html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">';
+  html += '<input id="archived-search-input" type="text" placeholder="Search archived items..." value="' + escAttr(query || '') + '" style="flex:1;padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;" onkeyup="if(event.key===\'Enter\')loadArchivedItems(this.value)">';
+  html += '<button onclick="loadArchivedItems(document.getElementById(\'archived-search-input\').value)" style="padding:6px 14px;font-size:13px;">Search</button>';
+  html += '</div>';
+
+  if (data.total === 0) {
+    html += '<div style="text-align:center;padding:40px 0;">';
+    html += '<div style="font-size:48px;margin-bottom:12px;opacity:0.3;">&#128465;</div>';
+    html += '<div style="color:var(--text-secondary);font-size:15px;">' + (query ? 'No archived items matching "' + escHtml(query) + '"' : 'No archived items') + '</div>';
+    html += '<div style="color:var(--text-secondary);font-size:12px;margin-top:4px;">Items you archive from search results will appear here</div>';
+    html += '</div>';
+    detailEl.innerHTML = html + '</div>';
+    return;
+  }
+
+  // Bulk toolbar
+  html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg-stat);border-radius:8px;margin-bottom:12px;">';
+  html += '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="checkbox" id="archived-select-all" onchange="archivedToggleSelectAll(this.checked)"> Select All</label>';
+  html += '<span id="archived-selected-count" style="font-size:12px;color:#888;"></span>';
+  html += '<span style="font-size:12px;color:var(--text-secondary);">' + data.total + ' archived item' + (data.total !== 1 ? 's' : '') + '</span>';
+  html += '<div style="margin-left:auto;display:flex;gap:6px;">';
+  html += '<button id="archived-restore-btn" onclick="archivedBulkRestore()" style="display:none;padding:4px 14px;font-size:12px;background:#2e7d32;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Restore Selected</button>';
+  html += '<button id="archived-restore-all-btn" onclick="archivedRestoreAll()" style="padding:4px 14px;font-size:12px;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Restore All ' + data.total + '</button>';
+  html += '</div></div>';
+
+  // Group by topic
+  const groups = {};
+  for (const item of data.items) {
+    if (!groups[item.topic_id]) groups[item.topic_id] = { topic_name: item.topic_name, items: [] };
+    groups[item.topic_id].items.push(item);
+  }
+
+  for (const [topicId, group] of Object.entries(groups)) {
+    html += '<div style="margin-bottom:16px;">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">';
+    html += '<span style="display:flex;align-items:center;gap:8px;">';
+    html += '<input type="checkbox" class="archived-group-cb" data-topic-id="' + topicId + '" onchange="archivedToggleGroup(this)">';
+    html += '<span style="font-weight:600;color:var(--text-primary);font-size:14px;">' + escHtml(group.topic_name) + '</span>';
+    html += '</span>';
+    html += '<span style="display:flex;align-items:center;gap:8px;">';
+    html += '<span style="font-size:12px;color:#888;">' + group.items.length + ' QA pair' + (group.items.length !== 1 ? 's' : '') + '</span>';
+    html += '<button onclick="archivedRestoreGroup(\'' + topicId + '\',\'' + escAttr(group.topic_name) + '\')" style="padding:2px 8px;font-size:11px;background:#2e7d32;color:#fff;border:none;border-radius:4px;cursor:pointer;">Restore</button>';
+    html += '</span></div>';
+
+    for (const item of group.items) {
+      html += '<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0 6px 24px;border-bottom:1px solid var(--border);">';
+      html += '<input type="checkbox" class="archived-qa-cb" data-qa-id="' + item.id + '" data-topic-id="' + topicId + '" onchange="archivedUpdateSelection()" style="margin-top:3px;flex-shrink:0;">';
+      html += '<div style="flex:1;min-width:0;">';
+      html += '<div style="font-weight:600;font-size:13px;color:var(--text-primary);">' + escHtml(item.question) + '</div>';
+      html += '<div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">' + escHtml(item.answer.substring(0, 120)) + (item.answer.length > 120 ? '...' : '') + '</div>';
+      html += '</div>';
+      html += '<button onclick="archivedRestoreSingle(\'' + item.id + '\')" style="padding:2px 8px;font-size:11px;background:#2e7d32;color:#fff;border:none;border-radius:4px;cursor:pointer;flex-shrink:0;white-space:nowrap;">Restore</button>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+
+  html += '</div>';
+  detailEl.innerHTML = html;
+  detailEl.scrollTop = 0;
+}
+
+function archivedToggleSelectAll(checked) {
+  document.querySelectorAll('.archived-qa-cb').forEach(cb => cb.checked = checked);
+  document.querySelectorAll('.archived-group-cb').forEach(cb => cb.checked = checked);
+  archivedUpdateSelection();
+}
+
+function archivedToggleGroup(groupCb) {
+  const topicId = groupCb.dataset.topicId;
+  document.querySelectorAll('.archived-qa-cb[data-topic-id="' + topicId + '"]').forEach(cb => cb.checked = groupCb.checked);
+  archivedUpdateSelection();
+}
+
+function archivedUpdateSelection() {
+  const all = document.querySelectorAll('.archived-qa-cb');
+  const checked = document.querySelectorAll('.archived-qa-cb:checked');
+  const count = checked.length;
+
+  const countEl = document.getElementById('archived-selected-count');
+  countEl.textContent = count > 0 ? count + ' selected' : '';
+  document.getElementById('archived-restore-btn').style.display = count > 0 ? '' : 'none';
+
+  const selectAllCb = document.getElementById('archived-select-all');
+  selectAllCb.checked = all.length > 0 && count === all.length;
+  selectAllCb.indeterminate = count > 0 && count < all.length;
+
+  document.querySelectorAll('.archived-group-cb').forEach(gcb => {
+    const tid = gcb.dataset.topicId;
+    const groupAll = document.querySelectorAll('.archived-qa-cb[data-topic-id="' + tid + '"]');
+    const groupChecked = document.querySelectorAll('.archived-qa-cb[data-topic-id="' + tid + '"]:checked');
+    gcb.checked = groupAll.length > 0 && groupChecked.length === groupAll.length;
+    gcb.indeterminate = groupChecked.length > 0 && groupChecked.length < groupAll.length;
+  });
+}
+
+async function archivedCallRestore(qaIds) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-restore', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ qa_pair_ids: qaIds })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Restore failed');
+    const data = await res.json();
+    toast(data.message, 'success');
+    // Reload archived view
+    const q = document.getElementById('archived-search-input')?.value || '';
+    await loadArchivedItems(q);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function archivedBulkRestore() {
+  const qaIds = Array.from(document.querySelectorAll('.archived-qa-cb:checked')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+  if (!confirm('Restore ' + qaIds.length + ' QA pair' + (qaIds.length !== 1 ? 's' : '') + '? They will become visible in chat again.')) return;
+  await archivedCallRestore(qaIds);
+}
+
+async function archivedRestoreAll() {
+  const qaIds = Array.from(document.querySelectorAll('.archived-qa-cb')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+  if (!confirm('Restore ALL ' + qaIds.length + ' archived QA pairs? They will become visible in chat again.')) return;
+  await archivedCallRestore(qaIds);
+}
+
+async function archivedRestoreGroup(topicId, topicName) {
+  const qaIds = Array.from(document.querySelectorAll('.archived-qa-cb[data-topic-id="' + topicId + '"]')).map(cb => cb.dataset.qaId);
+  if (qaIds.length === 0) return;
+  if (!confirm('Restore ' + qaIds.length + ' QA pair' + (qaIds.length !== 1 ? 's' : '') + ' from "' + topicName + '"?')) return;
+  await archivedCallRestore(qaIds);
+}
+
+async function archivedRestoreSingle(qaId) {
+  await archivedCallRestore([qaId]);
+}
+
+async function editorJumpToResult(topicId, qaId) {
+  editorClearSearch();
+  document.getElementById('editor-search-input').value = '';
+  // Load the topic
+  await editorLoadTopic(topicId);
+  // Scroll to and flash the matched QA card
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.qa-card');
+    for (const card of cards) {
+      if (card.dataset.qaId === qaId) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('flash-highlight');
+        setTimeout(() => card.classList.remove('flash-highlight'), 1500);
+        break;
+      }
+    }
+  }, 100);
+}
+
+async function editorLoadTopics() {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics', { headers: editorFetchHeaders() });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (!res.ok) throw new Error('Failed to load topics');
+    editorTopics = await res.json();
+    renderEditorTopics();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function _fetchTopicDetail(topicId) {
+  const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId, { headers: editorFetchHeaders() });
+  if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return null; }
+  if (!res.ok) return null;
+  const data = await res.json();
+  editorTopicCache[topicId] = data;
+  return data;
+}
+
+async function editorLoadTopicKeepMiller(topicId) {
+  let topic = editorTopicCache[topicId];
+  if (!topic) {
+    // Show loading in header
+    const headerEl = document.querySelector('.qa-header');
+    if (headerEl) {
+      const qaSpan = headerEl.querySelector('span[style*="888"]');
+      if (qaSpan) qaSpan.textContent = 'Loading...';
+    }
+    topic = await _fetchTopicDetail(topicId);
+    if (!topic) return;
+  }
+  editorCurrentTopic = topic;
+  editorSelectedQA.clear();
+  editorEditingId = null;
+  document.getElementById('editor-save-status').classList.add('hidden');
+  renderEditorTopics();
+  // Update header only, don't re-render Miller
+  const headerEl = document.querySelector('.qa-header');
+  if (headerEl) {
+    const t = editorCurrentTopic;
+    headerEl.querySelector('h3').textContent = t.topic_name;
+    const rootSpan = headerEl.querySelector('span[style*="94a3b8"]');
+    if (rootSpan) rootSpan.textContent = editorRootLabel;
+    const urlSpan = headerEl.querySelector('.url');
+    if (urlSpan) { urlSpan.href = t.original_url || ''; urlSpan.textContent = t.original_url || ''; }
+    const qaSpan = headerEl.querySelector('span[style*="888"]');
+    if (qaSpan) qaSpan.textContent = t.qa_pairs.length + ' Q&A pairs';
+  }
+}
+
+async function editorLoadTopic(topicId) {
+  let topic = editorTopicCache[topicId];
+  if (!topic) {
+    // Show loading spinner in detail area
+    const detailEl = document.getElementById('editor-detail');
+    if (detailEl) detailEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:200px;color:#94a3b8;"><div class="loading-spinner"></div><span style="margin-left:12px;font-size:14px;">Loading Q&A pairs...</span></div>';
+    topic = await _fetchTopicDetail(topicId);
+    if (!topic) return;
+  }
+  editorCurrentTopic = topic;
+  editorSelectedQA.clear();
+  editorEditingId = null;
+  document.getElementById('editor-save-status').classList.add('hidden');
+  renderEditorTopics();
+  renderEditorDetail();
+}
+
+function renderEditorTopics() {
+  const container = document.getElementById('editor-topics');
+  let contentEl = container.querySelector('.topic-list-content');
+  if (!contentEl) {
+    contentEl = document.createElement('div');
+    contentEl.className = 'topic-list-content';
+    container.appendChild(contentEl);
+  }
+  if (editorTopics.length === 0) { contentEl.innerHTML = '<p style="color:#999;font-size:13px;">No topics found.</p>'; return; }
+  // Sort: unsorted pinned to top, then by topic_index
+  const sorted = [...editorTopics].sort((a, b) => {
+    if (a.topic_name === '__unsorted__') return -1;
+    if (b.topic_name === '__unsorted__') return 1;
+    return a.topic_index - b.topic_index;
+  });
+  contentEl.innerHTML = sorted.map(t => {
+    const isUnsorted = t.topic_name === '__unsorted__';
+    const displayName = isUnsorted ? 'Unsorted Inbox' : t.topic_name;
+    const st = t.status || 'published';
+    const statusDot = st !== 'published' && !isUnsorted ? `<span class="status-badge ${st}" style="margin-left:4px;">${st}</span>` : '';
+    const unsortedCls = isUnsorted ? ' unsorted' : '';
+    // Hide unsorted if empty
+    if (isUnsorted && t.qa_count === 0) return '';
+    const archivedBadge = t.archived_count > 0 ? `<span style="font-size:10px;color:#ef5350;margin-left:4px;" title="${t.archived_count} archived">🗑${t.archived_count}</span>` : '';
+    return `<div class="topic-item${unsortedCls} ${editorCurrentTopic && editorCurrentTopic.id === t.id ? 'active' : ''}" onclick="editorLoadTopic('${t.id}')">
+      <span class="name">${escHtml(displayName)}${statusDot}</span>
+      <span class="count">${t.qa_count}${archivedBadge}</span>
+    </div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function renderEditorDetail() {
+  const el = document.getElementById('editor-detail');
+  const t = editorCurrentTopic;
+  if (!t) { el.innerHTML = '<p style="color:#999;text-align:center;margin-top:40px;">Select a topic to view Q&A pairs</p>'; return; }
+
+  const isUnsorted = t.topic_name === '__unsorted__';
+  const displayTopicName = isUnsorted ? 'Unsorted Inbox' : t.topic_name;
+  const urlHtml = t.original_url && !isUnsorted ? `<a class="url" href="${escHtml(t.original_url)}" target="_blank">${escHtml(t.original_url)}</a>` : '';
+  const selectedCount = editorSelectedQA.size;
+
+  const topicStatus = t.status || 'published';
+  const statusSelectHtml = `<select class="status-select" onchange="changeTopicStatus('${t.id}',this.value)">
+    <option value="published" ${topicStatus==='published'?'selected':''}>Published</option>
+    <option value="draft" ${topicStatus==='draft'?'selected':''}>Draft</option>
+    <option value="archived" ${topicStatus==='archived'?'selected':''}>Archived</option>
+  </select>`;
+
+  let html = `
+    <div class="qa-header-sticky">
+      <div class="qa-header" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <span style="font-size:12px;color:#94a3b8;">${escHtml(editorRootLabel)}</span>
+          <h3 style="margin:0;white-space:nowrap;">${escHtml(displayTopicName)}</h3>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            ${urlHtml ? `<span style="font-size:12px;">${urlHtml}</span>` : ''}
+            <span style="font-size:13px;color:#888;white-space:nowrap;">${t.qa_pairs.length} Q&A pairs${selectedCount > 0 ? ' &middot; ' + selectedCount + ' selected' : ''}</span>
+            ${t.archived_count > 0 ? `<span onclick="showTopicArchived('${t.id}','${escAttr(displayTopicName)}')" style="font-size:12px;color:#ef5350;cursor:pointer;padding:2px 8px;background:rgba(239,83,80,0.1);border-radius:4px;white-space:nowrap;" title="View archived QA pairs from this topic">🗑 ${t.archived_count} archived</span>` : ''}
+            ${statusSelectHtml}
+            ${freshnessLabel(t.reviewed_at)}
+          </div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;">
+          <button class="btn-secondary" onclick="markTopicReviewed('${t.id}')" style="font-size:11px;padding:4px 10px;" title="Mark as reviewed">Mark Reviewed</button>
+          ${!editorShowTree ? `<button onclick="editorStartNewQA()" style="font-size:13px;padding:6px 14px;background:#1565c0;">+ Add Q&A</button>` : ''}
+          ${!editorShowTree ? `<button onclick="editorArchiveSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;background:#c62828;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;">Archive (${selectedCount})</button>` : ''}
+          ${!editorShowTree ? `<button class="btn-danger" onclick="editorDeleteSelected()" ${selectedCount === 0 ? 'disabled' : ''} style="font-size:13px;padding:6px 14px;">Delete (${selectedCount})</button>` : ''}
+          <button class="btn-tree" onclick="editorToggleTree()" style="font-size:13px;padding:6px 14px;">${editorShowTree ? 'Hide Navigator' : 'Show Navigator'}</button>
+          <button class="btn-secondary" onclick="editorCurrentTopic=null;editorSelectedQA.clear();renderEditorDetail();renderEditorTopics();" style="padding:6px 12px;font-size:12px;">Close</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  html += '<div class="qa-items-scroll">';
+
+  if (editorShowTree) {
+    html += '<div id="editor-miller-container" class="miller-container" style="height:calc(100vh - 280px);"></div>';
+    html += '</div>'; // close .qa-items-scroll
+    el.innerHTML = html;
+    el.scrollTop = 0;
+    setTimeout(() => renderEditorMiller(), 0);
+    return;
+  }
+
+  // GOV-12: Inline add new QA card
+  if (editorAddingNew) {
+    html += `<div class="qa-card adding" data-qa-id="new">
+      <div class="edit-fields">
+        <label style="font-size:12px;">Question</label>
+        <input type="text" id="new-qa-question" placeholder="Type your question...">
+        <label style="font-size:12px;">Answer</label>
+        <textarea id="new-qa-answer" placeholder="Type the answer..."></textarea>
+        <div class="qa-actions">
+          <button onclick="editorSaveNewQA()" style="background:#2e7d32;">Save</button>
+          <button class="btn-secondary" onclick="editorCancelNewQA()">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Unsorted topic banner
+  if (t.topic_name === '__unsorted__') {
+    html += '<div style="padding:12px;background:#fffde7;border:1px solid #ffe082;border-radius:8px;margin-bottom:12px;font-size:13px;color:#f57f17;">These Q&A pairs haven\'t been assigned to a topic yet. Edit or move them to the right topic.</div>';
+  }
+
+  // Empty topic with archived items — show clear explanation + restore action
+  if (t.qa_pairs.length === 0 && t.archived_count > 0) {
+    const dn = isUnsorted ? 'Unsorted Inbox' : displayTopicName;
+    html += `<div style="text-align:center;padding:48px 24px;">
+      <div style="font-size:48px;margin-bottom:12px;opacity:0.3;">&#128465;</div>
+      <div style="font-size:15px;color:var(--text-primary);font-weight:600;margin-bottom:6px;">All Q&A pairs in this topic have been archived</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">${t.archived_count} archived item${t.archived_count !== 1 ? 's' : ''} from "${escHtml(dn)}"</div>
+      <button onclick="showTopicArchived('${t.id}','${escAttr(dn)}')" style="padding:8px 20px;font-size:13px;background:#1565c0;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;">View & Restore Archived Items</button>
+    </div>`;
+  } else if (t.qa_pairs.length === 0) {
+    html += '<div style="text-align:center;padding:48px 24px;color:var(--text-secondary);font-size:14px;">No Q&A pairs in this topic yet. Click "+ Add Q&A" to create one.</div>';
+  }
+
+  html += t.qa_pairs.map(qa => {
+    const isSelected = editorSelectedQA.has(qa.id);
+    const isEditing = editorEditingId === qa.id;
+    let cls = 'qa-card';
+    if (isEditing) cls += ' editing';
+    else if (isSelected) cls += ' selected';
+
+    if (isEditing) {
+      return `<div class="${cls}" data-qa-id="${qa.id}">
+        <div class="edit-fields">
+          <label style="font-size:12px;">Question</label>
+          <input type="text" id="edit-q-${qa.id}" value="${escHtml(qa.question)}">
+          <label style="font-size:12px;">Answer</label>
+          <textarea id="edit-a-${qa.id}">${escHtml(qa.answer)}</textarea>
+          <div class="qa-actions">
+            <button onclick="editorSaveEdit('${qa.id}')" style="background:#2e7d32;">Save</button>
+            <button class="btn-secondary" onclick="editorCancelEdit()">Cancel</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    const bucketHtml = qa.is_bucketed ? `<span class="bucket-tag">Bucket: ${escHtml(qa.bucket_id || '')}</span>` : '';
+    const reviewStatus = qa.review_status || 'approved';
+    const reviewSelectHtml = `<select class="review-select rs-${reviewStatus}" onchange="changeQAReviewStatus('${qa.id}',this.value,this)" title="Review status">
+      <option value="approved" ${reviewStatus==='approved'?'selected':''}>Approved</option>
+      <option value="pending" ${reviewStatus==='pending'?'selected':''}>Pending</option>
+      <option value="rejected" ${reviewStatus==='rejected'?'selected':''}>Rejected</option>
+    </select>`;
+    if (reviewStatus !== 'approved') cls += ' ' + reviewStatus;
+    return `<div class="${cls}" data-qa-id="${qa.id}">
+      <div class="qa-row">
+        <input type="checkbox" class="qa-checkbox" ${isSelected ? 'checked' : ''} onchange="editorToggleQA('${qa.id}')">
+        <div class="qa-content">
+          <div class="q">${escHtml(qa.question)}</div>
+          <div class="a">${escHtml(qa.answer)}</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">${bucketHtml} ${reviewSelectHtml}</div>
+        </div>
+        <button class="btn-edit" onclick="editorStartEdit('${qa.id}','${escAttr(qa.question)}','${escAttr(qa.answer)}')" title="Edit">&#9998;</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  html += '</div>'; // close .qa-items-scroll
+
+  el.innerHTML = html;
+  el.scrollTop = 0;
+}
+
+function escAttr(s) {
+  return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/\n/g,'\\n');
+}
+
+function editorToggleQA(id) {
+  if (editorSelectedQA.has(id)) editorSelectedQA.delete(id);
+  else editorSelectedQA.add(id);
+  renderEditorDetail();
+}
+
+function editorStartEdit(id, question, answer) {
+  editorEditingId = id;
+  document.getElementById('editor-save-status').classList.add('hidden');
+  renderEditorDetail();
+}
+
+function editorCancelEdit() {
+  editorEditingId = null;
+  renderEditorDetail();
+}
+
+async function editorSaveEdit(qaId) {
+  const q = document.getElementById('edit-q-' + qaId).value.trim();
+  const a = document.getElementById('edit-a-' + qaId).value.trim();
+  if (!q || !a) { toast('Question and answer cannot be empty', 'error'); return; }
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/qa-pairs/' + qaId, {
+      method: 'PUT',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ new_question: q, new_answer: a })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Save failed');
+
+    editorEditingId = null;
+    const statusEl = document.getElementById('editor-save-status');
+    if (data.re_embedded) {
+      statusEl.textContent = 'Saved — re-embedded';
+      statusEl.className = 'save-indicator re-embedded';
+    } else {
+      statusEl.textContent = 'Saved — embedding unchanged';
+      statusEl.className = 'save-indicator unchanged';
+    }
+    statusEl.classList.remove('hidden');
+    // Invalidate this topic's cache and re-fetch just this one
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+    await editorLoadTopics();  // refresh sidebar counts
+    toast('QA pair updated!');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function editorDeleteSelected() {
+  const ids = Array.from(editorSelectedQA);
+  if (ids.length === 0) return;
+  if (!confirm('Delete ' + ids.length + ' Q&A pair(s)?')) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/qa-pairs/delete', {
+      method: 'POST',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ qa_pair_ids: ids })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Delete failed');
+
+    editorSelectedQA.clear();
+    toast('Deleted ' + data.deleted_count + ' QA pair(s)');
+    // Invalidate this topic's cache and re-fetch just this one
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+    await editorLoadTopics();  // refresh sidebar counts
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function editorArchiveSelected() {
+  const ids = Array.from(editorSelectedQA);
+  if (ids.length === 0) return;
+  if (!confirm('Archive ' + ids.length + ' Q&A pair' + (ids.length !== 1 ? 's' : '') + '? They will be hidden from chat but can be restored later.')) return;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/bulk-archive', {
+      method: 'POST',
+      headers: { ...editorAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic_ids: [], qa_pair_ids: ids })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Archive failed');
+
+    editorSelectedQA.clear();
+    toast(data.message, 'success');
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+    await editorLoadTopics();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-12: Floating QA Preview Panel =====
+
+let qaPreviewData = [];    // flat list: [{topic_id, topic_name, qa_id, question, answer_preview, similarity}, ...]
+let qaPreviewIndex = 0;
+let qaPreviewTopicCache = {};  // qa_id → full answer (fetched on demand)
+
+function openQAPreview(topicId, topicName, qaId, question, answerPreview, similarity) {
+  // Build flat list from current search results if not already built
+  // We'll rebuild it each time from the last search results
+  qaPreviewIndex = qaPreviewData.findIndex(d => d.qa_id === qaId);
+  if (qaPreviewIndex === -1) qaPreviewIndex = 0;
+
+  renderQAPreview();
+  document.getElementById('qa-preview-panel').classList.add('open');
+  document.getElementById('qa-preview-backdrop').classList.add('open');
+}
+
+function closeQAPreview() {
+  document.getElementById('qa-preview-panel').classList.remove('open');
+  document.getElementById('qa-preview-backdrop').classList.remove('open');
+}
+
+function qaPreviewPrev() {
+  if (qaPreviewIndex > 0) { qaPreviewIndex--; renderQAPreview(); }
+}
+
+function qaPreviewNext() {
+  if (qaPreviewIndex < qaPreviewData.length - 1) { qaPreviewIndex++; renderQAPreview(); }
+}
+
+async function renderQAPreview() {
+  const item = qaPreviewData[qaPreviewIndex];
+  if (!item) return;
+
+  const simPct = Math.round(item.similarity * 100);
+  const simColor = simPct >= 70 ? '#2e7d32' : simPct >= 40 ? '#e65100' : '#c62828';
+
+  document.getElementById('qa-preview-title').innerHTML = escHtml(item.topic_name) + '<span class="qa-preview-sim" style="background:' + (simPct >= 70 ? '#e8f5e9' : simPct >= 40 ? '#fff3e0' : '#ffebee') + ';color:' + simColor + ';">' + simPct + '%</span>';
+
+  const bodyEl = document.getElementById('qa-preview-body');
+
+  // Show what we have, then try to fetch full answer
+  const q = editorSearchQuery;
+  bodyEl.innerHTML =
+    '<div class="qa-preview-topic">' + escHtml(item.topic_name) + '</div>' +
+    '<div class="qa-preview-q">' + smartHighlight(item.question, q, editorHighlightTerms) + '</div>' +
+    '<div class="qa-preview-a" id="qa-preview-answer">' + smartHighlight(item.full_answer || item.answer_preview, q, editorHighlightTerms) + (item.full_answer ? '' : '...') + '</div>';
+
+  // Update counter + nav buttons
+  document.getElementById('qa-preview-counter').textContent = (qaPreviewIndex + 1) + ' of ' + qaPreviewData.length;
+  document.getElementById('qa-preview-prev').disabled = qaPreviewIndex === 0;
+  document.getElementById('qa-preview-next').disabled = qaPreviewIndex === qaPreviewData.length - 1;
+
+  // Fetch full answer if not cached
+  if (!item.full_answer) {
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + item.topic_id, { headers: editorFetchHeaders() });
+      if (res.ok) {
+        const topicData = await res.json();
+        editorTopicCache[item.topic_id] = topicData;
+        const qa = topicData.qa_pairs.find(q => q.id === item.qa_id);
+        if (qa) {
+          item.full_answer = qa.answer;
+          // Update if still viewing the same item
+          const answerEl = document.getElementById('qa-preview-answer');
+          if (answerEl && qaPreviewData[qaPreviewIndex] === item) {
+            answerEl.innerHTML = smartHighlight(qa.answer, editorSearchQuery, editorHighlightTerms);
+          }
+        }
+      }
+    } catch { /* silent */ }
+  } else {
+    document.getElementById('qa-preview-answer').innerHTML = smartHighlight(item.full_answer, editorSearchQuery, editorHighlightTerms);
+  }
+}
+
+function qaPreviewGoToTopic() {
+  const item = qaPreviewData[qaPreviewIndex];
+  if (!item) return;
+  closeQAPreview();
+  editorClearSearch();
+  editorJumpToResult(item.topic_id, item.qa_id);
+}
+
+// ===== GOV-12: Inline Add Q&A =====
+
+function editorStartNewQA() {
+  editorAddingNew = true;
+  editorEditingId = null;
+  document.getElementById('editor-save-status').classList.add('hidden');
+  renderEditorDetail();
+  setTimeout(() => {
+    const el = document.getElementById('new-qa-question');
+    if (el) el.focus();
+  }, 50);
+}
+
+function editorCancelNewQA() {
+  editorAddingNew = false;
+  renderEditorDetail();
+}
+
+async function editorSaveNewQA() {
+  const q = document.getElementById('new-qa-question').value.trim();
+  const a = document.getElementById('new-qa-answer').value.trim();
+  if (!q || !a) { toast('Question and answer cannot be empty', 'error'); return; }
+
+  const btn = document.querySelector('.qa-card.adding button[style*="2e7d32"]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + editorCurrentTopic.id + '/qa-pairs', {
+      method: 'POST',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ question: q, answer: a })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (res.status === 409) { toast('Duplicate QA pair already exists', 'error'); if (btn) { btn.disabled = false; btn.textContent = 'Save'; } return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Save failed');
+
+    editorAddingNew = false;
+    delete editorTopicCache[editorCurrentTopic.id];
+    await editorLoadTopic(editorCurrentTopic.id);
+    await editorLoadTopics();
+    toast('New QA pair created!');
+  } catch (e) {
+    toast(e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Save'; }
+  }
+}
+
+// ===== GOV-12: Smart Add Modal =====
+
+function openSmartAddModal() {
+  document.getElementById('smart-add-modal').classList.remove('hidden');
+  document.getElementById('smart-add-question').value = '';
+  document.getElementById('smart-add-answer').value = '';
+  document.getElementById('smart-add-suggestions').innerHTML = '';
+  document.getElementById('smart-add-miller').classList.add('hidden');
+  document.getElementById('smart-add-miller').innerHTML = '';
+  const hintEl = document.getElementById('smart-add-hint');
+  if (hintEl) hintEl.style.display = '';
+  smartAddUnsortedTopicId = null;
+  setTimeout(() => document.getElementById('smart-add-question').focus(), 50);
+}
+
+function closeSmartAddModal() {
+  document.getElementById('smart-add-modal').classList.add('hidden');
+}
+
+function smartAddDebounce() {
+  clearTimeout(smartAddTimer);
+  const q = document.getElementById('smart-add-question').value.trim();
+  if (q.length < 2) {
+    document.getElementById('smart-add-suggestions').innerHTML = '';
+    return;
+  }
+  smartAddTimer = setTimeout(() => smartAddFetchSuggestions(), 500);
+}
+
+async function smartAddFetchSuggestions() {
+  const q = document.getElementById('smart-add-question').value.trim();
+  const a = document.getElementById('smart-add-answer').value.trim();
+  if (q.length < 2) return;
+
+  const sugEl = document.getElementById('smart-add-suggestions');
+  sugEl.innerHTML = '<div style="display:flex;align-items:center;gap:8px;padding:12px;color:var(--text-muted);"><div class="loading-spinner" style="width:16px;height:16px;border-width:2px;"></div> Finding best topics...</div>';
+
+  try {
+    const body = { question: q };
+    if (a) body.answer = a;
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/suggest-topic', {
+      method: 'POST',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify(body)
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Suggestion failed');
+
+    smartAddUnsortedTopicId = data.unsorted_topic_id;
+    renderSmartAddSuggestions(data.suggestions);
+  } catch (e) {
+    sugEl.innerHTML = '<p style="color:#c62828;font-size:13px;">Failed: ' + escHtml(e.message) + '</p>';
+  }
+}
+
+function renderSmartAddSuggestions(suggestions) {
+  const sugEl = document.getElementById('smart-add-suggestions');
+  const hintEl = document.getElementById('smart-add-hint');
+  if (hintEl) hintEl.style.display = 'none';
+  if (!suggestions.length) {
+    sugEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;padding:8px 0;">No matching topics found. Use Browse or save to Unsorted.</p>';
+    return;
+  }
+
+  sugEl.innerHTML = '<label style="margin-bottom:8px;">Suggested Topics</label>' + suggestions.map(s => {
+    const pct = Math.round(s.confidence * 100);
+    const color = pct >= 70 ? '#2e7d32' : pct >= 40 ? '#e65100' : '#c62828';
+    const pathDisplay = s.semantic_path && s.semantic_path !== '__unsorted__' ? s.semantic_path.replace(/^https?:\/\/[^/]+\/?/, '').replace(/\//g, ' / ') : '';
+    const displayName = s.topic_name === '__unsorted__' ? 'Unsorted Inbox' : escHtml(s.topic_name);
+    return `<div class="smart-add-suggestion" onclick="smartAddSelectTopic('${s.topic_id}','${escAttr(s.topic_name)}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="sa-topic">${displayName}</span>
+        <span style="font-size:12px;font-weight:600;color:${color};">${pct}% match</span>
+      </div>
+      ${pathDisplay ? '<div class="sa-path">' + escHtml(pathDisplay) + '</div>' : ''}
+      <div class="sa-match">Best match: "${escHtml(s.top_match_question.length > 80 ? s.top_match_question.substring(0,80) + '...' : s.top_match_question)}"</div>
+      <div class="sa-bar"><div class="sa-fill" style="width:${pct}%;background:${color};"></div></div>
+    </div>`;
+  }).join('');
+}
+
+async function smartAddSelectTopic(topicId, topicName) {
+  const q = document.getElementById('smart-add-question').value.trim();
+  const a = document.getElementById('smart-add-answer').value.trim();
+  if (!q || !a) { toast('Please fill in both question and answer', 'error'); return; }
+
+  // Disable all suggestion cards
+  document.querySelectorAll('.smart-add-suggestion').forEach(el => {
+    el.style.pointerEvents = 'none';
+    el.style.opacity = '0.6';
+  });
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId + '/qa-pairs', {
+      method: 'POST',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ question: q, answer: a })
+    });
+    if (res.status === 401 || res.status === 403) { dashboardLogout(); toast('Session expired', 'error'); return; }
+    if (res.status === 409) { toast('Duplicate QA pair already exists', 'error'); return; }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Save failed');
+
+    closeSmartAddModal();
+    // Invalidate + refresh
+    delete editorTopicCache[topicId];
+    await editorLoadTopics();
+    if (editorCurrentTopic && editorCurrentTopic.id === topicId) {
+      await editorLoadTopic(topicId);
+    }
+    const displayName = topicName === '__unsorted__' ? 'Unsorted Inbox' : topicName;
+    toast('QA pair added to "' + displayName + '"!');
+  } catch (e) {
+    toast(e.message, 'error');
+    document.querySelectorAll('.smart-add-suggestion').forEach(el => {
+      el.style.pointerEvents = '';
+      el.style.opacity = '';
+    });
+  }
+}
+
+async function smartAddSaveUnsorted() {
+  const q = document.getElementById('smart-add-question').value.trim();
+  const a = document.getElementById('smart-add-answer').value.trim();
+  if (!q || !a) { toast('Please fill in both question and answer', 'error'); return; }
+
+  // Ensure we have the unsorted topic ID
+  if (!smartAddUnsortedTopicId) {
+    // Trigger a suggestion fetch to get it
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/suggest-topic', {
+        method: 'POST',
+        headers: editorAuthHeaders(),
+        body: JSON.stringify({ question: q })
+      });
+      const data = await res.json();
+      if (res.ok) smartAddUnsortedTopicId = data.unsorted_topic_id;
+    } catch {}
+  }
+
+  if (!smartAddUnsortedTopicId) {
+    toast('Unable to create unsorted inbox. Please try Browse Topics instead.', 'error');
+    return;
+  }
+
+  await smartAddSelectTopic(smartAddUnsortedTopicId, '__unsorted__');
+}
+
+function smartAddShowBrowser() {
+  const container = document.getElementById('smart-add-miller');
+  if (!container.classList.contains('hidden')) {
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+  container.classList.remove('hidden');
+  container.innerHTML = '<div class="smart-add-miller-container" id="smart-add-miller-cols"></div>';
+
+  const millerCols = document.getElementById('smart-add-miller-cols');
+  const treeData = buildTreeTabData(editorTopics);
+
+  let startChildren = treeData.children || [];
+  let startTitle = 'Site';
+  if (startChildren.length === 1) {
+    startTitle = startChildren[0].name;
+    startChildren = startChildren[0].children || [];
+  }
+  startChildren = startChildren.filter(c => !c._isQA);
+  const col = smartAddMillerColumn(startTitle, startChildren, 0, millerCols);
+  millerCols.appendChild(col);
+}
+
+function smartAddMillerColumn(title, items, depth, container) {
+  const col = document.createElement('div');
+  col.className = 'miller-column';
+  col.dataset.depth = depth;
+
+  const header = document.createElement('div');
+  header.className = 'miller-column-header';
+  header.textContent = title + ' (' + items.length + ')';
+  col.appendChild(header);
+
+  const body = document.createElement('div');
+  body.className = 'miller-column-body';
+
+  for (const item of items) {
+    if (item._isQA) continue;
+
+    const row = document.createElement('div');
+    row.className = 'miller-item';
+    row.dataset.name = item.name;
+
+    const icon = document.createElement('span');
+    icon.className = 'mi-icon';
+    if (item._topicId) icon.classList.add('topic');
+    else if (item._isPath) icon.classList.add('path');
+    else icon.classList.add('topic');
+    row.appendChild(icon);
+
+    const label = document.createElement('span');
+    label.className = 'mi-label';
+    label.textContent = item._isPath ? '/' + item.name : item.name;
+    row.appendChild(label);
+
+    if (item._qaCount) {
+      const count = document.createElement('span');
+      count.className = 'mi-count';
+      count.textContent = item._qaCount + ' QA';
+      row.appendChild(count);
+    }
+
+    const nonQaChildren = (item.children || []).filter(c => !c._isQA);
+    if (nonQaChildren.length || item._qaCount) {
+      const chevron = document.createElement('span');
+      chevron.className = 'mi-chevron';
+      chevron.textContent = '\u203A';
+      row.appendChild(chevron);
+    }
+
+    row.addEventListener('click', () => {
+      body.querySelectorAll('.miller-item').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+
+      // Remove deeper columns
+      container.querySelectorAll('.miller-column').forEach(c => {
+        const d = parseInt(c.dataset.depth);
+        if (!isNaN(d) && d > depth) c.remove();
+      });
+
+      if (item._topicId) {
+        // Show select button
+        if (nonQaChildren.length) {
+          const subCol = smartAddMillerColumn(item.name, nonQaChildren, depth + 1, container);
+          container.appendChild(subCol);
+        }
+        // Add a "select" preview column
+        const preview = document.createElement('div');
+        preview.className = 'miller-column';
+        preview.dataset.depth = depth + (nonQaChildren.length ? 2 : 1);
+        const prevBody = document.createElement('div');
+        prevBody.className = 'miller-preview';
+        prevBody.innerHTML =
+          '<h4>' + escapeHtml(item.name) + '</h4>' +
+          '<div class="mp-meta">' + (item._qaCount || 0) + ' QA pairs</div>' +
+          '<button onclick="smartAddSelectTopic(\'' + item._topicId + '\',\'' + escAttr(item.name) + '\')" style="margin-top:12px;font-size:13px;padding:8px 16px;">Add Q&A Here</button>';
+        preview.appendChild(prevBody);
+        container.appendChild(preview);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      } else if (nonQaChildren.length) {
+        const subCol = smartAddMillerColumn(item.name, nonQaChildren, depth + 1, container);
+        container.appendChild(subCol);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      }
+    });
+
+    body.appendChild(row);
+  }
+
+  col.appendChild(body);
+  return col;
+}
+
+// ===== SEMANTIC TREE =====
+
+function editorToggleTree() {
+  editorShowTree = !editorShowTree;
+  renderEditorDetail();
+}
+
+function renderEditorMiller() {
+  const container = document.getElementById('editor-miller-container');
+  if (!container || !editorTopics.length) return;
+  container.innerHTML = '';
+
+  const treeData = buildTreeTabData(editorTopics);
+  const selectedName = editorCurrentTopic ? editorCurrentTopic.topic_name : '';
+
+  // Auto-drill: find path to current topic and expand columns
+  const path = [];
+  function findPath(node, target) {
+    if (node.name === target && node._topicId) { path.push(node); return true; }
+    if (node.children) {
+      for (const child of node.children) {
+        if (findPath(child, target)) { path.unshift(node); return true; }
+      }
+    }
+    return false;
+  }
+  if (selectedName) findPath(treeData, selectedName);
+
+  // Column 1: skip single-child root (e.g. Site → Home) and start with its children
+  let startChildren = treeData.children || [];
+  let startTitle = 'Site';
+  if (startChildren.length === 1) {
+    editorRootLabel = startChildren[0].name;
+    startTitle = startChildren[0].name;
+    startChildren = startChildren[0].children || [];
+    if (path.length && path[0] === treeData) path.shift();
+    if (path.length && path[0].name === editorRootLabel) path.shift();
+  }
+  const col1 = editorMillerColumn(startTitle, startChildren, 0, container, path);
+  container.appendChild(col1);
+
+  // Auto-expand path columns: each path[i] is highlighted in its parent column,
+  // then its children become the next column
+  for (let i = 0; i < path.length; i++) {
+    const node = path[i];
+    // Mark this node as selected in column at depth i
+    const parentCol = container.querySelector('.miller-column[data-depth="' + i + '"]');
+    if (parentCol) {
+      parentCol.querySelectorAll('.miller-item').forEach(row => {
+        if (row.dataset.name === node.name) row.classList.add('selected');
+      });
+    }
+    // Build child column at depth i+1
+    const nonQa = (node.children || []).filter(c => !c._isQA);
+    if (nonQa.length) {
+      const col = editorMillerColumn(node.name, nonQa, i + 1, container, path);
+      container.appendChild(col);
+    }
+  }
+
+  // Scroll selected items into view within their column bodies
+  setTimeout(() => {
+    container.querySelectorAll('.miller-item.selected').forEach(el => {
+      const colBody = el.closest('.miller-column-body');
+      if (colBody) {
+        const elTop = el.offsetTop - colBody.offsetTop;
+        colBody.scrollTop = elTop - colBody.clientHeight / 2 + el.clientHeight / 2;
+      }
+    });
+    container.scrollLeft = container.scrollWidth;
+  }, 50);
+
+  // Add preview column
+  const preview = document.createElement('div');
+  preview.className = 'miller-column';
+  preview.id = 'editor-miller-preview';
+  if (editorCurrentTopic) {
+    const pb = document.createElement('div');
+    pb.className = 'miller-preview';
+    pb.innerHTML =
+      '<h4>' + escapeHtml(editorCurrentTopic.topic_name) + '</h4>' +
+      '<div class="mp-meta">' + (editorCurrentTopic.qa_pairs ? editorCurrentTopic.qa_pairs.length : '?') + ' QA pairs</div>' +
+      '<p style="color:#64748b;font-size:13px;">Currently editing this topic.</p>';
+    preview.appendChild(pb);
+  } else {
+    preview.innerHTML = '<div class="miller-empty">Select a topic to load it in the editor</div>';
+  }
+  container.appendChild(preview);
+}
+
+function editorMillerColumn(title, items, depth, container, path) {
+  const col = document.createElement('div');
+  col.className = 'miller-column';
+  col.dataset.depth = depth;
+
+  const header = document.createElement('div');
+  header.className = 'miller-column-header';
+  header.textContent = title + ' (' + items.length + ')';
+  col.appendChild(header);
+
+  const body = document.createElement('div');
+  body.className = 'miller-column-body';
+
+  const selectedName = editorCurrentTopic ? editorCurrentTopic.topic_name : '';
+
+  for (const item of items) {
+    if (item._isQA) continue; // skip QA pairs in editor miller
+
+    const row = document.createElement('div');
+    row.className = 'miller-item';
+    row.dataset.name = item.name;
+
+    // Highlight current topic
+    if (item.name === selectedName && item._topicId) {
+      row.classList.add('selected');
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 'mi-icon';
+    if (item._topicId) icon.classList.add('topic');
+    else if (item._isPath) icon.classList.add('path');
+    else icon.classList.add('topic');
+    row.appendChild(icon);
+
+    const label = document.createElement('span');
+    label.className = 'mi-label';
+    label.textContent = item._isPath ? '/' + item.name : item.name;
+    row.appendChild(label);
+
+    if (item._qaCount) {
+      const count = document.createElement('span');
+      count.className = 'mi-count';
+      count.textContent = item._qaCount + ' QA';
+      row.appendChild(count);
+    }
+
+    // Status toggle for topic nodes
+    if (item._topicId && item._status) {
+      const sel = document.createElement('select');
+      sel.className = 'mi-status-select';
+      sel.classList.add(item._status);
+      ['published','draft','archived'].forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s.charAt(0).toUpperCase() + s.slice(1);
+        if (s === item._status) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener('click', e => e.stopPropagation());
+      sel.addEventListener('change', async e => {
+        e.stopPropagation();
+        const newStatus = sel.value;
+        await changeTopicStatus(item._topicId, newStatus);
+        item._status = newStatus;
+        sel.className = 'mi-status-select ' + newStatus;
+      });
+      row.appendChild(sel);
+    }
+
+    const nonQaChildren = (item.children || []).filter(c => !c._isQA);
+    if (nonQaChildren.length || item._qaCount) {
+      const chevron = document.createElement('span');
+      chevron.className = 'mi-chevron';
+      chevron.textContent = '\u203A';
+      row.appendChild(chevron);
+    }
+
+    row.addEventListener('click', () => {
+      // Deselect siblings
+      body.querySelectorAll('.miller-item').forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+
+      // Remove deeper columns and preview
+      container.querySelectorAll('.miller-column').forEach(c => {
+        const d = parseInt(c.dataset.depth);
+        if (!isNaN(d) && d > depth) c.remove();
+      });
+      const oldPreview = document.getElementById('editor-miller-preview');
+      if (oldPreview) oldPreview.remove();
+
+      // If topic node, load it in editor (without re-rendering Miller)
+      if (item._topicId) {
+        editorLoadTopicKeepMiller(item._topicId);
+        // Show sub-topics if any
+        if (nonQaChildren.length) {
+          const subCol = editorMillerColumn(item.name, nonQaChildren, depth + 1, container, []);
+          container.appendChild(subCol);
+        }
+        // Preview
+        const preview = document.createElement('div');
+        preview.className = 'miller-column';
+        preview.id = 'editor-miller-preview';
+        const pb = document.createElement('div');
+        pb.className = 'miller-preview';
+        pb.innerHTML =
+          '<h4>' + escapeHtml(item.name) + '</h4>' +
+          '<div class="mp-meta">' + (item._qaCount || 0) + ' QA pairs</div>' +
+          '<p style="color:#2e7d32;font-size:13px;">Loaded in editor. Close the tree view to see QA pairs.</p>';
+        preview.appendChild(pb);
+        container.appendChild(preview);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      } else if (nonQaChildren.length) {
+        // Path node: drill down
+        const subCol = editorMillerColumn(item.name, nonQaChildren, depth + 1, container, []);
+        container.appendChild(subCol);
+        const preview = document.createElement('div');
+        preview.className = 'miller-column';
+        preview.id = 'editor-miller-preview';
+        preview.innerHTML = '<div class="miller-empty">Select a topic to load it in the editor</div>';
+        container.appendChild(preview);
+        setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+      }
+    });
+
+    body.appendChild(row);
+  }
+
+  col.appendChild(body);
+  return col;
+}
+
+function buildTreeFromPaths(topics) {
+  const root = { name: 'Site', title: 'Site', children: [], semantic_path: '' };
+  for (const t of topics) {
+    const path = t.semantic_path || t.topic_name;
+    // Strip protocol+domain, split by // then /
+    let cleaned = path.replace(/^https?:\/\/[^/]+\/?/, '');
+    const parts = cleaned.split(/\/\/|\//).filter(Boolean);
+    let current = root;
+    for (const part of parts) {
+      let child = current.children.find(c => c.name === part);
+      if (!child) {
+        child = { name: part, title: part, children: [], semantic_path: path };
+        current.children.push(child);
+      }
+      current = child;
+    }
+    // Mark the leaf with topic info
+    current.title = t.topic_name;
+    current.semantic_path = path;
+    current._topicId = t.id;
+  }
+  return root;
+}
+
+function nodeMatchesTopic(node, topicName) {
+  const name = node.title || node.name || '';
+  const path = node.semantic_path || '';
+  return name === topicName ||
+         path.endsWith('/' + topicName) ||
+         path.endsWith('//' + topicName);
+}
+
+function renderSemanticTree() {
+  const svg = d3.select('#editor-tree-svg');
+  const container = document.getElementById('editor-tree-container');
+  if (!svg.node() || !container) return;
+
+  const selectedTopicName = editorCurrentTopic ? editorCurrentTopic.topic_name : '';
+  const treeData = buildTreeFromPaths(editorTopics);
+
+  const containerWidth = container.clientWidth || 900;
+  const containerHeight = 460;
+  const margin = { top: 20, right: 120, bottom: 20, left: 120 };
+
+  svg.attr('width', containerWidth).attr('height', containerHeight);
+  svg.selectAll('*').remove();
+
+  const g = svg.append('g');
+  const root = d3.hierarchy(treeData);
+
+  const treeLayout = d3.tree()
+    .nodeSize([24, 200])
+    .separation((a, b) => a.parent === b.parent ? 1 : 1.5);
+
+  treeLayout(root);
+
+  // Links
+  g.selectAll('.link')
+    .data(root.links())
+    .enter()
+    .append('path')
+    .attr('class', 'link')
+    .attr('d', d3.linkHorizontal()
+      .x(d => d.y)
+      .y(d => d.x)
+    );
+
+  // Nodes
+  const node = g.selectAll('.node')
+    .data(root.descendants())
+    .enter()
+    .append('g')
+    .attr('class', d => {
+      const sel = nodeMatchesTopic(d.data, selectedTopicName);
+      return 'node ' + (d.children ? 'node--internal' : 'node--leaf') + (sel ? ' node--selected' : '');
+    })
+    .attr('transform', d => 'translate(' + d.y + ',' + d.x + ')');
+
+  // Circles
+  node.append('circle')
+    .attr('r', d => nodeMatchesTopic(d.data, selectedTopicName) ? 10 : 5)
+    .attr('class', d => nodeMatchesTopic(d.data, selectedTopicName) ? 'node-selected' : '');
+
+  // Pulsing ring on selected
+  node.filter(d => nodeMatchesTopic(d.data, selectedTopicName))
+    .append('circle')
+    .attr('r', 16)
+    .attr('class', 'node-selected-ring');
+
+  // Labels
+  node.append('text')
+    .attr('dy', '0.31em')
+    .attr('x', d => d.children ? -12 : 12)
+    .attr('text-anchor', d => d.children ? 'end' : 'start')
+    .text(d => {
+      const title = d.data.title || d.data.name || '';
+      return title.length > 40 ? title.substring(0, 40) + '...' : title;
+    })
+    .attr('class', d => nodeMatchesTopic(d.data, selectedTopicName) ? 'text-selected' : '')
+    .append('title')
+    .text(d => d.data.title || d.data.name || '');
+
+  // Zoom
+  const zoom = d3.zoom()
+    .scaleExtent([0.2, 4])
+    .on('zoom', (event) => g.attr('transform', event.transform));
+
+  svg.call(zoom);
+
+  // Auto-zoom to selected node
+  const selectedNode = root.descendants().find(d => nodeMatchesTopic(d.data, selectedTopicName));
+  if (selectedNode) {
+    const nodeX = selectedNode.y;
+    const nodeY = selectedNode.x;
+    const scale = 1.5;
+    const translateX = containerWidth / 2 - nodeX * scale;
+    const translateY = containerHeight / 2 - nodeY * scale;
+    svg.transition().duration(750).call(
+      zoom.transform,
+      d3.zoomIdentity.translate(translateX, translateY).scale(scale)
+    );
+  } else {
+    const bounds = g.node().getBBox();
+    if (bounds) {
+      const fullWidth = bounds.width + margin.left + margin.right;
+      const fullHeight = bounds.height + margin.top + margin.bottom;
+      const scale = Math.min(containerWidth / fullWidth, containerHeight / fullHeight, 1) * 0.9;
+      const translateX = containerWidth / 2 - (bounds.x + bounds.width / 2) * scale;
+      const translateY = containerHeight / 2 - (bounds.y + bounds.height / 2) * scale;
+      svg.call(zoom.transform, d3.zoomIdentity.translate(translateX, translateY).scale(scale));
+    }
+  }
+}
+
+// ===== TREE TAB =====
+
+let treeTabRendered = false;
+let treeRoot, treeSvg, treeG, treeLayout, treeZoom;
+let treeNodeId = 0;
+let treeQACache = {};
+
+function buildTreeTabData(topics) {
+  // URL-path hierarchy: Site → path segments → Topics → QA pairs
+  const root = { name: 'Site', children: [], _isRoot: true };
+  for (const t of topics) {
+    const path = t.semantic_path || t.topic_name;
+    let cleaned = path.replace(/^https?:\/\/[^/]+\/?/, '');
+    const parts = cleaned.split(/\/\/|\//).filter(Boolean);
+    let current = root;
+    for (const part of parts) {
+      let child = current.children.find(c => c.name === part && !c._isQA);
+      if (!child) {
+        child = { name: part, children: [], _isPath: true };
+        current.children.push(child);
+      }
+      current = child;
+    }
+    // Mark the leaf as a topic node
+    current.name = t.topic_name;
+    current._topicId = t.id;
+    current._qaCount = t.qa_count;
+    current._status = t.status || 'published';
+    current._isPath = false;
+    // Add QA pair children
+    for (let i = 0; i < t.qa_count; i++) {
+      current.children.push({
+        name: 'QA pair ' + (i + 1),
+        _isQA: true,
+        _topicId: t.id,
+        _qaIndex: i
+      });
+    }
+  }
+  return root;
+}
+
+function renderTreeTab() {
+  if (!editorTopics.length) return;
+  const container = document.getElementById('tree-tab-container');
+  if (!container) return;
+
+  const containerWidth = container.clientWidth || 900;
+  const containerHeight = container.clientHeight - 30 || 600;
+
+  treeSvg = d3.select('#tree-tab-svg')
+    .attr('width', containerWidth)
+    .attr('height', containerHeight);
+  treeSvg.selectAll('*').remove();
+
+  treeG = treeSvg.append('g');
+
+  treeLayout = d3.tree()
+    .nodeSize([140, 100])
+    .separation((a, b) => a.parent === b.parent ? 1 : 1.2);
+
+  const treeData = buildTreeTabData(editorTopics);
+  treeRoot = d3.hierarchy(treeData);
+  treeRoot.x0 = 0;
+  treeRoot.y0 = 0;
+
+  // Assign unique IDs
+  treeNodeId = 0;
+  treeRoot.each(d => { d.id = treeNodeId++; });
+
+  // First pass: separate QA children on topic nodes
+  treeRoot.descendants().forEach(d => {
+    if (d.data._topicId && d.children && d.children.length) {
+      const qa = d.children.filter(c => c.data._isQA);
+      const nonQa = d.children.filter(c => !c.data._isQA);
+      if (qa.length) {
+        d._qaChildren = qa;
+        d.children = nonQa.length > 0 ? nonQa : null;
+      }
+    }
+  });
+  // Second pass: collapse path/topic nodes at depth >= 2
+  treeRoot.descendants().forEach(d => {
+    if (d.depth >= 2 && d.children && d.children.length && !d.data._isQA) {
+      d._children = d.children;
+      d.children = null;
+    }
+  });
+
+  // Zoom
+  treeZoom = d3.zoom()
+    .scaleExtent([0.3, 3])
+    .on('zoom', (event) => treeG.attr('transform', event.transform));
+  treeSvg.call(treeZoom);
+
+  treeUpdateTree(treeRoot);
+  // Wait for the 500ms D3 transition to complete before fitting
+  setTimeout(() => treeFitToView(), 600);
+  treeTabRendered = true;
+}
+
+function treeUpdateTree(source) {
+  const duration = 500;
+  treeLayout(treeRoot);
+
+  const nodes = treeRoot.descendants();
+  const links = treeRoot.links();
+
+  // --- LINKS ---
+  const link = treeG.selectAll('path.tree-link')
+    .data(links, d => d.target.id);
+
+  const linkEnter = link.enter()
+    .append('path')
+    .attr('class', 'tree-link')
+    .attr('d', () => {
+      const o = { x: source.x0 || 0, y: source.y0 || 0 };
+      return d3.linkVertical().x(d => d.x).y(d => d.y)({ source: o, target: o });
+    });
+
+  linkEnter.merge(link)
+    .transition().duration(duration)
+    .attr('d', d3.linkVertical().x(d => d.x).y(d => d.y));
+
+  link.exit()
+    .transition().duration(duration)
+    .attr('d', () => {
+      const o = { x: source.x, y: source.y };
+      return d3.linkVertical().x(d => d.x).y(d => d.y)({ source: o, target: o });
+    })
+    .remove();
+
+  // --- NODES ---
+  const node = treeG.selectAll('g.tree-node')
+    .data(nodes, d => d.id);
+
+  const nodeEnter = node.enter()
+    .append('g')
+    .attr('class', 'tree-node')
+    .attr('transform', 'translate(' + (source.x0 || 0) + ',' + (source.y0 || 0) + ')')
+    .style('cursor', 'pointer')
+    .on('click', treeToggleNode)
+    .on('mouseover', treeShowTooltip)
+    .on('mousemove', treeMoveTooltip)
+    .on('mouseout', treeHideTooltip);
+
+  nodeEnter.append('circle')
+    .attr('r', 0)
+    .attr('fill', d => treeNodeColor(d))
+    .attr('stroke', '#fff')
+    .attr('stroke-width', 2);
+
+  // Collapse +/- indicator (inside circle)
+  nodeEnter.append('text')
+    .attr('class', 'tree-indicator')
+    .attr('dy', '0.35em')
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#fff')
+    .attr('font-weight', '700')
+    .attr('pointer-events', 'none')
+    .attr('font-size', d => d.data._isRoot ? '14px' : '11px');
+
+  // Label (below node for vertical layout)
+  nodeEnter.append('text')
+    .attr('class', 'tree-label')
+    .attr('x', 0)
+    .attr('text-anchor', 'middle')
+    .attr('pointer-events', 'none');
+
+  // --- UPDATE (enter + existing) ---
+  const nodeUpdate = nodeEnter.merge(node);
+
+  nodeUpdate.transition().duration(duration)
+    .attr('transform', d => 'translate(' + d.x + ',' + d.y + ')');
+
+  nodeUpdate.select('circle')
+    .transition().duration(duration)
+    .attr('r', d => {
+      if (d.data._isRoot) return 14;
+      if (d.data._isQA) return 6;
+      if (d.data._topicId) return 10;
+      if (d.data._isPath) return 8;
+      return 8;
+    })
+    .attr('fill', d => treeNodeColor(d));
+
+  nodeUpdate.select('.tree-indicator')
+    .text(d => treeCollapseIndicator(d));
+
+  nodeUpdate.select('.tree-label')
+    .attr('x', 0)
+    .attr('dy', d => {
+      if (d.data._isRoot) return 28;
+      if (d.data._isQA) return 18;
+      if (d.data._topicId) return 24;
+      if (d.data._isPath) return 22;
+      return 22;
+    })
+    .attr('text-anchor', 'middle')
+    .attr('fill', d => {
+      if (d.data._isQA) return '#666';
+      if (d.data._isPath) return '#3b82f6';
+      return '#1a1a2e';
+    })
+    .attr('font-size', d => {
+      if (d.data._isRoot) return '14px';
+      if (d.data._isQA) return '11px';
+      if (d.data._isPath) return '12px';
+      return '13px';
+    })
+    .attr('font-weight', d => {
+      if (d.data._isRoot) return '700';
+      if (d.data._topicId) return '600';
+      if (d.data._isPath) return '500';
+      return '500';
+    })
+    .text(d => treeNodeLabel(d));
+
+  // --- EXIT ---
+  const nodeExit = node.exit()
+    .transition().duration(duration)
+    .attr('transform', 'translate(' + source.x + ',' + source.y + ')')
+    .remove();
+
+  nodeExit.select('circle').attr('r', 0);
+  nodeExit.select('.tree-label').style('fill-opacity', 0);
+
+  // Store positions for next transition
+  nodes.forEach(d => { d.x0 = d.x; d.y0 = d.y; });
+}
+
+function treeNodeColor(d) {
+  if (d.data._isRoot) return '#1a1a2e';   // dark — site root
+  if (d.data._isQA) return '#94a3b8';     // gray — QA pairs
+  if (d.data._topicId) return '#6c63ff';  // purple — topic (has content)
+  if (d.data._isPath) return '#3b82f6';   // blue — URL path folder
+  return '#64748b';
+}
+
+function treeNodeLabel(d) {
+  if (d.data._isRoot) return 'Site';
+  const name = d.data.name || '';
+  if (d.data._isQA) {
+    return name.length > 22 ? name.substring(0, 22) + '…' : name;
+  }
+  if (d.data._isPath) {
+    const pathName = name.length > 18 ? name.substring(0, 18) + '…' : name;
+    const childCount = (d.children || []).length + (d._children || []).length;
+    return '/' + pathName + (childCount ? ' (' + childCount + ')' : '');
+  }
+  // Topic node
+  let label = name.length > 20 ? name.substring(0, 20) + '…' : name;
+  if (d.data._qaCount) label += ' (' + d.data._qaCount + ')';
+  return label;
+}
+
+function treeCollapseIndicator(d) {
+  if (d.data._isQA) return '';
+  if (d.data._topicId) {
+    if (!d.data._qaCount) return '';
+    return d._qaChildren ? '+' : '\u2212';
+  }
+  // Root or path nodes
+  if (d._children) return '+';
+  if (d.children && d.children.length) return '\u2212';
+  return '';
+}
+
+async function treeToggleNode(event, d) {
+  event.stopPropagation();
+
+  if (d.data._isQA) {
+    // Navigate to Editor tab
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelector('[data-tab="editor"]').classList.add('active');
+    document.getElementById('tab-editor').classList.add('active');
+    editorLoadTopic(d.data._topicId);
+    return;
+  }
+
+  if (d.data._topicId) {
+    // Topic node: toggle QA children only (keep path children)
+    if (d._qaChildren) {
+      d.children = (d.children || []).concat(d._qaChildren);
+      d._qaChildren = null;
+    } else if (d.children) {
+      const qa = d.children.filter(c => c.data._isQA);
+      const nonQa = d.children.filter(c => !c.data._isQA);
+      if (qa.length) {
+        d._qaChildren = qa;
+        d.children = nonQa.length > 0 ? nonQa : null;
+      }
+    }
+  } else {
+    // Root or path node: toggle all children
+    if (d.children) {
+      d._children = d.children;
+      d.children = null;
+    } else if (d._children) {
+      d.children = d._children;
+      d._children = null;
+    }
+  }
+
+  treeUpdateTree(d);
+
+  // Fetch QA data if expanding a topic and not cached
+  if (d.data._topicId && !d._qaChildren && d.children && !treeQACache[d.data._topicId]) {
+    try {
+      const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + d.data._topicId, {
+        headers: editorFetchHeaders()
+      });
+      if (res.ok) {
+        const topicData = await res.json();
+        treeQACache[d.data._topicId] = topicData.qa_pairs || [];
+        // Update QA children with real question text
+        if (d.children) {
+          d.children.forEach((child, i) => {
+            if (child.data._isQA && treeQACache[d.data._topicId][child.data._qaIndex]) {
+              const qa = treeQACache[d.data._topicId][child.data._qaIndex];
+              child.data.name = qa.question;
+              child.data._qaId = qa.id;
+            }
+          });
+          treeUpdateTree(d);
+        }
+      }
+    } catch { /* silent */ }
+  }
+}
+
+function treeExpandAll() {
+  treeRoot.descendants().forEach(d => {
+    if (d._children) {
+      d.children = (d.children || []).concat(d._children);
+      d._children = null;
+    }
+    if (d._qaChildren) {
+      d.children = (d.children || []).concat(d._qaChildren);
+      d._qaChildren = null;
+    }
+  });
+  treeUpdateTree(treeRoot);
+  setTimeout(() => treeFitToView(), 600);
+}
+
+function treeCollapseAll() {
+  treeRoot.descendants().forEach(d => {
+    if (d.data._topicId) {
+      // Re-collapse QA children
+      if (d.children) {
+        const qa = d.children.filter(c => c.data._isQA);
+        const nonQa = d.children.filter(c => !c.data._isQA);
+        if (qa.length) {
+          d._qaChildren = (d._qaChildren || []).concat(qa);
+          d.children = nonQa.length > 0 ? nonQa : null;
+        }
+      }
+    }
+    // Collapse children at depth >= 2
+    if (d.depth >= 2 && d.children && d.children.length && !d.data._isQA) {
+      d._children = d.children;
+      d.children = null;
+    }
+  });
+  treeUpdateTree(treeRoot);
+  setTimeout(() => treeFitToView(), 600);
+}
+
+function treeFitToView() {
+  if (!treeG || !treeSvg) return;
+  const container = document.getElementById('tree-tab-container');
+  if (!container) return;
+  const bounds = treeG.node().getBBox();
+  if (!bounds || !bounds.width) return;
+  const cw = container.clientWidth || 900;
+  const ch = container.clientHeight - 30 || 600;
+  const margin = 60;
+  const fullW = bounds.width + margin * 2;
+  const fullH = bounds.height + margin * 2;
+  // Scale to fit the full tree in view
+  const scale = Math.max(0.25, Math.min(cw / fullW, ch / fullH, 1) * 0.9);
+  const tx = cw / 2 - (bounds.x + bounds.width / 2) * scale;
+  const ty = ch / 2 - (bounds.y + bounds.height / 2) * scale;
+  treeSvg.transition().duration(500).call(
+    treeZoom.transform,
+    d3.zoomIdentity.translate(tx, ty).scale(scale)
+  );
+}
+
+function treeShowTooltip(event, d) {
+  const tooltip = document.getElementById('tree-tooltip');
+  if (!tooltip) return;
+  let text = '';
+  if (d.data._isRoot) {
+    text = 'Site root \u2014 ' + editorTopics.length + ' topics';
+  } else if (d.data._isQA) {
+    const cached = treeQACache[d.data._topicId];
+    text = (cached && cached[d.data._qaIndex]) ? cached[d.data._qaIndex].question : d.data.name;
+  } else if (d.data._topicId) {
+    text = d.data.name + '\n' + d.data._qaCount + ' QA pairs';
+  } else {
+    text = d.data.name;
+  }
+  tooltip.textContent = text;
+  tooltip.style.opacity = '1';
+  const container = document.getElementById('tree-tab-container');
+  const rect = container.getBoundingClientRect();
+  tooltip.style.left = (event.clientX - rect.left + 14) + 'px';
+  tooltip.style.top = (event.clientY - rect.top - 36) + 'px';
+}
+
+function treeMoveTooltip(event) {
+  const tooltip = document.getElementById('tree-tooltip');
+  if (!tooltip) return;
+  const container = document.getElementById('tree-tab-container');
+  const rect = container.getBoundingClientRect();
+  tooltip.style.left = (event.clientX - rect.left + 14) + 'px';
+  tooltip.style.top = (event.clientY - rect.top - 36) + 'px';
+}
+
+function treeHideTooltip() {
+  const tooltip = document.getElementById('tree-tooltip');
+  if (tooltip) tooltip.style.opacity = '0';
+}
+
+// ===== MILLER COLUMNS =====
+
+let millerData = null;
+let millerRendered = false;
+
+function renderMillerColumns() {
+  if (!editorTopics.length) return;
+  millerData = buildTreeTabData(editorTopics);
+  millerRendered = true;
+
+  const container = document.getElementById('miller-columns');
+  container.innerHTML = '';
+
+  // Skip single-child root (e.g. Site → Home)
+  let mStartChildren = millerData.children || [];
+  let mStartTitle = 'Site';
+  if (mStartChildren.length === 1) {
+    mStartTitle = mStartChildren[0].name;
+    mStartChildren = mStartChildren[0].children || [];
+  }
+  // Only show sub-topics, not QA pairs (consistent with Editor)
+  mStartChildren = mStartChildren.filter(c => !c._isQA);
+  const col = millerCreateColumn(mStartTitle, mStartChildren, 0);
+  container.appendChild(col);
+
+  // Empty preview column
+  const preview = document.createElement('div');
+  preview.className = 'miller-column';
+  preview.id = 'miller-preview-col';
+  preview.innerHTML = '<div class="miller-empty">Select a topic to see details</div>';
+  container.appendChild(preview);
+}
+
+function millerCreateColumn(title, items, depth) {
+  const col = document.createElement('div');
+  col.className = 'miller-column';
+  col.dataset.depth = depth;
+
+  const header = document.createElement('div');
+  header.className = 'miller-column-header';
+  header.textContent = title + ' (' + items.length + ')';
+  col.appendChild(header);
+
+  const body = document.createElement('div');
+  body.className = 'miller-column-body';
+
+  for (const item of items) {
+    const row = document.createElement('div');
+    row.className = 'miller-item';
+    row.dataset.name = item.name;
+
+    // Icon dot
+    const icon = document.createElement('span');
+    icon.className = 'mi-icon';
+    if (item._isRoot) icon.classList.add('root');
+    else if (item._isQA) icon.classList.add('qa');
+    else if (item._topicId) icon.classList.add('topic');
+    else if (item._isPath) icon.classList.add('path');
+    else icon.classList.add('topic');
+    row.appendChild(icon);
+
+    // Label
+    const label = document.createElement('span');
+    label.className = 'mi-label';
+    if (item._isPath) {
+      label.textContent = '/' + item.name;
+    } else {
+      label.textContent = item.name;
+    }
+    row.appendChild(label);
+
+    // Count badge
+    if (item._qaCount) {
+      const count = document.createElement('span');
+      count.className = 'mi-count';
+      count.textContent = item._qaCount + ' QA';
+      row.appendChild(count);
+    } else if (item.children && item.children.length && !item._isQA) {
+      const nonQa = item.children.filter(c => !c._isQA);
+      if (nonQa.length) {
+        const count = document.createElement('span');
+        count.className = 'mi-count';
+        count.textContent = nonQa.length;
+        row.appendChild(count);
+      }
+    }
+
+    // Chevron for drillable items
+    const hasChildren = (item.children && item.children.length) || item._qaCount;
+    if (hasChildren && !item._isQA) {
+      const chevron = document.createElement('span');
+      chevron.className = 'mi-chevron';
+      chevron.textContent = '\u203A';
+      row.appendChild(chevron);
+    }
+
+    row.addEventListener('click', () => millerItemClick(row, item, depth));
+    body.appendChild(row);
+  }
+
+  col.appendChild(body);
+  return col;
+}
+
+async function millerItemClick(rowEl, item, depth) {
+  const container = document.getElementById('miller-columns');
+
+  // Deselect siblings
+  rowEl.parentElement.querySelectorAll('.miller-item').forEach(r => r.classList.remove('selected'));
+  rowEl.classList.add('selected');
+
+  // Remove columns deeper than current + preview
+  const cols = container.querySelectorAll('.miller-column');
+  const toRemove = [];
+  cols.forEach(c => {
+    const d = parseInt(c.dataset.depth);
+    if (!isNaN(d) && d > depth) toRemove.push(c);
+  });
+  toRemove.forEach(c => c.remove());
+  // Remove old preview
+  const oldPreview = document.getElementById('miller-preview-col');
+  if (oldPreview) oldPreview.remove();
+
+  if (item._isQA) {
+    // Show QA preview
+    const preview = document.createElement('div');
+    preview.className = 'miller-column';
+    preview.id = 'miller-preview-col';
+    const prevBody = document.createElement('div');
+    prevBody.className = 'miller-preview';
+
+    const cached = treeQACache[item._topicId];
+    if (cached && cached[item._qaIndex]) {
+      const qa = cached[item._qaIndex];
+      const topicName = editorTopics.find(t => t.id === item._topicId)?.topic_name || '';
+      prevBody.innerHTML =
+        '<h4>' + escapeHtml(topicName) + '</h4>' +
+        '<div class="mp-meta">QA Pair ' + (item._qaIndex + 1) + '</div>' +
+        '<div class="mp-question">' + escapeHtml(qa.question) + '</div>' +
+        '<div class="mp-answer">' + escapeHtml(qa.answer) + '</div>' +
+        '<a class="mp-edit-link" onclick="navigateToEdit(\'' + item._topicId + '\',\'' + qa.id + '\');return false;">Open in Editor &rarr;</a>';
+    } else {
+      prevBody.innerHTML = '<div class="mp-question">' + escapeHtml(item.name) + '</div><div class="mp-meta">Click a topic first to load QA data</div>';
+    }
+    preview.appendChild(prevBody);
+    container.appendChild(preview);
+    setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+    return;
+  }
+
+  if (item._topicId) {
+    // Build next column: sub-topics only (consistent with Editor)
+    const nonQaChildren = (item.children || []).filter(c => !c._isQA);
+
+    if (nonQaChildren.length) {
+      const col = millerCreateColumn(item.name, nonQaChildren, depth + 1);
+      container.appendChild(col);
+    }
+
+    // Show topic preview with QA summary
+    const preview = document.createElement('div');
+    preview.className = 'miller-column';
+    preview.id = 'miller-preview-col';
+    const prevBody = document.createElement('div');
+    prevBody.className = 'miller-preview';
+    let previewHtml =
+      '<h4>' + escapeHtml(item.name) + '</h4>' +
+      '<div class="mp-meta">' + (item._qaCount || 0) + ' QA pairs' + (nonQaChildren.length ? ' &middot; ' + nonQaChildren.length + ' sub-topics' : '') + '</div>' +
+      '<a class="mp-edit-link" onclick="navigateToEdit(\'' + item._topicId + '\');return false;">Open in Editor &rarr;</a>';
+    prevBody.innerHTML = previewHtml;
+    preview.appendChild(prevBody);
+    container.appendChild(preview);
+    setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+    return;
+  }
+
+  // Path node: show children as next column
+  if (item.children && item.children.length) {
+    const nonQa = item.children.filter(c => !c._isQA);
+    if (nonQa.length) {
+      const col = millerCreateColumn(item.name, nonQa, depth + 1);
+      container.appendChild(col);
+    }
+  }
+
+  // Empty preview
+  const preview = document.createElement('div');
+  preview.className = 'miller-column';
+  preview.id = 'miller-preview-col';
+  preview.innerHTML = '<div class="miller-empty">Select a topic to see details</div>';
+  container.appendChild(preview);
+  setTimeout(() => container.scrollLeft = container.scrollWidth, 50);
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text || '';
+  return div.innerHTML;
+}
+
+// ===== GOV-6: Chat Feedback =====
+
+async function chatFeedback(btn, rating) {
+  const container = btn.parentElement;
+  const convId = container.dataset.convId;
+  if (!convId) return;
+
+  container.querySelectorAll('.chat-fb-btn').forEach(b => {
+    b.classList.remove('fb-active-up', 'fb-active-down');
+    b.disabled = true;
+  });
+  btn.classList.add(rating === 1 ? 'fb-active-up' : 'fb-active-down');
+
+  try {
+    await fetch(BASE + '/api/v1/chat/feedback', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + getClientKey(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conversation_id: convId, rating })
+    });
+  } catch { /* silent */ }
+}
+
+async function loadFeedbackStats() {
+  const key = getClientKey();
+  if (!key) { toast('Not logged in', 'error'); return; }
+
+  try {
+    const res = await fetch(BASE + '/api/v1/chat/feedback/stats', {
+      headers: { 'Authorization': 'Bearer ' + key }
+    });
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    document.getElementById('feedback-stats').innerHTML = `
+      <div class="feedback-stats">
+        <div class="fb-stat"><div class="num up">${data.thumbs_up}</div><div class="label">Thumbs Up</div></div>
+        <div class="fb-stat"><div class="num down">${data.thumbs_down}</div><div class="label">Thumbs Down</div></div>
+        <div class="fb-stat"><div class="num rate">${data.satisfaction_rate}%</div><div class="label">Satisfaction</div></div>
+        <div class="fb-stat"><div class="num" style="color:var(--text-primary);">${data.total}</div><div class="label">Total Feedback</div></div>
+      </div>
+    `;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-5: Audit Log =====
+
+let auditPage = 1;
+
+async function loadAuditLog(page) {
+  const key = getAdminKey();
+  const cid = getClientId();
+  if (!key || !cid) { toast('Not logged in', 'error'); return; }
+  if (page) auditPage = page;
+
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + cid + '/audit-log?page=' + auditPage + '&page_size=20', {
+      headers: { 'Authorization': 'Bearer ' + key }
+    });
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    const el = document.getElementById('audit-log');
+    if (data.items.length === 0) {
+      el.innerHTML = '<p style="color:#999;font-size:13px;">No audit entries yet.</p>';
+      document.getElementById('audit-pagination').innerHTML = '';
+      return;
+    }
+
+    el.innerHTML = data.items.map(item => {
+      const d = new Date(item.created_at);
+      const time = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      const actionLabels = { qa_edit: 'Edited QA', qa_delete: 'Deleted QA', upload: 'Upload', status_change: 'Status Change', review: 'Reviewed', qa_review: 'QA Review' };
+      const label = actionLabels[item.action] || item.action;
+      let detail = '';
+      if (item.details) {
+        try {
+          const d = JSON.parse(item.details);
+          if (d.topic_name) detail = d.topic_name;
+          if (d.old_status && d.new_status) detail += (detail ? ' — ' : '') + d.old_status + ' → ' + d.new_status;
+          if (d.count) detail += (detail ? ' — ' : '') + d.count + ' items';
+          if (d.new_question) detail += (detail ? ' — ' : '') + '"' + d.new_question + '"';
+        } catch {}
+      }
+      return `<div class="audit-entry"><span class="audit-action">${label}</span> <span style="color:#94a3b8;">on ${item.entity_type}</span> <span class="audit-time">${time}</span>${detail ? '<div class="audit-detail">' + escHtml(detail) + '</div>' : ''}</div>`;
+    }).join('');
+
+    const totalPages = Math.ceil(data.total / 20);
+    const pag = document.getElementById('audit-pagination');
+    if (totalPages <= 1) { pag.innerHTML = ''; return; }
+    let pagHtml = '';
+    if (auditPage > 1) pagHtml += `<button class="btn-secondary" onclick="loadAuditLog(${auditPage - 1})" style="padding:4px 12px;font-size:12px;">&laquo; Prev</button>`;
+    pagHtml += `<span style="font-size:12px;color:#888;align-self:center;">Page ${auditPage} of ${totalPages}</span>`;
+    if (auditPage < totalPages) pagHtml += `<button class="btn-secondary" onclick="loadAuditLog(${auditPage + 1})" style="padding:4px 12px;font-size:12px;">Next &raquo;</button>`;
+    pag.innerHTML = pagHtml;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-4: Topic Status =====
+
+async function changeTopicStatus(topicId, newStatus) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId + '/status', {
+      method: 'PATCH',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ status: newStatus })
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'Failed'); }
+    toast('Topic status: ' + newStatus);
+    // Update cache
+    delete editorTopicCache[topicId];
+    if (editorCurrentTopic && editorCurrentTopic.id === topicId) {
+      editorCurrentTopic.status = newStatus;
+      renderEditorDetail();
+    }
+    await editorLoadTopics();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== GOV-7: Freshness Review =====
+
+async function markTopicReviewed(topicId) {
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/topics/' + topicId + '/review', {
+      method: 'POST',
+      headers: editorFetchHeaders()
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'Failed'); }
+    const data = await res.json();
+    toast('Topic marked as reviewed');
+    // Update local data
+    delete editorTopicCache[topicId];
+    if (editorCurrentTopic && editorCurrentTopic.id === topicId) {
+      editorCurrentTopic.reviewed_at = data.reviewed_at;
+      renderEditorDetail();
+    }
+    await editorLoadTopics();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+function freshnessLabel(reviewedAt) {
+  if (!reviewedAt) return '<span class="freshness-tag critical">Never reviewed</span>';
+  const days = Math.floor((Date.now() - new Date(reviewedAt).getTime()) / 86400000);
+  if (days <= 30) return '<span class="freshness-tag fresh">Reviewed ' + days + 'd ago</span>';
+  if (days <= 90) return '<span class="freshness-tag stale">Reviewed ' + days + 'd ago</span>';
+  return '<span class="freshness-tag critical">Reviewed ' + days + 'd ago</span>';
+}
+
+// ===== GOV-8: QA Review Status =====
+
+async function changeQAReviewStatus(qaId, newStatus, selectEl) {
+  // Update select color immediately
+  if (selectEl) {
+    selectEl.className = 'review-select rs-' + newStatus;
+    const card = selectEl.closest('.qa-card');
+    if (card) { card.classList.remove('rejected','pending'); if (newStatus !== 'approved') card.classList.add(newStatus); }
+  }
+  try {
+    const res = await fetch(BASE + '/api/v1/admin/clients/' + editorClientId + '/qa-pairs/' + qaId + '/review', {
+      method: 'PATCH',
+      headers: editorAuthHeaders(),
+      body: JSON.stringify({ review_status: newStatus })
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.detail || 'Failed'); }
+    toast('QA review: ' + newStatus);
+    // Refresh current topic
+    const currentId = editorCurrentTopic.id;
+    delete editorTopicCache[currentId];
+    await editorLoadTopic(currentId);
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== HEALTH =====
+
+async function checkHealth() {
+  try {
+    const res = await fetch(BASE + '/api/v1/health', {
+      headers: { 'Authorization': 'Bearer ' + (getClientKey() || getAdminKey()) }
+    });
+    const data = await res.json();
+    document.getElementById('health-result').innerHTML =
+      `Service: <span class="badge ok">${data.status}</span> &nbsp; Database: <span class="badge ${data.database === 'ok' ? 'ok' : 'warn'}">${data.database}</span>`;
+  } catch (e) {
+    document.getElementById('health-result').innerHTML = `<span class="badge warn">Unreachable</span>`;
+  }
+}
+
+// Auto-show dashboard if already logged in (must be after all let/const declarations)
+if (isLoggedIn()) {
+  showDashboard();
+}
+</script>
+</body>
+</html>

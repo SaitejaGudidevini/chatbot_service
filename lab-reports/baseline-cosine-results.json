@@ -1,0 +1,1729 @@
+{
+  "metadata": {
+    "run_date": "2026-03-18T18:57:21",
+    "client_id": "d5b3b499-b72e-4f93-b3e1-112dfe96bc35",
+    "search_config": {
+      "top_k": 5,
+      "threshold": 0.3
+    },
+    "total_questions": 100,
+    "matched": 100,
+    "zero_results": 0,
+    "elapsed_seconds": 39.74
+  },
+  "summary": {
+    "avg_top1_similarity": 0.826945,
+    "min_top1_similarity": 0.705666,
+    "max_top1_similarity": 0.892306,
+    "distribution": {
+      "0.30-0.40": 0,
+      "0.40-0.50": 0,
+      "0.50-0.60": 0,
+      "0.60-0.70": 0,
+      "0.70-0.80": 20,
+      "0.80+": 80
+    }
+  },
+  "results": [
+    {
+      "question": "Who is the current CEO of Syra Health and what experience did they bring to the role?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "Who is the new CEO?",
+        "answer_preview": "Who is the new CEO? Greg Alexander, the CEO of Syra Health, has over 20 years of experience in healt",
+        "similarity": 0.830506,
+        "topic_name": "Leadership"
+      },
+      "top5_scores": [
+        0.830506,
+        0.797448,
+        0.796203,
+        0.794924,
+        0.792029
+      ]
+    },
+    {
+      "question": "Who handles media communications and press inquiries for Syra Health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "Who is the Media Contact for Syra Health, and how can they be reached?",
+        "answer_preview": "The Media Contact for Syra Health is Christine Drury, who serves as the Communications & Marketing D",
+        "similarity": 0.832395,
+        "topic_name": "Newsroom"
+      },
+      "top5_scores": [
+        0.832395,
+        0.830503,
+        0.819806,
+        0.819326,
+        0.818597
+      ]
+    },
+    {
+      "question": "Who serves as both the COO and CFO at Syra Health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the professional backgrounds of Syra Health's Board of Directors members?",
+        "answer_preview": "The members of Syra Health's Board of Directors bring diverse professional backgrounds. Priya Prasad",
+        "similarity": 0.79986,
+        "topic_name": "Board of Directors"
+      },
+      "top5_scores": [
+        0.79986,
+        0.799631,
+        0.798729,
+        0.797832,
+        0.797288
+      ]
+    },
+    {
+      "question": "Who co-founded Syra Health and what was their educational background?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What educational backgrounds do Syra Health's management team members have, and how might these contribute to their roles?",
+        "answer_preview": "Syra Health's management team members have diverse educational backgrounds that likely contribute to",
+        "similarity": 0.815199,
+        "topic_name": "Management Team"
+      },
+      "top5_scores": [
+        0.815199,
+        0.813101,
+        0.810622,
+        0.807369,
+        0.80047
+      ]
+    },
+    {
+      "question": "Who should I contact for recruitment-related questions at Syra Health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What contact information is available for Syra Health's recruitment and HR support?",
+        "answer_preview": "Syra Health provides specific contact information for recruitment and HR support. For recruitment-re",
+        "similarity": 0.85711,
+        "topic_name": "Careers"
+      },
+      "top5_scores": [
+        0.85711,
+        0.833918,
+        0.796054,
+        0.786787,
+        0.773451
+      ]
+    },
+    {
+      "question": "Who previously led STLogics for over 17 years before joining Syra Health's leadership?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the roles and experiences of Priya Prasad and Vijayapal R. Reddy on Syra Health's Board of Directors?",
+        "answer_preview": "Priya Prasad serves as the Chief Operating Officer and Chief Financial Officer of Syra Health, bring",
+        "similarity": 0.785219,
+        "topic_name": "Board of Directors"
+      },
+      "top5_scores": [
+        0.785219,
+        0.781526,
+        0.77892,
+        0.770065,
+        0.766982
+      ]
+    },
+    {
+      "question": "Who was the former Executive Chairman that passed away in January 2025?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What was the impact of Sandeep Allam's passing on Syra Health in January 2025?",
+        "answer_preview": "Sandeep Allam's passing in January 2025 likely had a significant impact on Syra Health, given his ro",
+        "similarity": 0.705666,
+        "topic_name": "Sandeep Allam"
+      },
+      "top5_scores": [
+        0.705666,
+        0.691937,
+        0.69013,
+        0.681075,
+        0.649576
+      ]
+    },
+    {
+      "question": "Who is responsible for handling accommodation requests during the hiring process at Syra Health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What accommodations does Syra Health provide for individuals with disabilities during the job application process?",
+        "answer_preview": "Syra Health provides accommodations for individuals with disabilities during the application process",
+        "similarity": 0.859437,
+        "topic_name": "Careers"
+      },
+      "top5_scores": [
+        0.859437,
+        0.82008,
+        0.810458,
+        0.808118,
+        0.783475
+      ]
+    },
+    {
+      "question": "Who represented Syra Health at the Becker's Health 2023 conference?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What insights can be gained from Syra Health's experience at Becker's Health 2023 regarding the future of healthcare delivery?",
+        "answer_preview": "Syra Health's experience at Becker's Health 2023 provided valuable insights into the future of healt",
+        "similarity": 0.848149,
+        "topic_name": "Our Experience at Beckers Health 2023"
+      },
+      "top5_scores": [
+        0.848149,
+        0.842177,
+        0.838704,
+        0.830038,
+        0.808148
+      ]
+    },
+    {
+      "question": "What is Syra Health's main mission and what areas of healthcare do they focus on?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key areas that Syra Health specializes in, and how do these specializations align with its overall mission to improve healthcare?",
+        "answer_preview": "Syra Health specializes in three key areas: behavioral and mental health, digital health, and popula",
+        "similarity": 0.82459,
+        "topic_name": "Company Profile"
+      },
+      "top5_scores": [
+        0.82459,
+        0.822095,
+        0.81531,
+        0.813738,
+        0.813531
+      ]
+    },
+    {
+      "question": "Where is Syra Health headquartered and how can I reach their main office?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the address and contact information of Syra Health's headquarters?",
+        "answer_preview": "Syra Health's headquarters is located at 1119 Keystone Way N #201, Carmel, IN 46032. The company can",
+        "similarity": 0.813077,
+        "topic_name": "Syra Health To Announce Third Quarter 2025 Financi"
+      },
+      "top5_scores": [
+        0.813077,
+        0.809203,
+        0.806483,
+        0.805098,
+        0.803525
+      ]
+    },
+    {
+      "question": "Does Syra Health hold any minority-owned business certifications?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What certifications has Syra Health obtained?",
+        "answer_preview": "Syra Health has obtained several certifications, including ISO certification, Diverse Business Enter",
+        "similarity": 0.837428,
+        "topic_name": "About Us"
+      },
+      "top5_scores": [
+        0.837428,
+        0.832395,
+        0.809802,
+        0.799385,
+        0.782704
+      ]
+    },
+    {
+      "question": "What types of clients does Syra Health work with across the healthcare industry?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What categories of clients does Syra Health serve, and what specific solutions does it offer to each category?",
+        "answer_preview": "Syra Health serves a diverse range of clients across various categories, including Academic Institut",
+        "similarity": 0.842773,
+        "topic_name": "Healthcare Solutions that Deliver Measurable Resul"
+      },
+      "top5_scores": [
+        0.842773,
+        0.840585,
+        0.83782,
+        0.833736,
+        0.833569
+      ]
+    },
+    {
+      "question": "Which partner organizations does Syra Health collaborate with to deliver healthcare solutions?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "Can you list some of the partners that Syra Health collaborates with to deliver their healthcare solutions?",
+        "answer_preview": "Syra Health partners with various organizations to amplify their impact and deliver more value to th",
+        "similarity": 0.858506,
+        "topic_name": "Healthcare Solutions that Deliver Measurable Resul"
+      },
+      "top5_scores": [
+        0.858506,
+        0.835259,
+        0.795582,
+        0.794618,
+        0.783684
+      ]
+    },
+    {
+      "question": "Does Syra Health work with government agencies or is it limited to private sector clients?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What customer categories does Syra Health serve?",
+        "answer_preview": "Syra Health serves various customer categories, including Federal Government, State Government, Prov",
+        "similarity": 0.822337,
+        "topic_name": "Our Customers"
+      },
+      "top5_scores": [
+        0.822337,
+        0.816254,
+        0.813076,
+        0.812033,
+        0.81151
+      ]
+    },
+    {
+      "question": "What are the core values that drive Syra Health's company culture?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are Syra Health's core values?",
+        "answer_preview": "Syra Health's core values are Integrity & Courage, Respect & Teamwork, and Excellence & Innovation. ",
+        "similarity": 0.852908,
+        "topic_name": "Our Culture"
+      },
+      "top5_scores": [
+        0.852908,
+        0.838637,
+        0.810028,
+        0.800043,
+        0.786431
+      ]
+    },
+    {
+      "question": "Is Syra Health an equal opportunity employer and what hiring laws do they comply with?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is Syra Health's stance on diversity and inclusion in their hiring practices?",
+        "answer_preview": "Syra Health is committed to being an Equal Employment Opportunity (EEO) employer, emphasizing divers",
+        "similarity": 0.851513,
+        "topic_name": "Careers"
+      },
+      "top5_scores": [
+        0.851513,
+        0.848874,
+        0.830064,
+        0.826135,
+        0.772029
+      ]
+    },
+    {
+      "question": "What states has Syra Health operated in for population health and epidemiology work?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "In which states has Syra Health worked to provide epidemiological insights and address health challenges?",
+        "answer_preview": "Syra Health has worked in multiple states across the United States, including Indiana, Washington DC",
+        "similarity": 0.876292,
+        "topic_name": "The Role of Epidemiology in Population Health"
+      },
+      "top5_scores": [
+        0.876292,
+        0.836547,
+        0.825696,
+        0.809646,
+        0.80451
+      ]
+    },
+    {
+      "question": "Does Syra Health have ISO certification and what does that signify about their standards?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of Syra Health's ISO certification and various state-specific certifications?",
+        "answer_preview": "Syra Health's ISO certification and various state-specific certifications, such as those in Maryland",
+        "similarity": 0.827072,
+        "topic_name": "About Us"
+      },
+      "top5_scores": [
+        0.827072,
+        0.825987,
+        0.824386,
+        0.82361,
+        0.82195
+      ]
+    },
+    {
+      "question": "How does Syra Health approach diversity, equity, and inclusion in its workplace?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is Syra Health's stance on diversity and inclusion in their hiring practices?",
+        "answer_preview": "Syra Health is committed to being an Equal Employment Opportunity (EEO) employer, emphasizing divers",
+        "similarity": 0.83314,
+        "topic_name": "Careers"
+      },
+      "top5_scores": [
+        0.83314,
+        0.814383,
+        0.814148,
+        0.814037,
+        0.794829
+      ]
+    },
+    {
+      "question": "What digital health products and solutions does Syra Health currently offer?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key services and technology products offered by Syra Health in the areas of behavioral and mental health, digital health, and population health?",
+        "answer_preview": "Syra Health is a healthcare technology company that provides innovative services and technology prod",
+        "similarity": 0.804724,
+        "topic_name": "Syra Health To Discuss Second Quarter 2024 Financi"
+      },
+      "top5_scores": [
+        0.804724,
+        0.804507,
+        0.802551,
+        0.801597,
+        0.798088
+      ]
+    },
+    {
+      "question": "How does SyraBot help health insurance providers handle member inquiries at scale?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key benefits of using SyraBot for healthcare organizations?",
+        "answer_preview": "The key benefits of using SyraBot for healthcare organizations include improved user experience, ope",
+        "similarity": 0.808691,
+        "topic_name": "Powering Better Healthcare Interactions"
+      },
+      "top5_scores": [
+        0.808691,
+        0.804435,
+        0.786882,
+        0.785183,
+        0.78222
+      ]
+    },
+    {
+      "question": "Can SyraBot provide medical diagnoses or clinical advice to patients?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does SyraBot's self-service educational content contribute to patient engagement and compliance with treatment plans?",
+        "answer_preview": "SyraBot's self-service educational content plays a significant role in enhancing patient engagement ",
+        "similarity": 0.790426,
+        "topic_name": "Ai Chatbot"
+      },
+      "top5_scores": [
+        0.790426,
+        0.78896,
+        0.78494,
+        0.78418,
+        0.781301
+      ]
+    },
+    {
+      "question": "How many languages does SyraBot support and how does it ensure accessibility?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does SyraBot ensure it is accessible to users with different language preferences and reading levels?",
+        "answer_preview": "SyraBot is designed with multilingual support and adjustable readability levels to ensure it is acce",
+        "similarity": 0.87491,
+        "topic_name": "Powering Better Healthcare Interactions"
+      },
+      "top5_scores": [
+        0.87491,
+        0.865802,
+        0.847942,
+        0.843746,
+        0.83334
+      ]
+    },
+    {
+      "question": "What prevents SyraBot from generating false or fabricated information?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does SyraBot's 'Guardrailed AI Technology' ensure the accuracy and reliability of the information it provides to users, and what benefits does this feature bring to healthcare interactions?",
+        "answer_preview": "SyraBot's 'Guardrailed AI Technology' ensures the accuracy and reliability of the information it pro",
+        "similarity": 0.809465,
+        "topic_name": "Powering Better Healthcare Interactions"
+      },
+      "top5_scores": [
+        0.809465,
+        0.787644,
+        0.779228,
+        0.777613,
+        0.771139
+      ]
+    },
+    {
+      "question": "How does SyraBot handle questions that fall outside its knowledge base?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does SyraBot ensure it is accessible to users with different language preferences and reading levels?",
+        "answer_preview": "SyraBot is designed with multilingual support and adjustable readability levels to ensure it is acce",
+        "similarity": 0.754988,
+        "topic_name": "Powering Better Healthcare Interactions"
+      },
+      "top5_scores": [
+        0.754988,
+        0.745111,
+        0.74396,
+        0.743034,
+        0.74235
+      ]
+    },
+    {
+      "question": "What compliance standards does SyraBot meet for healthcare data privacy?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does SyraBot ensure the security and privacy of user data?",
+        "answer_preview": "SyraBot ensures the security and privacy of user data through several measures. It is HIPAA complian",
+        "similarity": 0.866997,
+        "topic_name": "Ai Chatbot"
+      },
+      "top5_scores": [
+        0.866997,
+        0.859626,
+        0.859152,
+        0.849338,
+        0.84536
+      ]
+    },
+    {
+      "question": "How was SyraBot implemented for the health insurance provider serving 400,000 members?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of SyraBot achieving a major commercial milestone with a managed care organization serving 400,000 members, and how does this reflect Syra Health's overall business strategy?",
+        "answer_preview": "SyraBot achieving a major commercial milestone with a managed care organization serving 400,000 memb",
+        "similarity": 0.804942,
+        "topic_name": "Syra Health Announces Third Quarter Financial Resu"
+      },
+      "top5_scores": [
+        0.804942,
+        0.773992,
+        0.770747,
+        0.767349,
+        0.765439
+      ]
+    },
+    {
+      "question": "What is Syra Guardrails and how does it ensure AI safety in healthcare?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What role does Syra Guardrails play in Syra Health's information security management, and how does it relate to the company's use of AI in healthcare?",
+        "answer_preview": "Syra Guardrails is a proprietary framework developed by Syra Health for the safe and ethical use of ",
+        "similarity": 0.833781,
+        "topic_name": "Syra Health Earns ISO 270012022 Certification High"
+      },
+      "top5_scores": [
+        0.833781,
+        0.831424,
+        0.805123,
+        0.795122,
+        0.790795
+      ]
+    },
+    {
+      "question": "How does Syra Guardrails prevent AI from overstepping into clinical advice?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What role does Syra Guardrails play in Syra Health's information security management, and how does it relate to the company's use of AI in healthcare?",
+        "answer_preview": "Syra Guardrails is a proprietary framework developed by Syra Health for the safe and ethical use of ",
+        "similarity": 0.81913,
+        "topic_name": "Syra Health Earns ISO 270012022 Certification High"
+      },
+      "top5_scores": [
+        0.81913,
+        0.816284,
+        0.814025,
+        0.802388,
+        0.788915
+      ]
+    },
+    {
+      "question": "What makes Syra Health's AI approach different from traditional black-box AI systems?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health ensure transparency and explainability in their AI algorithms?",
+        "answer_preview": "Syra Health prioritizes transparency and explainability in their AI algorithms, ensuring that health",
+        "similarity": 0.819395,
+        "topic_name": "Artificial Intelligence"
+      },
+      "top5_scores": [
+        0.819395,
+        0.811282,
+        0.801237,
+        0.787793,
+        0.780445
+      ]
+    },
+    {
+      "question": "What is CarePlus and what type of healthcare organizations is it designed for?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key features of CarePlus EMR System that make it suitable for small to mid-plus healthcare providers?",
+        "answer_preview": "The CarePlus EMR System is tailored for small to mid-plus providers, clinics, payers, dental practic",
+        "similarity": 0.781865,
+        "topic_name": "Powering a user friendly EMR System"
+      },
+      "top5_scores": [
+        0.781865,
+        0.780421,
+        0.776389,
+        0.769221,
+        0.750609
+      ]
+    },
+    {
+      "question": "How does CarePlus help with patient scheduling and medical records management?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does the CarePlus EMR System facilitate the management of patient health information through its various features?",
+        "answer_preview": "The CarePlus EMR System facilitates the management of patient health information through several key",
+        "similarity": 0.805243,
+        "topic_name": "Powering a user friendly EMR System"
+      },
+      "top5_scores": [
+        0.805243,
+        0.80136,
+        0.77517,
+        0.761109,
+        0.757891
+      ]
+    },
+    {
+      "question": "Does CarePlus include integrated billing and revenue cycle management features?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does the CarePlus EMR System's integrated billing solutions contribute to the overall financial management of healthcare organizations?",
+        "answer_preview": "The CarePlus EMR System's integrated billing solutions play a crucial role in streamlining revenue c",
+        "similarity": 0.820448,
+        "topic_name": "Powering a user friendly EMR System"
+      },
+      "top5_scores": [
+        0.820448,
+        0.812703,
+        0.768042,
+        0.751249,
+        0.748557
+      ]
+    },
+    {
+      "question": "What is Syrenity and how does it help users manage their mental health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key features of Syrenity, and how do they support mental health management?",
+        "answer_preview": "Syrenity offers several key features that support mental health management, including a prevention-f",
+        "similarity": 0.837463,
+        "topic_name": "Hoosiers Should Embrace Syrenity to Improve Mental"
+      },
+      "top5_scores": [
+        0.837463,
+        0.826134,
+        0.819149,
+        0.81781,
+        0.816788
+      ]
+    },
+    {
+      "question": "Does Syrenity offer telehealth integration so users can connect with licensed therapists?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syrenity's integration of telehealth and virtual group therapy enhance its mental health management capabilities?",
+        "answer_preview": "Syrenity's integration of telehealth and virtual group therapy significantly enhances its mental hea",
+        "similarity": 0.836494,
+        "topic_name": "Syrenity"
+      },
+      "top5_scores": [
+        0.836494,
+        0.828503,
+        0.809748,
+        0.809252,
+        0.801211
+      ]
+    },
+    {
+      "question": "How does Syrenity use AI to personalize mental health interventions for each user?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syrenity's use of artificial intelligence and cognitive behavioral therapy contribute to its effectiveness in managing mental health conditions?",
+        "answer_preview": "Syrenity's effectiveness in managing mental health conditions can be attributed to its integration o",
+        "similarity": 0.841987,
+        "topic_name": "Syra Health Launches Syrenity An Evidence Based Ap"
+      },
+      "top5_scores": [
+        0.841987,
+        0.830238,
+        0.813654,
+        0.813289,
+        0.81308
+      ]
+    },
+    {
+      "question": "Does Syrenity provide a direct link to crisis support resources like the 988 Lifeline?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of the 988 Suicide and Crisis Lifeline link on Syra Health's Syrenity platform?",
+        "answer_preview": "The 988 Suicide and Crisis Lifeline link on Syra Health's Syrenity platform is a critical feature th",
+        "similarity": 0.844148,
+        "topic_name": "From Struggle to Support A Digital Solution for Se"
+      },
+      "top5_scores": [
+        0.844148,
+        0.82285,
+        0.790525,
+        0.776349,
+        0.770419
+      ]
+    },
+    {
+      "question": "Is Syrenity currently undergoing any clinical trials to validate its effectiveness?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the current status of Syrenity's clinical trial, and where can I find more information about it?",
+        "answer_preview": "Syrenity is currently undergoing a clinical trial to assess its effectiveness in supporting mental h",
+        "similarity": 0.848576,
+        "topic_name": "Syrenity its AI worth taking a look at"
+      },
+      "top5_scores": [
+        0.848576,
+        0.82031,
+        0.810904,
+        0.787579,
+        0.787066
+      ]
+    },
+    {
+      "question": "What technology infrastructure does Syrenity run on to ensure performance and reliability?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the role of the vLLM server on AWS EC2 instances in Syrenity's performance?",
+        "answer_preview": "The vLLM server on AWS EC2 instances plays a crucial role in Syrenity's performance by ensuring seam",
+        "similarity": 0.796295,
+        "topic_name": "Syrenity its AI worth taking a look at"
+      },
+      "top5_scores": [
+        0.796295,
+        0.751155,
+        0.738907,
+        0.731533,
+        0.728972
+      ]
+    },
+    {
+      "question": "How does Syrenity's digital diary feature help users track their mental health over time?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syrenity's digital diary feature contribute to managing mental health issues?",
+        "answer_preview": "Syrenity's digital diary is a key feature that enables users to manage their mental health issues ef",
+        "similarity": 0.861974,
+        "topic_name": "From Struggle to Support A Digital Solution for Se"
+      },
+      "top5_scores": [
+        0.861974,
+        0.838165,
+        0.825685,
+        0.821974,
+        0.806865
+      ]
+    },
+    {
+      "question": "What role does the Institutional Review Board play in Syrenity's development?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of the Pearl Institutional Review Board's (IRB) approval for Syra Health's Syrenity research study, and how does it impact the study's credibility?",
+        "answer_preview": "The Pearl Institutional Review Board's (IRB) approval for Syra Health's Syrenity research study is s",
+        "similarity": 0.827176,
+        "topic_name": "Syra Healths Syrenity Research Study Protocol Appr"
+      },
+      "top5_scores": [
+        0.827176,
+        0.825952,
+        0.80615,
+        0.803579,
+        0.801166
+      ]
+    },
+    {
+      "question": "At which major healthcare conference did Syra Health showcase Syrenity among 2000 vendors?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of Syrenity being featured at the ViVE conference among 2000 vendors?",
+        "answer_preview": "Syrenity was featured at the recent ViVE conference, standing out among 2000 vendors for its innovat",
+        "similarity": 0.802322,
+        "topic_name": "Syrenity its AI worth taking a look at"
+      },
+      "top5_scores": [
+        0.802322,
+        0.782831,
+        0.782646,
+        0.776731,
+        0.774861
+      ]
+    },
+    {
+      "question": "How does Syra Health address the growing shortage of physicians and nurses in the US?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the statistics related to healthcare workforce shortages that Syra Health is addressing?",
+        "answer_preview": "Syra Health is addressing significant healthcare workforce shortages, with statistics indicating a c",
+        "similarity": 0.84486,
+        "topic_name": "Powering Better Healthcare"
+      },
+      "top5_scores": [
+        0.84486,
+        0.807237,
+        0.806313,
+        0.794418,
+        0.788924
+      ]
+    },
+    {
+      "question": "What workforce solutions does Syra Health offer to reduce clinician burnout and improve staffing?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's workforce management platform help reduce burnout among healthcare professionals?",
+        "answer_preview": "Syra Health's workforce management platform is designed to revolutionize healthcare staffing process",
+        "similarity": 0.840589,
+        "topic_name": "Powering Better Healthcare"
+      },
+      "top5_scores": [
+        0.840589,
+        0.839358,
+        0.814564,
+        0.805615,
+        0.805605
+      ]
+    },
+    {
+      "question": "Does Syra Health provide apprenticeship programs for developing healthcare professionals?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key components of Syra Health's expanded healthcare workforce business unit, and how do they contribute to addressing the healthcare workforce shortage?",
+        "answer_preview": "Syra Health's expanded healthcare workforce business unit includes four key components: healthcare w",
+        "similarity": 0.802462,
+        "topic_name": "Syra Health Expands its Healthcare Workforce Solut"
+      },
+      "top5_scores": [
+        0.802462,
+        0.800175,
+        0.779195,
+        0.775074,
+        0.77134
+      ]
+    },
+    {
+      "question": "How does Syra Health's Talent Processing Center help healthcare organizations find the right staff?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What services does Syra Workforce offer to healthcare organizations?",
+        "answer_preview": "Syra Workforce offers a comprehensive range of services to healthcare organizations, including Corpo",
+        "similarity": 0.78465,
+        "topic_name": "Powering Better Healthcare"
+      },
+      "top5_scores": [
+        0.78465,
+        0.769413,
+        0.768587,
+        0.767659,
+        0.755189
+      ]
+    },
+    {
+      "question": "Does Syra Health offer a job center that connects healthcare professionals with career opportunities?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's workforce technology platform facilitate connections between employers and job seekers in the healthcare industry?",
+        "answer_preview": "Syra Health's workforce technology platform is designed to bridge the gap between employers and job ",
+        "similarity": 0.80122,
+        "topic_name": "Syra Health Expands its Healthcare Workforce Solut"
+      },
+      "top5_scores": [
+        0.80122,
+        0.800174,
+        0.79546,
+        0.792427,
+        0.761311
+      ]
+    },
+    {
+      "question": "What skill development and certification programs does Syra Health provide for the healthcare workforce?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key features of Syra Health's healthcare training programs, and how do they support the development of healthcare professionals?",
+        "answer_preview": "Syra Health's healthcare training programs are designed to be comprehensive and learner-centric, off",
+        "similarity": 0.817705,
+        "topic_name": "Healthcare Training"
+      },
+      "top5_scores": [
+        0.817705,
+        0.801925,
+        0.795028,
+        0.791055,
+        0.790551
+      ]
+    },
+    {
+      "question": "How does Syra Health help healthcare organizations optimize patient-to-staff ratios?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Workforce's methodology help healthcare organizations?",
+        "answer_preview": "Syra Workforce's methodology includes Tailored Evaluation, Agile Staffing, Expert Recruitment, and C",
+        "similarity": 0.790778,
+        "topic_name": "Powering Better Healthcare"
+      },
+      "top5_scores": [
+        0.790778,
+        0.787044,
+        0.78476,
+        0.767684,
+        0.762296
+      ]
+    },
+    {
+      "question": "What training programs does Syra Health offer for healthcare providers and direct service workers?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key features of Syra Health's healthcare training programs, and how do they support the development of healthcare professionals?",
+        "answer_preview": "Syra Health's healthcare training programs are designed to be comprehensive and learner-centric, off",
+        "similarity": 0.803437,
+        "topic_name": "Healthcare Training"
+      },
+      "top5_scores": [
+        0.803437,
+        0.798143,
+        0.79796,
+        0.796477,
+        0.791085
+      ]
+    },
+    {
+      "question": "Does Syra Health deliver training in both online and in-person formats?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's training delivery approach accommodate different learning needs?",
+        "answer_preview": "Syra Health's training delivery approach is designed to be flexible, offering both online and in-per",
+        "similarity": 0.850576,
+        "topic_name": "Training That Powers Better Health Outcomes"
+      },
+      "top5_scores": [
+        0.850576,
+        0.812866,
+        0.786348,
+        0.776375,
+        0.768006
+      ]
+    },
+    {
+      "question": "What is Syra Health's partnership with Indiana FSSA about and who does it serve?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the purpose of the training program offered by Syra Health in partnership with Indiana FSSA?",
+        "answer_preview": "The training program offered by Syra Health in partnership with Indiana FSSA is designed to equip Ho",
+        "similarity": 0.820507,
+        "topic_name": "Syra Health is Partnering with Indiana FSSA to Tra"
+      },
+      "top5_scores": [
+        0.820507,
+        0.817729,
+        0.816778,
+        0.813652,
+        0.808905
+      ]
+    },
+    {
+      "question": "Is the HCSP training mandatory for professionals working under specific Indiana waiver programs?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "Who is eligible for the HCSP training and certification program offered by Syra Health and Indiana FSSA?",
+        "answer_preview": "HCSPs providing services under the Family Supports (FS) and Community Integration and Habilitation (",
+        "similarity": 0.800415,
+        "topic_name": "Syra Health is Partnering with Indiana FSSA to Tra"
+      },
+      "top5_scores": [
+        0.800415,
+        0.776444,
+        0.76896,
+        0.742668,
+        0.73388
+      ]
+    },
+    {
+      "question": "Can support professionals outside the required waiver programs participate in Syra Health's HCSP training?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "Who is eligible for the HCSP training and certification program offered by Syra Health and Indiana FSSA?",
+        "answer_preview": "HCSPs providing services under the Family Supports (FS) and Community Integration and Habilitation (",
+        "similarity": 0.85344,
+        "topic_name": "Syra Health is Partnering with Indiana FSSA to Tra"
+      },
+      "top5_scores": [
+        0.85344,
+        0.830371,
+        0.829183,
+        0.792481,
+        0.788821
+      ]
+    },
+    {
+      "question": "How does Syra Health's Trauma-Informed Care training help healthcare workers support patients?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What specific areas of healthcare does Syra Health's training curriculum cover?",
+        "answer_preview": "Syra Health's training curriculum covers several critical areas in healthcare, including Standardiza",
+        "similarity": 0.784857,
+        "topic_name": "Training That Powers Better Health Outcomes"
+      },
+      "top5_scores": [
+        0.784857,
+        0.766467,
+        0.737132,
+        0.73344,
+        0.733005
+      ]
+    },
+    {
+      "question": "Does Syra Health offer training specifically focused on Social Determinants of Health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What specific areas of healthcare does Syra Health's training curriculum cover?",
+        "answer_preview": "Syra Health's training curriculum covers several critical areas in healthcare, including Standardiza",
+        "similarity": 0.818378,
+        "topic_name": "Training That Powers Better Health Outcomes"
+      },
+      "top5_scores": [
+        0.818378,
+        0.806434,
+        0.804214,
+        0.80372,
+        0.801866
+      ]
+    },
+    {
+      "question": "How does Syra Health measure and report on the effectiveness of its training programs?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's training program impact its attendees?",
+        "answer_preview": "Syra Health's training program has a positive impact on its attendees, as evident from the testimoni",
+        "similarity": 0.797503,
+        "topic_name": "About Us"
+      },
+      "top5_scores": [
+        0.797503,
+        0.790634,
+        0.786545,
+        0.780448,
+        0.772987
+      ]
+    },
+    {
+      "question": "What curriculum areas does Syra Health cover in its healthcare training programs?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What specific areas of healthcare does Syra Health's training curriculum cover?",
+        "answer_preview": "Syra Health's training curriculum covers several critical areas in healthcare, including Standardiza",
+        "similarity": 0.834647,
+        "topic_name": "Training That Powers Better Health Outcomes"
+      },
+      "top5_scores": [
+        0.834647,
+        0.831183,
+        0.813287,
+        0.792935,
+        0.791472
+      ]
+    },
+    {
+      "question": "Who can I contact for technical support related to the HCSP training platform?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What kind of support resources are available for individuals undergoing the HCSP training program offered by Syra Health and Indiana FSSA?",
+        "answer_preview": "For individuals undergoing the HCSP training program, several support resources are available. Techn",
+        "similarity": 0.799842,
+        "topic_name": "Syra Health is Partnering with Indiana FSSA to Tra"
+      },
+      "top5_scores": [
+        0.799842,
+        0.787071,
+        0.781917,
+        0.778256,
+        0.772205
+      ]
+    },
+    {
+      "question": "What is Syra Health's approach to preventing the next mental health crisis?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's Syrenity app contribute to preventing mental health crises, and what features does it offer to support mental wellness?",
+        "answer_preview": "Syra Health's Syrenity app is designed to prevent mental health crises by providing an AI-backed dia",
+        "similarity": 0.82851,
+        "topic_name": "Syra Health Launches Inaugural Mental and Behavior"
+      },
+      "top5_scores": [
+        0.82851,
+        0.826536,
+        0.817343,
+        0.804149,
+        0.797767
+      ]
+    },
+    {
+      "question": "How does Syra Health use data analytics and epidemiology to improve population health outcomes?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What role does data analytics play in Syra Health's approach to improving population health outcomes?",
+        "answer_preview": "Data analytics is a crucial component of Syra Health's approach to improving population health outco",
+        "similarity": 0.874691,
+        "topic_name": "Local State and Federal Epidemiology"
+      },
+      "top5_scores": [
+        0.874691,
+        0.866441,
+        0.858739,
+        0.850299,
+        0.847074
+      ]
+    },
+    {
+      "question": "What role do Syra Health's epidemiologists play in supporting public health initiatives?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's team of epidemiologists contribute to improving population health?",
+        "answer_preview": "Syra Health's team of epidemiologists contributes to improving population health by analyzing emergi",
+        "similarity": 0.855117,
+        "topic_name": "Local State and Federal Epidemiology"
+      },
+      "top5_scores": [
+        0.855117,
+        0.840992,
+        0.837551,
+        0.822589,
+        0.819837
+      ]
+    },
+    {
+      "question": "How does Syra Health help communities turn health data into actionable intervention strategies?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's Data Hub utilize epidemiological data to inform health interventions?",
+        "answer_preview": "Syra Health's Data Hub is a sophisticated solution that leverages epidemiological data to inform hea",
+        "similarity": 0.818546,
+        "topic_name": "The Role of Epidemiology in Population Health"
+      },
+      "top5_scores": [
+        0.818546,
+        0.817176,
+        0.815565,
+        0.814709,
+        0.81219
+      ]
+    },
+    {
+      "question": "What is the Syra Health Data Hub and what kind of analyses does it support?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's Data Hub contribute to population health management?",
+        "answer_preview": "Syra Health's Data Hub is a sophisticated solution that contributes significantly to population heal",
+        "similarity": 0.795509,
+        "topic_name": "The Role of Epidemiology in Population Health"
+      },
+      "top5_scores": [
+        0.795509,
+        0.788297,
+        0.787837,
+        0.784218,
+        0.782782
+      ]
+    },
+    {
+      "question": "How does Syra Health address health equity and racial disparities in healthcare outcomes?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's data-driven precision contribute to health equity?",
+        "answer_preview": "Syra Health's data-driven precision is a key feature of their Health Equity Analytical Solutions. By",
+        "similarity": 0.821136,
+        "topic_name": "Health Equity Analytical Solutions"
+      },
+      "top5_scores": [
+        0.821136,
+        0.817414,
+        0.806485,
+        0.804597,
+        0.803425
+      ]
+    },
+    {
+      "question": "What was Syra Health's role in developing the SDOH Accelerator Plan for Portland, Maine?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "Who were the partners involved in Syra Health's community-driven SDOH Accelerator Plan in Portland, Maine?",
+        "answer_preview": "The partners involved in Syra Health's community-driven SDOH Accelerator Plan in Portland, Maine, we",
+        "similarity": 0.891494,
+        "topic_name": "Advancing Health Equity through a Community Driven"
+      },
+      "top5_scores": [
+        0.891494,
+        0.878722,
+        0.876256,
+        0.873686,
+        0.870974
+      ]
+    },
+    {
+      "question": "How did Syra Health work with the CDC's Closing the Gap initiative in Portland?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of the CDC's 'Closing the Gap' initiative in the context of Syra Health's work in Portland, Maine?",
+        "answer_preview": "The CDC's 'Closing the Gap' initiative is significant in the context of Syra Health's work in Portla",
+        "similarity": 0.886546,
+        "topic_name": "Advancing Health Equity through a Community Driven"
+      },
+      "top5_scores": [
+        0.886546,
+        0.838433,
+        0.816294,
+        0.814184,
+        0.806149
+      ]
+    },
+    {
+      "question": "What strategies did Syra Health implement to improve care navigation for underserved communities?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What specific strategies does Syra Health employ to make population health management more effective through the use of predictive analytics?",
+        "answer_preview": "Syra Health employs several strategies to make population health management more effective through t",
+        "similarity": 0.782451,
+        "topic_name": "From Data to Action Making Population Health Work"
+      },
+      "top5_scores": [
+        0.782451,
+        0.778392,
+        0.777936,
+        0.776724,
+        0.772925
+      ]
+    },
+    {
+      "question": "How does Syra Health use predictive analytics to identify at-risk individuals early?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's use of predictive analytics contribute to early risk identification in population health management?",
+        "answer_preview": "Syra Health's use of predictive analytics is a key component of its population health management str",
+        "similarity": 0.861436,
+        "topic_name": "From Data to Action Making Population Health Work"
+      },
+      "top5_scores": [
+        0.861436,
+        0.853425,
+        0.841434,
+        0.816808,
+        0.808536
+      ]
+    },
+    {
+      "question": "What is Syra Health's hybrid approach to improving HEDIS performance for health insurers?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What were the key features of Syra Health's approach to improving HEDIS performance for the leading health insurance provider?",
+        "answer_preview": "Syra Health's approach to improving HEDIS performance for the leading health insurance provider invo",
+        "similarity": 0.843636,
+        "topic_name": "Case Studies"
+      },
+      "top5_scores": [
+        0.843636,
+        0.831795,
+        0.830399,
+        0.815976,
+        0.798366
+      ]
+    },
+    {
+      "question": "How did Syra Health combine human outreach with digital tracking to close care gaps?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What were the outcomes of Syra Health's intervention for the health insurance provider struggling with care gaps?",
+        "answer_preview": "The outcomes of Syra Health's intervention were multifaceted. Firstly, there was higher member engag",
+        "similarity": 0.799256,
+        "topic_name": "Case Studies"
+      },
+      "top5_scores": [
+        0.799256,
+        0.795338,
+        0.757598,
+        0.75205,
+        0.746839
+      ]
+    },
+    {
+      "question": "What incentives were used in Syra Health's HEDIS improvement program to encourage member appointments?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What were the key features of Syra Health's approach to improving HEDIS performance for the leading health insurance provider?",
+        "answer_preview": "Syra Health's approach to improving HEDIS performance for the leading health insurance provider invo",
+        "similarity": 0.822528,
+        "topic_name": "Case Studies"
+      },
+      "top5_scores": [
+        0.822528,
+        0.794162,
+        0.786311,
+        0.780439,
+        0.755292
+      ]
+    },
+    {
+      "question": "How many appointments per week were scheduled through Syra Health's hybrid outreach model?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What were the key features of Syra Health's approach to improving HEDIS performance for the leading health insurance provider?",
+        "answer_preview": "Syra Health's approach to improving HEDIS performance for the leading health insurance provider invo",
+        "similarity": 0.786087,
+        "topic_name": "Case Studies"
+      },
+      "top5_scores": [
+        0.786087,
+        0.776225,
+        0.773055,
+        0.768953,
+        0.747126
+      ]
+    },
+    {
+      "question": "What impact did Syra Health's hybrid approach have on member engagement and HEDIS scores?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What outcomes did Syra Health achieve through its work with the leading health insurance provider?",
+        "answer_preview": "Syra Health achieved significant outcomes through its work with the leading health insurance provide",
+        "similarity": 0.835514,
+        "topic_name": "Case Studies"
+      },
+      "top5_scores": [
+        0.835514,
+        0.832738,
+        0.82035,
+        0.819613,
+        0.768274
+      ]
+    },
+    {
+      "question": "How does Syra Health's population health program use data to address chronic disease outcomes?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's Population Health Management (PHM) approach utilize data-driven interventions to improve health outcomes?",
+        "answer_preview": "Syra Health's Population Health Management (PHM) approach leverages data-driven interventions to imp",
+        "similarity": 0.824294,
+        "topic_name": "Population Health Management"
+      },
+      "top5_scores": [
+        0.824294,
+        0.817521,
+        0.81643,
+        0.813439,
+        0.813218
+      ]
+    },
+    {
+      "question": "What advanced analytics capabilities does Syra Health offer including predictive modeling and risk stratification?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's use of risk stratification techniques contribute to population health management?",
+        "answer_preview": "Syra Health's use of advanced risk stratification techniques is a critical component of their popula",
+        "similarity": 0.82776,
+        "topic_name": "Leveraging Data Analytics Syra Healths Approach to"
+      },
+      "top5_scores": [
+        0.82776,
+        0.826965,
+        0.82286,
+        0.822086,
+        0.820581
+      ]
+    },
+    {
+      "question": "How does Syra Health help organizations implement health equity frameworks?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is Syra Health's Health Equity Analytical Solutions and how does it analyze healthcare gaps?",
+        "answer_preview": "Syra Health's Health Equity Analytical Solutions refers to the services and approaches provided to a",
+        "similarity": 0.811154,
+        "topic_name": "Health Equity Analytical Solutions"
+      },
+      "top5_scores": [
+        0.811154,
+        0.81111,
+        0.809051,
+        0.80479,
+        0.800551
+      ]
+    },
+    {
+      "question": "What is the hidden gap in diabetes care that Syra Health identified among older adults?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health plan to address the diabetes education gap among older adults using data-driven population health insights?",
+        "answer_preview": "Syra Health aims to close the diabetes education gap among older adults by utilizing data-driven pop",
+        "similarity": 0.831701,
+        "topic_name": "The Hidden Gap in Diabetes Care Older Adults Haven"
+      },
+      "top5_scores": [
+        0.831701,
+        0.821585,
+        0.817025,
+        0.809229,
+        0.800046
+      ]
+    },
+    {
+      "question": "Which states have the highest rates of individuals who never received diabetes education?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the geographic gaps in diabetes education?",
+        "answer_preview": "The content highlights that there are significant geographic gaps in diabetes education, with certai",
+        "similarity": 0.82849,
+        "topic_name": "The Hidden Gap in Diabetes Care Older Adults Haven"
+      },
+      "top5_scores": [
+        0.82849,
+        0.770995,
+        0.741568,
+        0.731246,
+        0.725336
+      ]
+    },
+    {
+      "question": "How does Syra Health address the flu season through data-driven prevention strategies?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of the article 'It's Flu Season: What the Data Reveals About Risk, Prevention, and Action' in Syra Health's Insights section?",
+        "answer_preview": "The article 'It's Flu Season: What the Data Reveals About Risk, Prevention, and Action' in Syra Heal",
+        "similarity": 0.825738,
+        "topic_name": "Insights"
+      },
+      "top5_scores": [
+        0.825738,
+        0.778583,
+        0.761563,
+        0.758025,
+        0.756626
+      ]
+    },
+    {
+      "question": "What racial disparities exist in flu hospitalization rates and how does Syra Health address them?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the racial and ethnic disparities in flu outcomes as mentioned in the article, and what are their attributed causes?",
+        "answer_preview": "The article mentions that Black communities face nearly twice the hospitalization rates of White com",
+        "similarity": 0.780449,
+        "topic_name": "Its Flu Season What the Data Reveals About Risk Pr"
+      },
+      "top5_scores": [
+        0.780449,
+        0.774585,
+        0.771572,
+        0.75945,
+        0.758501
+      ]
+    },
+    {
+      "question": "How does chronic sleep deprivation impact mental health according to Syra Health's research?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does chronic sleep deprivation impact mental health and cognitive function?",
+        "answer_preview": "According to Syra Health's insights, chronic sleep deprivation is linked to impaired cognitive funct",
+        "similarity": 0.892306,
+        "topic_name": "Restoring Balance The Crucial Connection Between S"
+      },
+      "top5_scores": [
+        0.892306,
+        0.853825,
+        0.793244,
+        0.786868,
+        0.747456
+      ]
+    },
+    {
+      "question": "What does Syra Health say about the economic burden of depression and anxiety globally?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the global economic impact of anxiety and depression?",
+        "answer_preview": "The global economic impact of anxiety and depression is substantial, with an estimated annual cost o",
+        "similarity": 0.802572,
+        "topic_name": "Addressing Anxiety and Depression as Key Mental He"
+      },
+      "top5_scores": [
+        0.802572,
+        0.801904,
+        0.800333,
+        0.771117,
+        0.753961
+      ]
+    },
+    {
+      "question": "How effective are current treatments for anxiety and depression according to Syra Health's insights?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the key challenges in treating anxiety and depression, and how do these challenges impact the overall well-being of individuals affected by these conditions?",
+        "answer_preview": "The key challenges in treating anxiety and depression include significant treatment gaps and limitat",
+        "similarity": 0.789723,
+        "topic_name": "Addressing Anxiety and Depression as Key Mental He"
+      },
+      "top5_scores": [
+        0.789723,
+        0.772027,
+        0.770052,
+        0.765718,
+        0.760148
+      ]
+    },
+    {
+      "question": "What approaches does Syra Health recommend for breaking the stigma around mental health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's approach to mental health awareness through education, dialogue, advocacy, support, and community building contribute to reducing the stigma surrounding mental illness?",
+        "answer_preview": "Syra Health's approach to mental health awareness is multifaceted, incorporating education, dialogue",
+        "similarity": 0.861991,
+        "topic_name": "The importance of mental health awareness"
+      },
+      "top5_scores": [
+        0.861991,
+        0.835506,
+        0.834836,
+        0.816923,
+        0.808005
+      ]
+    },
+    {
+      "question": "How does Syra Health view the role of workplace wellness in addressing mental health challenges?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's vision for valuing mental health as highly as physical health influence its approach to mental health management?",
+        "answer_preview": "Syra Health's vision for valuing mental health as highly as physical health significantly influences",
+        "similarity": 0.784121,
+        "topic_name": "Powering Better Behavioral Mental Health"
+      },
+      "top5_scores": [
+        0.784121,
+        0.78355,
+        0.781455,
+        0.778023,
+        0.772914
+      ]
+    },
+    {
+      "question": "What does Syra Health's research say about depression among elderly adults in the US?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the statistics on depression among older adults in the US, and how have they changed during the COVID-19 pandemic?",
+        "answer_preview": "According to the article 'Depression and the Elderly: Are they getting the Help they need?', depress",
+        "similarity": 0.785084,
+        "topic_name": "Depression and the Elderly Are they getting the He"
+      },
+      "top5_scores": [
+        0.785084,
+        0.780224,
+        0.773265,
+        0.773192,
+        0.772971
+      ]
+    },
+    {
+      "question": "How does Syra Health envision AI and quantum computing transforming healthcare in the future?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's article 'A Layman's Guide to Deciphering Quantum Computing' explain the concept of Quantum Computing and its potential applications in healthcare?",
+        "answer_preview": "Syra Health's article 'A Layman's Guide to Deciphering Quantum Computing' explains that Quantum Comp",
+        "similarity": 0.835746,
+        "topic_name": "A Laymans Guide to Deciphering Quantum Computing"
+      },
+      "top5_scores": [
+        0.835746,
+        0.823685,
+        0.800654,
+        0.795647,
+        0.795491
+      ]
+    },
+    {
+      "question": "What ethical concerns does Syra Health raise about AI's role in patient autonomy?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does AI enhance patient autonomy in healthcare according to Syra Health?",
+        "answer_preview": "Syra Health emphasizes that AI enhances patient autonomy in healthcare by improving diagnosis accura",
+        "similarity": 0.874549,
+        "topic_name": "The intersection of AI and Patient Autonomy"
+      },
+      "top5_scores": [
+        0.874549,
+        0.835724,
+        0.832692,
+        0.824251,
+        0.817714
+      ]
+    },
+    {
+      "question": "How does Syra Health balance innovation with ethical responsibility in its AI products?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's approach to Artificial Intelligence in healthcare ensure ethical and responsible use?",
+        "answer_preview": "Syra Health's approach to Artificial Intelligence (AI) in healthcare is centered on augmenting human",
+        "similarity": 0.847506,
+        "topic_name": "Artificial Intelligence"
+      },
+      "top5_scores": [
+        0.847506,
+        0.832909,
+        0.814064,
+        0.807642,
+        0.802994
+      ]
+    },
+    {
+      "question": "What personal information does Syra Health collect and how do they protect user privacy?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What measures does Syra Health take to protect the personal information it collects?",
+        "answer_preview": "Syra Health implements various measures to protect the personal information it collects. According t",
+        "similarity": 0.853931,
+        "topic_name": "Privacy Policy"
+      },
+      "top5_scores": [
+        0.853931,
+        0.847073,
+        0.831084,
+        0.812708,
+        0.809515
+      ]
+    },
+    {
+      "question": "When was Syra Health's privacy policy last updated and what does it cover?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "When was the Syra Health Privacy Policy last updated?",
+        "answer_preview": "The Syra Health Privacy Policy was last updated on September 24, 2024. This information is crucial a",
+        "similarity": 0.850643,
+        "topic_name": "Privacy Policy"
+      },
+      "top5_scores": [
+        0.850643,
+        0.823198,
+        0.812739,
+        0.799303,
+        0.798746
+      ]
+    },
+    {
+      "question": "Under what circumstances can Syra Health share personal information with third parties?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's Privacy Policy address the sharing of personal information with business partners or third parties?",
+        "answer_preview": "Syra Health's Privacy Policy outlines that personal information may be shared with business partners",
+        "similarity": 0.879329,
+        "topic_name": "Privacy Policy"
+      },
+      "top5_scores": [
+        0.879329,
+        0.809228,
+        0.8023,
+        0.802171,
+        0.796834
+      ]
+    },
+    {
+      "question": "What laws govern Syra Health's terms and conditions?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What are the implications of Syra Health's Terms & Conditions being governed by the laws of the jurisdiction in which the user resides?",
+        "answer_preview": "Syra Health's Terms & Conditions are governed by the laws of the jurisdiction in which the user resi",
+        "similarity": 0.833853,
+        "topic_name": "Terms Conditions"
+      },
+      "top5_scores": [
+        0.833853,
+        0.826786,
+        0.796571,
+        0.785599,
+        0.782767
+      ]
+    },
+    {
+      "question": "Does Syra Health collect sensitive health information and how is it used?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "How does Syra Health's Privacy Policy address the collection and use of sensitive personal information, such as health information and financial details?",
+        "answer_preview": "Syra Health's Privacy Policy explains that the company collects sensitive personal information, incl",
+        "similarity": 0.854552,
+        "topic_name": "Privacy Policy"
+      },
+      "top5_scores": [
+        0.854552,
+        0.84113,
+        0.8121,
+        0.796837,
+        0.796834
+      ]
+    },
+    {
+      "question": "What resources are available in Syra Health's newsroom including media kits and brochures?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What resources are available for media representatives on Syra Health's Newsroom page?",
+        "answer_preview": "Syra Health's Newsroom page provides several resources for media representatives, including a Media ",
+        "similarity": 0.858538,
+        "topic_name": "Newsroom"
+      },
+      "top5_scores": [
+        0.858538,
+        0.855234,
+        0.846772,
+        0.802982,
+        0.791817
+      ]
+    },
+    {
+      "question": "What were the key topics discussed at the Becker's Health 2023 conference that Syra Health attended?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What insights can be gained from Syra Health's experience at Becker's Health 2023 regarding the future of healthcare delivery?",
+        "answer_preview": "Syra Health's experience at Becker's Health 2023 provided valuable insights into the future of healt",
+        "similarity": 0.853071,
+        "topic_name": "Our Experience at Beckers Health 2023"
+      },
+      "top5_scores": [
+        0.853071,
+        0.835703,
+        0.833833,
+        0.830282,
+        0.822809
+      ]
+    },
+    {
+      "question": "How can I get in touch with Syra Health and what options are available on their contact form?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What information is required to fill out Syra Health's contact form?",
+        "answer_preview": "Syra Health's contact form requires users to provide their first name, last name, email address, pho",
+        "similarity": 0.832905,
+        "topic_name": "Contact Us"
+      },
+      "top5_scores": [
+        0.832905,
+        0.826203,
+        0.81616,
+        0.804922,
+        0.804806
+      ]
+    },
+    {
+      "question": "What is Syra Health's corporate credo and how does it drive their mission of powering better health?",
+      "num_results": 5,
+      "top1": {
+        "matched_question": "What is the significance of Syra Health's corporate credo in achieving their mission?",
+        "answer_preview": "Syra Health's corporate credo plays a significant role in achieving their mission by emphasizing the",
+        "similarity": 0.861515,
+        "topic_name": "Our Culture"
+      },
+      "top5_scores": [
+        0.861515,
+        0.835909,
+        0.829174,
+        0.802025,
+        0.791013
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1390 @@
+{
+  "metadata": {
+    "run_date": "2026-03-19T12:24:20",
+    "client_id": "d5b3b499-b72e-4f93-b3e1-112dfe96bc35",
+    "pipeline": "cosine \u2192 rephrase \u2192 fallback",
+    "threshold": 0.75,
+    "total": 150,
+    "elapsed_seconds": 136.6
+  },
+  "stats": {
+    "hit_cosine": 108,
+    "hit_rephrase": 1,
+    "wrong": 34,
+    "miss": 7,
+    "by_type": {
+      "natural": {
+        "hit_cosine": 45,
+        "hit_rephrase": 0,
+        "wrong": 5,
+        "miss": 0
+      },
+      "typo": {
+        "hit_cosine": 46,
+        "hit_rephrase": 0,
+        "wrong": 4,
+        "miss": 0
+      },
+      "indirect": {
+        "hit_cosine": 17,
+        "hit_rephrase": 1,
+        "wrong": 25,
+        "miss": 7
+      }
+    }
+  },
+  "hit_at_1": 109,
+  "hit_at_1_pct": 72.67,
+  "results": [
+    {
+      "question": "What are the best practices for creating diabetes learning materials?",
+      "test_type": "natural",
+      "expected_qa_id": "117e824f-1a6c-4c8c-9989-5973dbc80ec2",
+      "returned_qa_id": "117e824f-1a6c-4c8c-9989-5973dbc80ec2",
+      "similarity": 0.808974,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What recomendations are made for effective diabeetes education materials?",
+      "test_type": "typo",
+      "expected_qa_id": "117e824f-1a6c-4c8c-9989-5973dbc80ec2",
+      "returned_qa_id": "117e824f-1a6c-4c8c-9989-5973dbc80ec2",
+      "similarity": 0.835611,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How can we make health information more accessible for older adults with chronic conditions?",
+      "test_type": "indirect",
+      "expected_qa_id": "117e824f-1a6c-4c8c-9989-5973dbc80ec2",
+      "returned_qa_id": "117e824f-1a6c-4c8c-9989-5973dbc80ec2",
+      "similarity": 0.757923,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Could you tell me about the main subjects covered at the Becker's Health IT and Digital Health conference in 2023?",
+      "test_type": "natural",
+      "expected_qa_id": "1163997a-31f2-41f4-9d15-5976af969020",
+      "returned_qa_id": "1163997a-31f2-41f4-9d15-5976af969020",
+      "similarity": 0.801551,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What were the main discussion points at Becker's Helth IT + Digital Health + RCM Annual Meeting 2023?",
+      "test_type": "typo",
+      "expected_qa_id": "1163997a-31f2-41f4-9d15-5976af969020",
+      "returned_qa_id": "1163997a-31f2-41f4-9d15-5976af969020",
+      "similarity": 0.860759,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What were the big takeaways from the major healthcare technology summit last year?",
+      "test_type": "indirect",
+      "expected_qa_id": "1163997a-31f2-41f4-9d15-5976af969020",
+      "returned_qa_id": null,
+      "similarity": 0.0,
+      "matched_by": "miss",
+      "correct": false
+    },
+    {
+      "question": "How long is Syra Health's subcontract with the Defense Health Agency?",
+      "test_type": "natural",
+      "expected_qa_id": "f89da629-db8c-47ea-ac2e-9218d51b6b11",
+      "returned_qa_id": "f89da629-db8c-47ea-ac2e-9218d51b6b11",
+      "similarity": 0.894678,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is the duartion of the Defense Health Agency contract that Syra Health is subcontracting for?",
+      "test_type": "typo",
+      "expected_qa_id": "f89da629-db8c-47ea-ac2e-9218d51b6b11",
+      "returned_qa_id": "f89da629-db8c-47ea-ac2e-9218d51b6b11",
+      "similarity": 0.899978,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "When will Syra Health's work for the DHA conclude?",
+      "test_type": "indirect",
+      "expected_qa_id": "f89da629-db8c-47ea-ac2e-9218d51b6b11",
+      "returned_qa_id": "f89da629-db8c-47ea-ac2e-9218d51b6b11",
+      "similarity": 0.825448,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What's the effect of combining Quantum Computing with Artificial Intelligence on how much computers can do?",
+      "test_type": "natural",
+      "expected_qa_id": "6afc03ec-a110-4224-a68d-3536bbd28503",
+      "returned_qa_id": "6afc03ec-a110-4224-a68d-3536bbd28503",
+      "similarity": 0.770196,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does the fussion of Quantum Computing and AI impact computational capabilities?",
+      "test_type": "typo",
+      "expected_qa_id": "6afc03ec-a110-4224-a68d-3536bbd28503",
+      "returned_qa_id": "6afc03ec-a110-4224-a68d-3536bbd28503",
+      "similarity": 0.816385,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What happens when cutting-edge processing power meets machine learning in terms of solving hard problems?",
+      "test_type": "indirect",
+      "expected_qa_id": "6afc03ec-a110-4224-a68d-3536bbd28503",
+      "returned_qa_id": null,
+      "similarity": 0.0,
+      "matched_by": "miss",
+      "correct": false
+    },
+    {
+      "question": "What is Syra Health's approach to developing training content for the Indiana FSSA contract?",
+      "test_type": "natural",
+      "expected_qa_id": "3ccb5ce5-e3a2-4575-8443-ecb493565393",
+      "returned_qa_id": "3ccb5ce5-e3a2-4575-8443-ecb493565393",
+      "similarity": 0.88115,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How will Sira Health's curriculum development team create traning materials for the Indiana Family and Social Services Administration contract?",
+      "test_type": "typo",
+      "expected_qa_id": "3ccb5ce5-e3a2-4575-8443-ecb493565393",
+      "returned_qa_id": "3ccb5ce5-e3a2-4575-8443-ecb493565393",
+      "similarity": 0.887075,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What methods will be used to prepare learning resources for the state's social services project?",
+      "test_type": "indirect",
+      "expected_qa_id": "3ccb5ce5-e3a2-4575-8443-ecb493565393",
+      "returned_qa_id": null,
+      "similarity": 0.0,
+      "matched_by": "miss",
+      "correct": false
+    },
+    {
+      "question": "How does Christine Drury's Red Mask Foundation connect with her work at Syra Health?",
+      "test_type": "natural",
+      "expected_qa_id": "952dd7ff-2446-405d-b222-1aac70d37734",
+      "returned_qa_id": "b8228cd9-e9fc-4763-bbb9-2b421b2c5cb9",
+      "similarity": 0.891486,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What is the significnce of Christine Drury's Red Mask Foundtion in relation to Syra Health?",
+      "test_type": "typo",
+      "expected_qa_id": "952dd7ff-2446-405d-b222-1aac70d37734",
+      "returned_qa_id": "b8228cd9-e9fc-4763-bbb9-2b421b2c5cb9",
+      "similarity": 0.877585,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What kind of philanthropic efforts is Christine Drury involved with outside of her main job?",
+      "test_type": "indirect",
+      "expected_qa_id": "952dd7ff-2446-405d-b222-1aac70d37734",
+      "returned_qa_id": "b8228cd9-e9fc-4763-bbb9-2b421b2c5cb9",
+      "similarity": 0.755857,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Can you tell me about the future events Syra Health has announced in their press releases?",
+      "test_type": "natural",
+      "expected_qa_id": "db22f0c0-12c5-4fdc-a9ab-0d8dc4c4aca9",
+      "returned_qa_id": "db22f0c0-12c5-4fdc-a9ab-0d8dc4c4aca9",
+      "similarity": 0.85408,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What are the key upcomming events for Syra Health as indicated by the press releases on their webpage?",
+      "test_type": "typo",
+      "expected_qa_id": "db22f0c0-12c5-4fdc-a9ab-0d8dc4c4aca9",
+      "returned_qa_id": "db22f0c0-12c5-4fdc-a9ab-0d8dc4c4aca9",
+      "similarity": 0.857107,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Where can I find information about Syra Health's future public appearances or announcements?",
+      "test_type": "indirect",
+      "expected_qa_id": "db22f0c0-12c5-4fdc-a9ab-0d8dc4c4aca9",
+      "returned_qa_id": "442d2b7a-5b36-4391-971b-029451864899",
+      "similarity": 0.851365,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Could you tell me about the qualifications and backgrounds of Avutu S. Reddy and Ketan Paranjape as members of Syra Health's Board?",
+      "test_type": "natural",
+      "expected_qa_id": "8ef790a9-92bb-4df8-bb06-edea835101f1",
+      "returned_qa_id": "8ef790a9-92bb-4df8-bb06-edea835101f1",
+      "similarity": 0.87263,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What achivements and experience do Avutu S. Reddy and Ketan Paranjape offer to Syra Health's Board of Directors?",
+      "test_type": "typo",
+      "expected_qa_id": "8ef790a9-92bb-4df8-bb06-edea835101f1",
+      "returned_qa_id": "8ef790a9-92bb-4df8-bb06-edea835101f1",
+      "similarity": 0.877537,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Who are the new people helping to lead Syra Health, and what's their professional history?",
+      "test_type": "indirect",
+      "expected_qa_id": "8ef790a9-92bb-4df8-bb06-edea835101f1",
+      "returned_qa_id": "c33e825a-85df-4db9-977b-c82a5cba9a30",
+      "similarity": 0.793359,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How does Syra Health empower patients in their healthcare journey using SyraBot?",
+      "test_type": "natural",
+      "expected_qa_id": "95e1618e-2d53-4935-b9fe-5585e708ca10",
+      "returned_qa_id": "95e1618e-2d53-4935-b9fe-5585e708ca10",
+      "similarity": 0.864237,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Health's patient engagemet approach, specifically through SyraBot, contribute to empowering patients in their healthcare journey?",
+      "test_type": "typo",
+      "expected_qa_id": "95e1618e-2d53-4935-b9fe-5585e708ca10",
+      "returned_qa_id": "95e1618e-2d53-4935-b9fe-5585e708ca10",
+      "similarity": 0.881077,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What tools does Syra Health use to help patients feel more in control of their medical care?",
+      "test_type": "indirect",
+      "expected_qa_id": "95e1618e-2d53-4935-b9fe-5585e708ca10",
+      "returned_qa_id": "56f05620-717b-4e89-9855-df1fd1095466",
+      "similarity": 0.839835,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How does the 15-minute data delay for Syra Health Corp. stock quotes affect investors?",
+      "test_type": "natural",
+      "expected_qa_id": "a367dfa7-d48e-4579-974a-f7c50995329f",
+      "returned_qa_id": "a367dfa7-d48e-4579-974a-f7c50995329f",
+      "similarity": 0.895969,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is the significnce of the data delay in Syra Health Corp.'s stock qoute information, and how does it impact investors?",
+      "test_type": "typo",
+      "expected_qa_id": "a367dfa7-d48e-4579-974a-f7c50995329f",
+      "returned_qa_id": "a367dfa7-d48e-4579-974a-f7c50995329f",
+      "similarity": 0.883762,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Why isn't the Syra Health Corp. stock price information always up-to-the-minute, and what does that mean for someone looking to trade?",
+      "test_type": "indirect",
+      "expected_qa_id": "a367dfa7-d48e-4579-974a-f7c50995329f",
+      "returned_qa_id": "a367dfa7-d48e-4579-974a-f7c50995329f",
+      "similarity": 0.845804,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What's the role of AI in diagnosing and treating mental health conditions?",
+      "test_type": "natural",
+      "expected_qa_id": "2e587a81-c64e-40f5-bff0-79bb65b0e837",
+      "returned_qa_id": "2e587a81-c64e-40f5-bff0-79bb65b0e837",
+      "similarity": 0.807598,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How will Aritificial Intelligence affect mental helth care?",
+      "test_type": "typo",
+      "expected_qa_id": "2e587a81-c64e-40f5-bff0-79bb65b0e837",
+      "returned_qa_id": "2e587a81-c64e-40f5-bff0-79bb65b0e837",
+      "similarity": 0.819083,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What technological advancements are expected in psychiatry?",
+      "test_type": "indirect",
+      "expected_qa_id": "2e587a81-c64e-40f5-bff0-79bb65b0e837",
+      "returned_qa_id": "3e93bdcd-1c44-411c-91c6-3a4313697912",
+      "similarity": 0.771302,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Why is Syra Health's contact info important, and what does it say about their goals?",
+      "test_type": "natural",
+      "expected_qa_id": "38d6f0f7-1bf3-4aac-9750-3eaa3740786f",
+      "returned_qa_id": "38d6f0f7-1bf3-4aac-9750-3eaa3740786f",
+      "similarity": 0.858294,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is the significnce of the contact information provided by Syra Health, and how does it relate to their overall mission?",
+      "test_type": "typo",
+      "expected_qa_id": "38d6f0f7-1bf3-4aac-9750-3eaa3740786f",
+      "returned_qa_id": "38d6f0f7-1bf3-4aac-9750-3eaa3740786f",
+      "similarity": 0.872438,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Health demonstrate its openness and availability to the public?",
+      "test_type": "indirect",
+      "expected_qa_id": "38d6f0f7-1bf3-4aac-9750-3eaa3740786f",
+      "returned_qa_id": "38d6f0f7-1bf3-4aac-9750-3eaa3740786f",
+      "similarity": 0.790765,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Could you tell me about Syra Health's financial performance in 2023 and how it stacked up against 2022?",
+      "test_type": "natural",
+      "expected_qa_id": "d44d0a74-63ff-4771-bbf7-f5b8c8252a5c",
+      "returned_qa_id": "24af2e25-6016-4612-85a6-3d83e0bbfbfa",
+      "similarity": 0.85708,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What were the main finacial metrix Syra Health reported for 2023, and what was the comparison to last year?",
+      "test_type": "typo",
+      "expected_qa_id": "d44d0a74-63ff-4771-bbf7-f5b8c8252a5c",
+      "returned_qa_id": "24af2e25-6016-4612-85a6-3d83e0bbfbfa",
+      "similarity": 0.836778,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How did Syra Health do financially at the end of last year compared to the year before?",
+      "test_type": "indirect",
+      "expected_qa_id": "d44d0a74-63ff-4771-bbf7-f5b8c8252a5c",
+      "returned_qa_id": "24af2e25-6016-4612-85a6-3d83e0bbfbfa",
+      "similarity": 0.829093,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How will Syra Health help federal agencies with healthcare staffing using its agile methods?",
+      "test_type": "natural",
+      "expected_qa_id": "23fe8bf2-604c-4845-8f50-98b2323e40ce",
+      "returned_qa_id": "23fe8bf2-604c-4845-8f50-98b2323e40ce",
+      "similarity": 0.868696,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What healthcare workfrce solutions will Syra Health offer federal agencies with agile staffing?",
+      "test_type": "typo",
+      "expected_qa_id": "23fe8bf2-604c-4845-8f50-98b2323e40ce",
+      "returned_qa_id": "23fe8bf2-604c-4845-8f50-98b2323e40ce",
+      "similarity": 0.881145,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Health plan to address personnel shortages in government healthcare roles?",
+      "test_type": "indirect",
+      "expected_qa_id": "23fe8bf2-604c-4845-8f50-98b2323e40ce",
+      "returned_qa_id": "23fe8bf2-604c-4845-8f50-98b2323e40ce",
+      "similarity": 0.830923,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is the strategic importance of Syra Health's DC Department of Behavioral Health contract for their behavioral health business?",
+      "test_type": "natural",
+      "expected_qa_id": "d6dcfc6a-9438-43b0-9151-ca79e163ed35",
+      "returned_qa_id": "d6dcfc6a-9438-43b0-9151-ca79e163ed35",
+      "similarity": 0.860098,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Sira Health's contract with the Washington D.C. Department of Behavioral Health relate to their strategy in the beahvioral health sector?",
+      "test_type": "typo",
+      "expected_qa_id": "d6dcfc6a-9438-43b0-9151-ca79e163ed35",
+      "returned_qa_id": "d6dcfc6a-9438-43b0-9151-ca79e163ed35",
+      "similarity": 0.840211,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Tell me about Syra Health's recent activities in the mental wellness space, specifically any new government partnerships.",
+      "test_type": "indirect",
+      "expected_qa_id": "d6dcfc6a-9438-43b0-9151-ca79e163ed35",
+      "returned_qa_id": "2a141c75-1619-4e65-9277-8b51ebbcf8ac",
+      "similarity": 0.798668,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Why is Syra Health's telehealth service based in Carmel, Indiana, and how does that fit into their business plan?",
+      "test_type": "natural",
+      "expected_qa_id": "8abce968-261d-414e-bb94-47a5745c31ca",
+      "returned_qa_id": "8abce968-261d-414e-bb94-47a5745c31ca",
+      "similarity": 0.857338,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is the signifigance of Syra Health's Telehealth platform location in Carmel, Indiana, and how does it relate to the company's overall business strategy?",
+      "test_type": "typo",
+      "expected_qa_id": "8abce968-261d-414e-bb94-47a5745c31ca",
+      "returned_qa_id": "8abce968-261d-414e-bb94-47a5745c31ca",
+      "similarity": 0.882249,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Where are Syra Health's virtual care operations centered, and what's the strategic importance of that physical address?",
+      "test_type": "indirect",
+      "expected_qa_id": "8abce968-261d-414e-bb94-47a5745c31ca",
+      "returned_qa_id": "d6010075-4145-4fb4-bf7b-9312da4e081d",
+      "similarity": 0.806056,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How do the experts evaluate submissions for the Syra Health Mental and Behavioral Health Solutions Award?",
+      "test_type": "natural",
+      "expected_qa_id": "21df122a-4620-4bce-9cae-d7afa1a97e59",
+      "returned_qa_id": "21df122a-4620-4bce-9cae-d7afa1a97e59",
+      "similarity": 0.858075,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What are the criterria for the Sira Health Mental and Behavioral Health Solutions Award?",
+      "test_type": "typo",
+      "expected_qa_id": "21df122a-4620-4bce-9cae-d7afa1a97e59",
+      "returned_qa_id": "21df122a-4620-4bce-9cae-d7afa1a97e59",
+      "similarity": 0.845251,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What factors determine who wins the Syra Health award for mental well-being initiatives?",
+      "test_type": "indirect",
+      "expected_qa_id": "21df122a-4620-4bce-9cae-d7afa1a97e59",
+      "returned_qa_id": "21df122a-4620-4bce-9cae-d7afa1a97e59",
+      "similarity": 0.84294,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is Syra Health doing to solve the lack of mental health workers in Missouri through its deal with the state's Department of Mental Health?",
+      "test_type": "natural",
+      "expected_qa_id": "86c5f83a-0d8e-4cbc-9262-4b42290fdeba",
+      "returned_qa_id": "86c5f83a-0d8e-4cbc-9262-4b42290fdeba",
+      "similarity": 0.836334,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Health's contract with the Missourri Department of Mental Health address the shortage of mental health professionals in Missouri?",
+      "test_type": "typo",
+      "expected_qa_id": "86c5f83a-0d8e-4cbc-9262-4b42290fdeba",
+      "returned_qa_id": "86c5f83a-0d8e-4cbc-9262-4b42290fdeba",
+      "similarity": 0.891151,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What initiatives are in place to increase the number of behavioral health experts available in Missouri?",
+      "test_type": "indirect",
+      "expected_qa_id": "86c5f83a-0d8e-4cbc-9262-4b42290fdeba",
+      "returned_qa_id": null,
+      "similarity": 0.0,
+      "matched_by": "miss",
+      "correct": false
+    },
+    {
+      "question": "How does Syrenity contribute to Syra Health's strategy for preventing behavioral and mental health issues?",
+      "test_type": "natural",
+      "expected_qa_id": "52a4ea44-5c00-44e5-95dd-14efe3ba5b4d",
+      "returned_qa_id": "52a4ea44-5c00-44e5-95dd-14efe3ba5b4d",
+      "similarity": 0.874813,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What roll does Syrenity play in Syra Health's preventative approach to Behavioral and Mental Health?",
+      "test_type": "typo",
+      "expected_qa_id": "52a4ea44-5c00-44e5-95dd-14efe3ba5b4d",
+      "returned_qa_id": "52a4ea44-5c00-44e5-95dd-14efe3ba5b4d",
+      "similarity": 0.890431,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Tell me about the main product Syra Health uses to help people avoid mental well-being problems.",
+      "test_type": "indirect",
+      "expected_qa_id": "52a4ea44-5c00-44e5-95dd-14efe3ba5b4d",
+      "returned_qa_id": "2a141c75-1619-4e65-9277-8b51ebbcf8ac",
+      "similarity": 0.813079,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Could you tell me what certification Syra Health obtained in the second quarter of 2025 and what its importance is?",
+      "test_type": "natural",
+      "expected_qa_id": "ea638060-ca0d-4653-bfe4-0595a136b8b3",
+      "returned_qa_id": "ea638060-ca0d-4653-bfe4-0595a136b8b3",
+      "similarity": 0.87154,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What certifcation did Sira Health get in Q2 2025 and what does it mean?",
+      "test_type": "typo",
+      "expected_qa_id": "ea638060-ca0d-4653-bfe4-0595a136b8b3",
+      "returned_qa_id": "ea638060-ca0d-4653-bfe4-0595a136b8b3",
+      "similarity": 0.80634,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What steps did Syra Health take in Q2 2025 to improve its data security and how was that recognized?",
+      "test_type": "indirect",
+      "expected_qa_id": "ea638060-ca0d-4653-bfe4-0595a136b8b3",
+      "returned_qa_id": "ea638060-ca0d-4653-bfe4-0595a136b8b3",
+      "similarity": 0.850459,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Dr. Andrew M. Dahlem's background at Eli Lilly inform his work at Dr. Dahlem Consulting LLC?",
+      "test_type": "natural",
+      "expected_qa_id": "d901e22c-f7bf-4724-8e4c-b6171f463ff3",
+      "returned_qa_id": "d901e22c-f7bf-4724-8e4c-b6171f463ff3",
+      "similarity": 0.864475,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is the significnce of Dr. Andrew M Dahlem's experience at Eli Lilly and Company in relation to his role as Presidnt of Dr. Dahlem Consulting LLC?",
+      "test_type": "typo",
+      "expected_qa_id": "d901e22c-f7bf-4724-8e4c-b6171f463ff3",
+      "returned_qa_id": "d901e22c-f7bf-4724-8e4c-b6171f463ff3",
+      "similarity": 0.877301,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What past corporate roles influenced the founder of Dr. Dahlem Consulting LLC's current expertise?",
+      "test_type": "indirect",
+      "expected_qa_id": "d901e22c-f7bf-4724-8e4c-b6171f463ff3",
+      "returned_qa_id": "d901e22c-f7bf-4724-8e4c-b6171f463ff3",
+      "similarity": 0.769556,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What technological approaches does Syra Health use to combat mental health stigma?",
+      "test_type": "natural",
+      "expected_qa_id": "002ee5ac-8973-4fd9-a980-d9e38362b217",
+      "returned_qa_id": "002ee5ac-8973-4fd9-a980-d9e38362b217",
+      "similarity": 0.872184,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Helth use technology to fight mental health stigma?",
+      "test_type": "typo",
+      "expected_qa_id": "002ee5ac-8973-4fd9-a980-d9e38362b217",
+      "returned_qa_id": "002ee5ac-8973-4fd9-a980-d9e38362b217",
+      "similarity": 0.864529,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What innovative methods are being employed to reduce the shame associated with mental health issues?",
+      "test_type": "indirect",
+      "expected_qa_id": "002ee5ac-8973-4fd9-a980-d9e38362b217",
+      "returned_qa_id": "e7c1d90d-a3e7-4587-ad31-721825a766e3",
+      "similarity": 0.805485,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What are Syra Health's professional certifications?",
+      "test_type": "natural",
+      "expected_qa_id": "9c905aac-b258-4ad2-8f3d-2c03485b7fe5",
+      "returned_qa_id": "9c905aac-b258-4ad2-8f3d-2c03485b7fe5",
+      "similarity": 0.831204,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What cerifications has Syra Health obtained?",
+      "test_type": "typo",
+      "expected_qa_id": "9c905aac-b258-4ad2-8f3d-2c03485b7fe5",
+      "returned_qa_id": "91740b94-90fa-4d68-9b06-3698a1b0cfc6",
+      "similarity": 0.836566,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Does Syra Health have any recognized industry accreditations?",
+      "test_type": "indirect",
+      "expected_qa_id": "9c905aac-b258-4ad2-8f3d-2c03485b7fe5",
+      "returned_qa_id": "91740b94-90fa-4d68-9b06-3698a1b0cfc6",
+      "similarity": 0.798195,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What role will Syra Health's data analysis play in the Middlesex County needs assessment?",
+      "test_type": "natural",
+      "expected_qa_id": "6d625543-577b-4a2a-bb8c-a6a8ede9eb9a",
+      "returned_qa_id": "6d625543-577b-4a2a-bb8c-a6a8ede9eb9a",
+      "similarity": 0.880285,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How will Sira Health's epidemiological and data analytics expertise be utilized in the comprehensive needs assesment for Middlesex County?",
+      "test_type": "typo",
+      "expected_qa_id": "6d625543-577b-4a2a-bb8c-a6a8ede9eb9a",
+      "returned_qa_id": "6d625543-577b-4a2a-bb8c-a6a8ede9eb9a",
+      "similarity": 0.881752,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What kind of specialized knowledge will be applied to gather information for the Middlesex County evaluation?",
+      "test_type": "indirect",
+      "expected_qa_id": "6d625543-577b-4a2a-bb8c-a6a8ede9eb9a",
+      "returned_qa_id": "6d625543-577b-4a2a-bb8c-a6a8ede9eb9a",
+      "similarity": 0.768237,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Could you explain what Adverse Childhood Experiences are and their impact on kids?",
+      "test_type": "natural",
+      "expected_qa_id": "5bb5fdea-804d-4557-b71f-02f3ced5f1a3",
+      "returned_qa_id": "5bb5fdea-804d-4557-b71f-02f3ced5f1a3",
+      "similarity": 0.78393,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What are Adverce Childhood Experiences (ACEs) and how do they affekt children?",
+      "test_type": "typo",
+      "expected_qa_id": "5bb5fdea-804d-4557-b71f-02f3ced5f1a3",
+      "returned_qa_id": "5bb5fdea-804d-4557-b71f-02f3ced5f1a3",
+      "similarity": 0.794521,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What kind of early life traumas can shape a child's development?",
+      "test_type": "indirect",
+      "expected_qa_id": "5bb5fdea-804d-4557-b71f-02f3ced5f1a3",
+      "returned_qa_id": "5bb5fdea-804d-4557-b71f-02f3ced5f1a3",
+      "similarity": 0.797246,
+      "matched_by": "rephrase",
+      "correct": true
+    },
+    {
+      "question": "What kind of behavioral and mental wellness services does Syra Health offer?",
+      "test_type": "natural",
+      "expected_qa_id": "1648e7cd-d0b5-4e94-846d-acc6178e2879",
+      "returned_qa_id": "1648e7cd-d0b5-4e94-846d-acc6178e2879",
+      "similarity": 0.843533,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What services does Syra Health provide in the areas of behavoral and mental health?",
+      "test_type": "typo",
+      "expected_qa_id": "1648e7cd-d0b5-4e94-846d-acc6178e2879",
+      "returned_qa_id": "1648e7cd-d0b5-4e94-846d-acc6178e2879",
+      "similarity": 0.865588,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Does Syra Health help people with their emotional well-being?",
+      "test_type": "indirect",
+      "expected_qa_id": "1648e7cd-d0b5-4e94-846d-acc6178e2879",
+      "returned_qa_id": "2a141c75-1619-4e65-9277-8b51ebbcf8ac",
+      "similarity": 0.794464,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What's Syra Health's strategy for population health, and how do their interventions show real results?",
+      "test_type": "natural",
+      "expected_qa_id": "4c937f3c-e536-4352-b884-4a6fac1705cc",
+      "returned_qa_id": "4c937f3c-e536-4352-b884-4a6fac1705cc",
+      "similarity": 0.832956,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Sira Health's approach to population health managment drive measurable impact through its intervention suite?",
+      "test_type": "typo",
+      "expected_qa_id": "4c937f3c-e536-4352-b884-4a6fac1705cc",
+      "returned_qa_id": "4c937f3c-e536-4352-b884-4a6fac1705cc",
+      "similarity": 0.82218,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does this company improve community well-being and demonstrate the effectiveness of their health programs?",
+      "test_type": "indirect",
+      "expected_qa_id": "4c937f3c-e536-4352-b884-4a6fac1705cc",
+      "returned_qa_id": null,
+      "similarity": 0.0,
+      "matched_by": "miss",
+      "correct": false
+    },
+    {
+      "question": "What measures does SyraBot take to protect user information and privacy?",
+      "test_type": "natural",
+      "expected_qa_id": "ac07ac67-a77a-4083-8f4a-64ea7c01644a",
+      "returned_qa_id": "ac07ac67-a77a-4083-8f4a-64ea7c01644a",
+      "similarity": 0.843186,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does SiraBot ensure the security and privcy of user data?",
+      "test_type": "typo",
+      "expected_qa_id": "ac07ac67-a77a-4083-8f4a-64ea7c01644a",
+      "returned_qa_id": "ac07ac67-a77a-4083-8f4a-64ea7c01644a",
+      "similarity": 0.813065,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Is the information I share with this AI chatbot kept confidential?",
+      "test_type": "indirect",
+      "expected_qa_id": "ac07ac67-a77a-4083-8f4a-64ea7c01644a",
+      "returned_qa_id": "ac07ac67-a77a-4083-8f4a-64ea7c01644a",
+      "similarity": 0.750787,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What's the significance of looking into a caregiver's past feedback and standing?",
+      "test_type": "natural",
+      "expected_qa_id": "68d91bfe-460a-44d6-81f5-631d475ba743",
+      "returned_qa_id": "68d91bfe-460a-44d6-81f5-631d475ba743",
+      "similarity": 0.760279,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Why is it important to check the reivews and reputation of caregivers?",
+      "test_type": "typo",
+      "expected_qa_id": "68d91bfe-460a-44d6-81f5-631d475ba743",
+      "returned_qa_id": "68d91bfe-460a-44d6-81f5-631d475ba743",
+      "similarity": 0.837092,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How can I be sure the person I hire to help with care is dependable and has a good track record?",
+      "test_type": "indirect",
+      "expected_qa_id": "68d91bfe-460a-44d6-81f5-631d475ba743",
+      "returned_qa_id": "68d91bfe-460a-44d6-81f5-631d475ba743",
+      "similarity": 0.764115,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What's the role of gap analysis in making healthcare more affordable and financially sound?",
+      "test_type": "natural",
+      "expected_qa_id": "6a1b9ebb-5556-4548-9687-69896ad2a397",
+      "returned_qa_id": "6a1b9ebb-5556-4548-9687-69896ad2a397",
+      "similarity": 0.833765,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does gap anaylsis help lower healthcare expenses and boost financial results?",
+      "test_type": "typo",
+      "expected_qa_id": "6a1b9ebb-5556-4548-9687-69896ad2a397",
+      "returned_qa_id": "6a1b9ebb-5556-4548-9687-69896ad2a397",
+      "similarity": 0.822773,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What strategies can hospitals use to find and fix inefficiencies that drive up expenses?",
+      "test_type": "indirect",
+      "expected_qa_id": "6a1b9ebb-5556-4548-9687-69896ad2a397",
+      "returned_qa_id": null,
+      "similarity": 0.0,
+      "matched_by": "miss",
+      "correct": false
+    },
+    {
+      "question": "Which conferences will Syra Health be involved with in late 2024?",
+      "test_type": "natural",
+      "expected_qa_id": "9d2c908f-c696-4dc4-acf1-a092f8bf418a",
+      "returned_qa_id": "038b8089-404a-4276-8a96-4296a1b6979d",
+      "similarity": 0.852779,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What confrences is Syra Health sponsoring or attending in the second half of 2024?",
+      "test_type": "typo",
+      "expected_qa_id": "9d2c908f-c696-4dc4-acf1-a092f8bf418a",
+      "returned_qa_id": "9d2c908f-c696-4dc4-acf1-a092f8bf418a",
+      "similarity": 0.865721,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Can you tell me about Syra Health's public engagements or events for the latter part of this year?",
+      "test_type": "indirect",
+      "expected_qa_id": "9d2c908f-c696-4dc4-acf1-a092f8bf418a",
+      "returned_qa_id": "9c1204a6-1076-416e-88da-06ac40842acb",
+      "similarity": 0.820827,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Why did Syra Health participate in the NASDAQ opening bell ceremony on November 1, 2023?",
+      "test_type": "natural",
+      "expected_qa_id": "e64a8243-e820-4160-9a59-2024a5edeb45",
+      "returned_qa_id": "e64a8243-e820-4160-9a59-2024a5edeb45",
+      "similarity": 0.867666,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What was the significants of Syra Health ringing the NASDAQ opening bell on November 1, 2023?",
+      "test_type": "typo",
+      "expected_qa_id": "e64a8243-e820-4160-9a59-2024a5edeb45",
+      "returned_qa_id": "e64a8243-e820-4160-9a59-2024a5edeb45",
+      "similarity": 0.870247,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Tell me about major company milestones for Syra Health around November 2023.",
+      "test_type": "indirect",
+      "expected_qa_id": "e64a8243-e820-4160-9a59-2024a5edeb45",
+      "returned_qa_id": "db22f0c0-12c5-4fdc-a9ab-0d8dc4c4aca9",
+      "similarity": 0.827292,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Tell me about the collaboration between Syra Health Corp and Indiana DCS.",
+      "test_type": "natural",
+      "expected_qa_id": "8ed088e4-554a-4e01-85a2-f9d0eb002111",
+      "returned_qa_id": "8ed088e4-554a-4e01-85a2-f9d0eb002111",
+      "similarity": 0.853805,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What is the stratigic partnership between Syra Health Corp and the Indiana Department of Child Services?",
+      "test_type": "typo",
+      "expected_qa_id": "8ed088e4-554a-4e01-85a2-f9d0eb002111",
+      "returned_qa_id": "8ed088e4-554a-4e01-85a2-f9d0eb002111",
+      "similarity": 0.87599,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "When did Syra Health Corp secure a contract with Indiana's child services agency?",
+      "test_type": "indirect",
+      "expected_qa_id": "8ed088e4-554a-4e01-85a2-f9d0eb002111",
+      "returned_qa_id": "22f33a3e-0b5f-496c-8d39-630d7286755b",
+      "similarity": 0.845622,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How does Syra Health's status as a healthcare tech firm relate to its agreement with the Indiana Veterans' Home?",
+      "test_type": "natural",
+      "expected_qa_id": "ba3e8bfe-12be-4dd2-8856-d1eeedb5e2cc",
+      "returned_qa_id": "ba3e8bfe-12be-4dd2-8856-d1eeedb5e2cc",
+      "similarity": 0.880394,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What's the impotance of Syra Health being a healthcare technology company for its Indiana Veterans' Home contract?",
+      "test_type": "typo",
+      "expected_qa_id": "ba3e8bfe-12be-4dd2-8856-d1eeedb5e2cc",
+      "returned_qa_id": "ba3e8bfe-12be-4dd2-8856-d1eeedb5e2cc",
+      "similarity": 0.896334,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Given Syra Health's recent contract extension with the Indiana Veterans' Home, what unique capabilities does the company bring to the table?",
+      "test_type": "indirect",
+      "expected_qa_id": "ba3e8bfe-12be-4dd2-8856-d1eeedb5e2cc",
+      "returned_qa_id": "cf06f455-222e-4abf-adcd-fc39f324b9f5",
+      "similarity": 0.855354,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Tell me about Syra Health's move into federal agencies.",
+      "test_type": "natural",
+      "expected_qa_id": "22d1a058-d345-4285-87de-7ea77857a8c7",
+      "returned_qa_id": "22d1a058-d345-4285-87de-7ea77857a8c7",
+      "similarity": 0.864845,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What does Sira Health's expansion into federal government agencies entail?",
+      "test_type": "typo",
+      "expected_qa_id": "22d1a058-d345-4285-87de-7ea77857a8c7",
+      "returned_qa_id": "22d1a058-d345-4285-87de-7ea77857a8c7",
+      "similarity": 0.83736,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How is Syra Health growing its public sector client base?",
+      "test_type": "indirect",
+      "expected_qa_id": "22d1a058-d345-4285-87de-7ea77857a8c7",
+      "returned_qa_id": "22d1a058-d345-4285-87de-7ea77857a8c7",
+      "similarity": 0.802049,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What role do Syra Health's mental health articles play in the ongoing discussion about mental health services?",
+      "test_type": "natural",
+      "expected_qa_id": "6ec34b6f-fdd7-4493-9f5e-c151ca6711de",
+      "returned_qa_id": "6ec34b6f-fdd7-4493-9f5e-c151ca6711de",
+      "similarity": 0.859829,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How do Sira Health's articles on mental helth contribute to the broader conversation on mental health care?",
+      "test_type": "typo",
+      "expected_qa_id": "6ec34b6f-fdd7-4493-9f5e-c151ca6711de",
+      "returned_qa_id": "6ec34b6f-fdd7-4493-9f5e-c151ca6711de",
+      "similarity": 0.845653,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Health share knowledge that helps improve understanding in the mental well-being sector?",
+      "test_type": "indirect",
+      "expected_qa_id": "6ec34b6f-fdd7-4493-9f5e-c151ca6711de",
+      "returned_qa_id": "6ec34b6f-fdd7-4493-9f5e-c151ca6711de",
+      "similarity": 0.819094,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "In what ways does Syra Health's medical and scientific focus shape its healthcare services?",
+      "test_type": "natural",
+      "expected_qa_id": "7dc11b50-0e0f-4a6b-8079-a3c86243bc9e",
+      "returned_qa_id": "7dc11b50-0e0f-4a6b-8079-a3c86243bc9e",
+      "similarity": 0.811515,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Sira Health's scientific and medicaly oriented approach influence its services and solutions in healthcare?",
+      "test_type": "typo",
+      "expected_qa_id": "7dc11b50-0e0f-4a6b-8079-a3c86243bc9e",
+      "returned_qa_id": "7dc11b50-0e0f-4a6b-8079-a3c86243bc9e",
+      "similarity": 0.799537,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What's the methodology behind Syra Health's offerings in the health sector?",
+      "test_type": "indirect",
+      "expected_qa_id": "7dc11b50-0e0f-4a6b-8079-a3c86243bc9e",
+      "returned_qa_id": "e234a0b8-954b-40d5-ae9a-401a05e666f9",
+      "similarity": 0.828401,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Where can I find details about how Syra Health shares are bought and sold?",
+      "test_type": "natural",
+      "expected_qa_id": "158b2315-6c00-47eb-9632-2ab010fc2c48",
+      "returned_qa_id": "158b2315-6c00-47eb-9632-2ab010fc2c48",
+      "similarity": 0.83777,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How is Sira Health's stock trded, and where can investers find more information?",
+      "test_type": "typo",
+      "expected_qa_id": "158b2315-6c00-47eb-9632-2ab010fc2c48",
+      "returned_qa_id": "158b2315-6c00-47eb-9632-2ab010fc2c48",
+      "similarity": 0.818132,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "I'm looking into investing in Syra Health; how do I go about purchasing their equity?",
+      "test_type": "indirect",
+      "expected_qa_id": "158b2315-6c00-47eb-9632-2ab010fc2c48",
+      "returned_qa_id": "158b2315-6c00-47eb-9632-2ab010fc2c48",
+      "similarity": 0.822789,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "When did Syra Health Corp finalize their IPO?",
+      "test_type": "natural",
+      "expected_qa_id": "68c1552d-8ff2-40df-ad77-e6bef286734d",
+      "returned_qa_id": "68c1552d-8ff2-40df-ad77-e6bef286734d",
+      "similarity": 0.833461,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What was the date when Sira Health Corp announced the closing of its initial public offering?",
+      "test_type": "typo",
+      "expected_qa_id": "68c1552d-8ff2-40df-ad77-e6bef286734d",
+      "returned_qa_id": "68c1552d-8ff2-40df-ad77-e6bef286734d",
+      "similarity": 0.805206,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "When did Syra Health Corp's stock first become publicly available?",
+      "test_type": "indirect",
+      "expected_qa_id": "68c1552d-8ff2-40df-ad77-e6bef286734d",
+      "returned_qa_id": "74d945bf-f7b3-4c06-9843-81e5c67c0148",
+      "similarity": 0.813469,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How will Syra Health's agreements with Ohio and Indiana Veteran Homes affect future healthcare staffing in those areas?",
+      "test_type": "natural",
+      "expected_qa_id": "3b696a34-ecb3-46ea-aad5-b413eb8e12b5",
+      "returned_qa_id": "3b696a34-ecb3-46ea-aad5-b413eb8e12b5",
+      "similarity": 0.871843,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What are the long-term implacations of Syra Health's contracts with Veteran Homes in Ohio and Indiana on the healthcare workforce needs in these regions?",
+      "test_type": "typo",
+      "expected_qa_id": "3b696a34-ecb3-46ea-aad5-b413eb8e12b5",
+      "returned_qa_id": "3b696a34-ecb3-46ea-aad5-b413eb8e12b5",
+      "similarity": 0.888462,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What's the expected impact on medical job availability in Ohio and Indiana due to new partnerships with facilities for ex-service members?",
+      "test_type": "indirect",
+      "expected_qa_id": "3b696a34-ecb3-46ea-aad5-b413eb8e12b5",
+      "returned_qa_id": "3b696a34-ecb3-46ea-aad5-b413eb8e12b5",
+      "similarity": 0.760458,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Why did Christine Drury create The Red Mask Foundation?",
+      "test_type": "natural",
+      "expected_qa_id": "843d90d3-2cae-450a-8f6d-8a2027b8725d",
+      "returned_qa_id": "843d90d3-2cae-450a-8f6d-8a2027b8725d",
+      "similarity": 0.830914,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What inspired Christine Drurey to establish The Red Mask Foundation?",
+      "test_type": "typo",
+      "expected_qa_id": "843d90d3-2cae-450a-8f6d-8a2027b8725d",
+      "returned_qa_id": "843d90d3-2cae-450a-8f6d-8a2027b8725d",
+      "similarity": 0.809065,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What motivated the founder of The Red Mask Foundation?",
+      "test_type": "indirect",
+      "expected_qa_id": "843d90d3-2cae-450a-8f6d-8a2027b8725d",
+      "returned_qa_id": "b8228cd9-e9fc-4763-bbb9-2b421b2c5cb9",
+      "similarity": 0.781986,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Tell me about Syrenity's digital diary and how it helps people who self-harm.",
+      "test_type": "natural",
+      "expected_qa_id": "157b4567-0f38-4137-9965-d537b0abc1f8",
+      "returned_qa_id": "157b4567-0f38-4137-9965-d537b0abc1f8",
+      "similarity": 0.862962,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does the digtal diary feature in Syrenity support patients with self-harming tendencies?",
+      "test_type": "typo",
+      "expected_qa_id": "157b4567-0f38-4137-9965-d537b0abc1f8",
+      "returned_qa_id": "157b4567-0f38-4137-9965-d537b0abc1f8",
+      "similarity": 0.891295,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What tools does Syrenity offer for managing difficult emotions or urges?",
+      "test_type": "indirect",
+      "expected_qa_id": "157b4567-0f38-4137-9965-d537b0abc1f8",
+      "returned_qa_id": "80ede66f-e543-44c4-9424-65ddf88a1bcb",
+      "similarity": 0.797368,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Can you tell me about the results of Syra Health's collaboration with the top health insurer?",
+      "test_type": "natural",
+      "expected_qa_id": "40e206e8-a622-47fb-bcb1-61476e2a47fa",
+      "returned_qa_id": "40e206e8-a622-47fb-bcb1-61476e2a47fa",
+      "similarity": 0.807518,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What where the results Syra Health got from working with the main health insurence company?",
+      "test_type": "typo",
+      "expected_qa_id": "40e206e8-a622-47fb-bcb1-61476e2a47fa",
+      "returned_qa_id": "40e206e8-a622-47fb-bcb1-61476e2a47fa",
+      "similarity": 0.821287,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How did Syra Health improve things for a major payer?",
+      "test_type": "indirect",
+      "expected_qa_id": "40e206e8-a622-47fb-bcb1-61476e2a47fa",
+      "returned_qa_id": "b7969584-cdfc-4176-97b9-b704723c9f48",
+      "similarity": 0.793174,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Tell me about Syra Health's involvement with ViVE 2024.",
+      "test_type": "natural",
+      "expected_qa_id": "5a3646d1-57b9-41c3-8e74-e270d4b29e5a",
+      "returned_qa_id": "cd27dee3-3dc0-4244-a3cc-78ab70578cf0",
+      "similarity": 0.874584,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "What's the info on Syra Health's sponsrship of ViVE 2024?",
+      "test_type": "typo",
+      "expected_qa_id": "5a3646d1-57b9-41c3-8e74-e270d4b29e5a",
+      "returned_qa_id": "9afe081b-ed81-464a-a9d2-41a897b451a8",
+      "similarity": 0.867924,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Where can I find Syra Health at the upcoming digital health conference in February?",
+      "test_type": "indirect",
+      "expected_qa_id": "5a3646d1-57b9-41c3-8e74-e270d4b29e5a",
+      "returned_qa_id": "964e458d-d1d6-41e2-a16d-6be4afba9fa2",
+      "similarity": 0.824713,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "How has Syra Health's Population Health income increased, and what effect does this have on their total financial results?",
+      "test_type": "natural",
+      "expected_qa_id": "8e36e4b2-e14b-4076-9418-e142887cc5b0",
+      "returned_qa_id": "8e36e4b2-e14b-4076-9418-e142887cc5b0",
+      "similarity": 0.841835,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What are the key factors contributing to the groth of Syra Health's Population Health revenue, and how does this growth impact the company's overall financial performance?",
+      "test_type": "typo",
+      "expected_qa_id": "8e36e4b2-e14b-4076-9418-e142887cc5b0",
+      "returned_qa_id": "8e36e4b2-e14b-4076-9418-e142887cc5b0",
+      "similarity": 0.85685,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Can you tell me about the financial improvements in a specific health sector for Syra Health and its broader company implications?",
+      "test_type": "indirect",
+      "expected_qa_id": "8e36e4b2-e14b-4076-9418-e142887cc5b0",
+      "returned_qa_id": "819eeac5-230d-4fea-ba6b-f6b8032a82c4",
+      "similarity": 0.820982,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Tell me about the backgrounds and positions of Priya Prasad and Vijayapal R. Reddy on the Syra Health board.",
+      "test_type": "natural",
+      "expected_qa_id": "4b58c2b7-53f0-4a7e-8f4d-36df714d23ed",
+      "returned_qa_id": "4b58c2b7-53f0-4a7e-8f4d-36df714d23ed",
+      "similarity": 0.86931,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What are the roles and experiences of Priya Prasad and Vijayapal R. Redy on Syra Health's Board of Directors?",
+      "test_type": "typo",
+      "expected_qa_id": "4b58c2b7-53f0-4a7e-8f4d-36df714d23ed",
+      "returned_qa_id": "4b58c2b7-53f0-4a7e-8f4d-36df714d23ed",
+      "similarity": 0.85876,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "Who are the key people on the Syra Health governing body and what do they do?",
+      "test_type": "indirect",
+      "expected_qa_id": "4b58c2b7-53f0-4a7e-8f4d-36df714d23ed",
+      "returned_qa_id": "2f94ce3a-84a3-48d1-9e50-e55c63233659",
+      "similarity": 0.780177,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Who should I contact about Syra Health's earnings call?",
+      "test_type": "natural",
+      "expected_qa_id": "c6b9350a-8b96-4d80-aa71-43aa3f320f30",
+      "returned_qa_id": "7da730a0-f8ab-4ac1-a48a-c40cdaffeb8a",
+      "similarity": 0.846916,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    },
+    {
+      "question": "Who is Corben Woodhull for Syra Health's finacial call?",
+      "test_type": "typo",
+      "expected_qa_id": "c6b9350a-8b96-4d80-aa71-43aa3f320f30",
+      "returned_qa_id": "c6b9350a-8b96-4d80-aa71-43aa3f320f30",
+      "similarity": 0.831087,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How do I get more info about the company's recent performance update?",
+      "test_type": "indirect",
+      "expected_qa_id": "c6b9350a-8b96-4d80-aa71-43aa3f320f30",
+      "returned_qa_id": null,
+      "similarity": 0.0,
+      "matched_by": "miss",
+      "correct": false
+    },
+    {
+      "question": "What is Syra Health's strategy for reducing mental health stigma through policy changes and how does it foster a more supportive community?",
+      "test_type": "natural",
+      "expected_qa_id": "9bac6e56-db2d-44c8-b0d6-9ad94454f3fc",
+      "returned_qa_id": "9bac6e56-db2d-44c8-b0d6-9ad94454f3fc",
+      "similarity": 0.865796,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Health's aproach to addressing mental health stigma through policy advocacy contribute to creating a supportive environment?",
+      "test_type": "typo",
+      "expected_qa_id": "9bac6e56-db2d-44c8-b0d6-9ad94454f3fc",
+      "returned_qa_id": "9bac6e56-db2d-44c8-b0d6-9ad94454f3fc",
+      "similarity": 0.90402,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What methods does Syra Health use to improve public perception of mental well-being through government action, and what impact does this have on community support?",
+      "test_type": "indirect",
+      "expected_qa_id": "9bac6e56-db2d-44c8-b0d6-9ad94454f3fc",
+      "returned_qa_id": "9bac6e56-db2d-44c8-b0d6-9ad94454f3fc",
+      "similarity": 0.820613,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How does Syra Health deliver its patient education materials, and what options are there for different patient groups?",
+      "test_type": "natural",
+      "expected_qa_id": "65f99a27-6e23-4d80-8209-5c7a2520156a",
+      "returned_qa_id": "65f99a27-6e23-4d80-8209-5c7a2520156a",
+      "similarity": 0.852219,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What formts are available for Syra Health's patient education content, and how do they cater to diverse needs?",
+      "test_type": "typo",
+      "expected_qa_id": "65f99a27-6e23-4d80-8209-5c7a2520156a",
+      "returned_qa_id": "65f99a27-6e23-4d80-8209-5c7a2520156a",
+      "similarity": 0.907306,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "I'm looking for information on how Syra Health makes health learning accessible to all kinds of people. What methods do they use?",
+      "test_type": "indirect",
+      "expected_qa_id": "65f99a27-6e23-4d80-8209-5c7a2520156a",
+      "returned_qa_id": "65f99a27-6e23-4d80-8209-5c7a2520156a",
+      "similarity": 0.841462,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How can healthcare companies benefit from Syra Health's virtual care options?",
+      "test_type": "natural",
+      "expected_qa_id": "45b71d1a-cd63-4edf-babe-14314cb78834",
+      "returned_qa_id": "45b71d1a-cd63-4edf-babe-14314cb78834",
+      "similarity": 0.805486,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "What are the benifits of Syra Health's telemedicine and telehealth services for healthcare businesses?",
+      "test_type": "typo",
+      "expected_qa_id": "45b71d1a-cd63-4edf-babe-14314cb78834",
+      "returned_qa_id": "45b71d1a-cd63-4edf-babe-14314cb78834",
+      "similarity": 0.885758,
+      "matched_by": "cosine",
+      "correct": true
+    },
+    {
+      "question": "How can Syra Health help medical practices improve patient care and consideration?",
+      "test_type": "indirect",
+      "expected_qa_id": "45b71d1a-cd63-4edf-babe-14314cb78834",
+      "returned_qa_id": "56f05620-717b-4e89-9855-df1fd1095466",
+      "similarity": 0.770071,
+      "matched_by": "wrong_cosine",
+      "correct": false
+    }
+  ]
+}

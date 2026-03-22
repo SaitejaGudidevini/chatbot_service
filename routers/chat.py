@@ -16,6 +16,8 @@ from schemas import (
     ChatResponse,
     ConversationHistory,
     ConversationItem,
+    FeedbackDetailItem,
+    FeedbackDetailResponse,
     FeedbackRequest,
     FeedbackResponse,
     FeedbackStatsResponse,
@@ -233,6 +235,39 @@ async def feedback_stats(
         thumbs_down=row.thumbs_down or 0,
         satisfaction_rate=rate,
     )
+
+
+@router.get("/chat/feedback/details", response_model=FeedbackDetailResponse)
+async def feedback_details(
+    client: Client = Depends(get_client_from_api_key),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get individual feedback items with their conversation context."""
+    result = await db.execute(
+        select(ChatFeedback, Conversation)
+        .join(Conversation, ChatFeedback.conversation_id == Conversation.id)
+        .where(ChatFeedback.client_id == client.id)
+        .order_by(ChatFeedback.created_at.desc())
+        .limit(100)
+    )
+    rows = result.all()
+
+    items = [
+        FeedbackDetailItem(
+            feedback_id=fb.id,
+            conversation_id=fb.conversation_id,
+            rating=fb.rating,
+            user_question=conv.user_question,
+            bot_answer=conv.bot_answer,
+            confidence=conv.confidence,
+            source_topic=conv.source_topic,
+            feedback_at=fb.created_at,
+            conversation_at=conv.created_at,
+        )
+        for fb, conv in rows
+    ]
+
+    return FeedbackDetailResponse(items=items, total=len(items))
 
 
 @router.get("/conversations/{session_id}", response_model=ConversationHistory)

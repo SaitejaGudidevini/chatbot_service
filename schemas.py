@@ -252,6 +252,23 @@ class FeedbackStatsResponse(BaseModel):
     satisfaction_rate: float  # percentage
 
 
+class FeedbackDetailItem(BaseModel):
+    feedback_id: uuid.UUID
+    conversation_id: uuid.UUID
+    rating: int  # 1 or -1
+    user_question: str
+    bot_answer: str
+    confidence: float
+    source_topic: str | None
+    feedback_at: datetime
+    conversation_at: datetime
+
+
+class FeedbackDetailResponse(BaseModel):
+    items: list[FeedbackDetailItem]
+    total: int
+
+
 # ── Password Login ─────────────────────────────────────────────
 
 class PasswordLoginRequest(BaseModel):

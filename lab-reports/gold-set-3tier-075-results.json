@@ -1,0 +1,10 @@
+{
+  "strategy": "3tier_075",
+  "t1": 0.75,
+  "t2": 0.55,
+  "hit1": 111,
+  "miss": 18,
+  "t2_rescued": 3,
+  "fallback": 0,
+  "elapsed": 81.0
+}

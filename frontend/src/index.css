@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── Light Mode (default) ── */
+  :root {
+    --background: #F7F9FC;
+    --surface: #FFFFFF;
+    --elevated: #EEF2F7;
+    --border: #E2E8F0;
+    --foreground: #0F172A;
+    --foreground-secondary: #475569;
+    --foreground-muted: #64748B;
+  }
+
+  /* ── Dark Mode ── */
+  .dark {
+    --background: #0B1020;
+    --surface: #12182B;
+    --elevated: #18213A;
+    --border: #1E293B;
+    --foreground: #E6EAF2;
+    --foreground-secondary: #9AA4B2;
+    --foreground-muted: #6B7280;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--foreground-muted);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--foreground-secondary);
+}
+
+/* ── Flash highlight ── */
+@keyframes flash-highlight {
+  0% { background-color: #fef08a; border-color: #facc15; }
+  100% { background-color: inherit; border-color: inherit; }
+}
+.animate-flash-highlight {
+  animation: flash-highlight 1.5s ease-out;
+}
