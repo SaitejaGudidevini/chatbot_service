@@ -93,7 +93,7 @@ export function ChatMessage({ msg }: { msg: ChatMessageType }) {
 
             {msg.matchedQaId && msg.matchedTopicId && (
               <button
-                onClick={() => navigate(`/app/editor?topic=${msg.matchedTopicId}&qa=${msg.matchedQaId}`)}
+                onClick={() => navigate(`/editor?topic=${msg.matchedTopicId}&qa=${msg.matchedQaId}`)}
                 className="px-3 py-1 bg-[var(--elevated)] rounded-full text-xs text-[var(--foreground-secondary)] border border-[var(--border)] hover:text-[var(--foreground)] transition-colors"
               >
                 Edit

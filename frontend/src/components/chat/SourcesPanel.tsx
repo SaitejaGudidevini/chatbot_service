@@ -41,7 +41,7 @@ export function SourcesPanel({ sources, open }: SourcesPanelProps) {
                   <tr
                     key={s.qa_id}
                     className="border-t border-[var(--border)] hover:bg-[var(--elevated)]/50 transition-colors cursor-pointer"
-                    onClick={() => navigate(`/app/editor?topic=${s.topic_id}&qa=${s.qa_id}`)}
+                    onClick={() => navigate(`/editor?topic=${s.topic_id}&qa=${s.qa_id}`)}
                   >
                     <td className="px-3 py-2 text-[var(--foreground-muted)]">
                       #{s.rank}

@@ -95,12 +95,25 @@ function QACard({
     if (isEditing) { setEditQ(qa.question); setEditA(qa.answer) }
   }, [isEditing, qa.question, qa.answer])
 
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (isEditing && cardRef.current) {
+      cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [isEditing])
+
   return (
     <motion.div
+      ref={cardRef}
       layout
-      className={`bg-[var(--surface)] border border-[var(--border)]/50 rounded-lg transition-all ${
-        isSelected ? 'ring-2 ring-[#6366F1]/50' : ''
-      } ${isEditing ? 'shadow-lg shadow-[#6366F1]/10' : ''}`}
+      className={`rounded-lg transition-all ${
+        isEditing
+          ? 'bg-[#6366F1]/5 border-2 border-[#6366F1]/50 shadow-lg shadow-[#6366F1]/20 ring-2 ring-[#6366F1]/30'
+          : isSelected
+            ? 'bg-[var(--surface)] border border-[var(--border)]/50 ring-2 ring-[#6366F1]/50'
+            : 'bg-[var(--surface)] border border-[var(--border)]/50'
+      }`}
     >
       <div className="p-4">
         <div className="flex items-start gap-3">
