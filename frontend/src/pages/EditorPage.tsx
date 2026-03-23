@@ -5,7 +5,7 @@ import { Edit2, Trash2, Plus, Search, Archive, Tag, X, ChevronLeft } from 'lucid
 import { useTopics } from '../hooks/use-topics'
 import { useTopicDetail } from '../hooks/use-topic-detail'
 import { useSemanticSearch } from '../hooks/use-semantic-search'
-import { useEditQA, useUpdateTopicStatus, useBulkArchive, useCreateQA, useMarkReviewed } from '../hooks/use-qa-mutations'
+import { useEditQA, useUpdateQAReview, useUpdateTopicStatus, useBulkArchive, useCreateQA, useMarkReviewed } from '../hooks/use-qa-mutations'
 import { useSuggestTopic } from '../hooks/use-suggest-topic'
 import { useArchived, useBulkRestore } from '../hooks/use-archived'
 import { useEditorStore } from '../stores/editor-store'
@@ -74,6 +74,7 @@ function QACard({
   onCancelEdit,
   onSaveEdit,
   onDelete,
+  onApprove,
   highlightQuery,
   highlightTerms,
 }: {
@@ -85,6 +86,7 @@ function QACard({
   onCancelEdit: () => void
   onSaveEdit: (q: string, a: string) => void
   onDelete: () => void
+  onApprove: () => void
   highlightQuery: string
   highlightTerms: string[]
 }) {
@@ -166,20 +168,20 @@ function QACard({
                     className="text-sm font-medium text-[var(--foreground)]"
                     dangerouslySetInnerHTML={{ __html: highlightQuery ? smartHighlight(qa.question, highlightQuery, highlightTerms) : escHtml(qa.question) }}
                   />
-                  {qa.review_status === 'pending' && (
-                    <span className="px-2 py-0.5 bg-[#F59E0B]/10 text-[#F59E0B] text-xs rounded-full border border-[#F59E0B]/30 flex-shrink-0">
-                      Draft
-                    </span>
+                  {qa.review_status !== 'approved' && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onApprove() }}
+                      className="px-2.5 py-0.5 bg-[#22C55E]/10 text-[#22C55E] text-xs rounded-full border border-[#22C55E]/30 flex-shrink-0 hover:bg-[#22C55E]/20 transition-colors font-medium"
+                    >
+                      Approve
+                    </button>
                   )}
                 </div>
                 <div
                   className="text-xs text-[var(--foreground-secondary)] mb-3 mt-1 leading-relaxed"
                   dangerouslySetInnerHTML={{ __html: highlightQuery ? smartHighlight(qa.answer, highlightQuery, highlightTerms) : escHtml(qa.answer) }}
                 />
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--foreground-muted)]">
-                    {qa.review_status === 'approved' ? 'Approved' : qa.review_status === 'rejected' ? 'Rejected' : 'Pending review'}
-                  </span>
+                <div className="flex items-center justify-end">
                   <div className="flex items-center gap-1">
                     <button
                       onClick={onStartEdit}
@@ -634,6 +636,7 @@ export function EditorPage() {
   const { data: topicDetail, isLoading: detailLoading } = useTopicDetail(selectedTopicId)
   const semanticSearch = useSemanticSearch()
   const editQA = useEditQA()
+  const approveQA = useUpdateQAReview()
   const updateStatus = useUpdateTopicStatus()
   const bulkArchive = useBulkArchive()
   const markReviewed = useMarkReviewed()
@@ -944,6 +947,7 @@ export function EditorPage() {
                   onCancelEdit={() => setEditingQAId(null)}
                   onSaveEdit={(q, a) => handleSaveEdit(qa.id, q, a)}
                   onDelete={() => handleDeleteQA(qa.id)}
+                  onApprove={() => approveQA.mutate({ qaId: qa.id, body: { review_status: 'approved' } }, { onSuccess: () => toast('Approved') })}
                   highlightQuery=""
                   highlightTerms={[]}
                 />

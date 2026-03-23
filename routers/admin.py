@@ -750,7 +750,7 @@ async def create_qa_pair(
         qa_index=next_idx,
         combined_hash=combined_hash,
         embedding=embedding,
-        review_status="pending",
+        review_status="approved",
     )
     db.add(qa)
 
@@ -766,7 +766,7 @@ async def create_qa_pair(
         qa_pair_id=qa.id,
         topic_id=topic_id,
         combined_hash=combined_hash,
-        review_status="pending",
+        review_status="approved",
     )
 
 
