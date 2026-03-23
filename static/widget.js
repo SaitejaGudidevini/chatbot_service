@@ -39,8 +39,10 @@
     '.sc-window.open{opacity:1;transform:translateY(0);pointer-events:auto}' +
 
     /* Header */
-    '.sc-header{background:#E8845C;color:#fff;padding:14px 16px;display:flex;align-items:center;' +
+    '.sc-header{background:#3D5468;color:#fff;padding:10px 16px;display:flex;align-items:center;' +
     'justify-content:space-between;font-family:system-ui,sans-serif;font-size:15px;font-weight:600}' +
+    '.sc-header-brand{display:flex;align-items:center;gap:8px}' +
+    '.sc-header-logo{height:32px;width:auto}' +
     '.sc-close{background:none;border:none;color:#fff;cursor:pointer;font-size:20px;line-height:1;padding:0 2px}' +
 
     /* Messages area */
@@ -116,7 +118,9 @@
   win.className = "sc-window";
   win.innerHTML =
     '<div class="sc-header">' +
-      '<span>Chat with us</span>' +
+      '<div class="sc-header-brand">' +
+        '<img class="sc-header-logo" src="https://www.syrahealth.com/assets/v2/img/syra-health-white-logo.png" alt="Syra Health">' +
+      '</div>' +
       '<button class="sc-close" aria-label="Close chat">&times;</button>' +
     '</div>' +
     '<div class="sc-messages"></div>' +
