@@ -9,6 +9,7 @@ Run manually or via cron:
   */30 * * * * cd /Users/saiteja/Documents/Dev/StarshipChatbot/chatbot_service && ./venv/bin/python3 scripts/sync_jira_to_obsidian.py
 """
 
+import os
 import requests
 import json
 from datetime import datetime
@@ -16,7 +17,7 @@ from collections import defaultdict
 
 JIRA_SERVER = "https://saiusual8.atlassian.net"
 JIRA_LOGIN = "saiusual8@gmail.com"
-JIRA_TOKEN = "REMOVED_TOKEN"
+JIRA_TOKEN = os.environ["JIRA_API_TOKEN"]
 VAULT = "/Users/saiteja/Documents/Obsidian Vault"
 
 session = requests.Session()

@@ -14,12 +14,13 @@ Main branch analysis (2026-03-20):
   GOV-10, GOV-11, advanced IQ tests, gold sets, lab reports, bulk-restore
 """
 
+import os
 import requests
 import time
 
 JIRA_SERVER = "https://saiusual8.atlassian.net"
 JIRA_LOGIN = "saiusual8@gmail.com"
-JIRA_TOKEN = "REMOVED_TOKEN"
+JIRA_TOKEN = os.environ["JIRA_API_TOKEN"]
 
 DONE = "31"
 IN_PROGRESS = "21"

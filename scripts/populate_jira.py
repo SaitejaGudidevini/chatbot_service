@@ -4,13 +4,14 @@ Populate Jira KAN project with Epics -> Tasks (Stories) -> Subtasks
 for the Starship Chatbot Service codebase.
 """
 
+import os
 import requests
 import json
 import time
 
 JIRA_SERVER = "https://saiusual8.atlassian.net"
 JIRA_LOGIN = "saiusual8@gmail.com"
-JIRA_TOKEN = "REMOVED_TOKEN"
+JIRA_TOKEN = os.environ["JIRA_API_TOKEN"]
 PROJECT_KEY = "KAN"
 
 # Issue type IDs
