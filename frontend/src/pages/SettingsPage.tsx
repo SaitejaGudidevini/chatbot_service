@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { Eye, EyeOff, Copy, RefreshCw, ThumbsUp, ThumbsDown } from 'lucide-react'
 import { PieChart, Pie, Cell, Tooltip } from 'recharts'
@@ -9,7 +10,7 @@ import { useAuditLog } from '../hooks/use-audit-log'
 import { api } from '../lib/api-client'
 import { API } from '../lib/constants'
 import { toast } from '../components/ui/Toast'
-import type { RotateKeyResponse } from '../types/api'
+import type { RotateKeyResponse, FeedbackDetailResponse } from '../types/api'
 
 function copyToClipboard(text: string) {
   if (navigator.clipboard) {
@@ -158,6 +159,11 @@ const CHART_COLORS = ['#22C55E', '#EF4444']
 function UserFeedbackCard() {
   const [enabled, setEnabled] = useState(true)
   const { data: stats } = useFeedbackStats(enabled)
+  const { data: details } = useQuery({
+    queryKey: ['feedback-details'],
+    queryFn: () => api.get<FeedbackDetailResponse>(API.FEEDBACK_DETAILS),
+    enabled,
+  })
 
   if (!enabled) setEnabled(true)
 
@@ -250,6 +256,48 @@ function UserFeedbackCard() {
               <span className="font-semibold text-[#22C55E]">{stats.satisfaction_rate.toFixed(0)}%</span>
             </span>
           </div>
+
+          {/* Feedback Details */}
+          {details && details.items.length > 0 && (
+            <div className="mt-5">
+              <h3 className="text-sm font-semibold text-[var(--foreground)] mb-3">Feedback Details</h3>
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {details.items.map((item, index) => (
+                  <motion.div
+                    key={item.feedback_id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    className="p-3 bg-[var(--elevated)] rounded-lg"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                        item.rating === 1 ? 'bg-[#22C55E]/10' : 'bg-[#EF4444]/10'
+                      }`}>
+                        {item.rating === 1
+                          ? <ThumbsUp className="w-4 h-4 text-[#22C55E]" />
+                          : <ThumbsDown className="w-4 h-4 text-[#EF4444]" />
+                        }
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-[var(--foreground)]">{item.user_question}</div>
+                        <div className="text-xs text-[var(--foreground-secondary)] mt-1 line-clamp-2">{item.bot_answer}</div>
+                        <div className="flex items-center gap-2 mt-2 text-[10px] text-[var(--foreground-muted)]">
+                          <span className={`px-2 py-0.5 rounded-full border ${
+                            item.confidence >= 0.85 ? 'bg-[#22C55E]/10 border-[#22C55E]/30 text-[#22C55E]'
+                            : item.confidence >= 0.5 ? 'bg-[#F59E0B]/10 border-[#F59E0B]/30 text-[#F59E0B]'
+                            : 'bg-[#EF4444]/10 border-[#EF4444]/30 text-[#EF4444]'
+                          }`}>{Math.round(item.confidence * 100)}%</span>
+                          {item.source_topic && <span>{item.source_topic}</span>}
+                          <span>{new Date(item.feedback_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>
